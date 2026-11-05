@@ -73,7 +73,6 @@ THIRD_PARTY_APPS = [
     'phonenumber_field',
     'versatileimagefield',
     'django_nextjs',
-    'django_inlinecss',
     'imagekitio',
 ]
 
