@@ -1,0 +1,27 @@
+mutation DELETEPRODUCTMEDIA($uuid: UUID!) {
+  deleteProductMedia(uuid: $uuid) {
+    ok
+    errors {
+      field
+      messages
+    }
+  }
+}
+
+mutation CREATEPRODUCTMEDIA($input: ProductMediaInput!) {
+  createProductMedia(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    productMedia {
+      id
+      uuid
+      product {
+        id
+        uuid
+      }
+    }
+  }
+}

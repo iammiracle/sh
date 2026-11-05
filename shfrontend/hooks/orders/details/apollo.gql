@@ -1,0 +1,58 @@
+query GETORDERBYUUID($uuid: UUID!) {
+  getOrder(uuid: $uuid) {
+    id
+    uuid
+    totalPrice
+
+    number
+    currency
+    customer {
+      id
+      uuid
+      firstName
+      lastName
+      phoneNumber
+    }
+
+    updatedAt
+    payments {
+      total
+    }
+    status
+    lines {
+      priceSubtotal
+      product {
+        name
+        id
+        media {
+          imagekitUrl
+        }
+      }
+      uuid
+
+      taxRate
+      quantity
+      unitPrice
+      discount
+    }
+
+    shippingAddress {
+      id
+      uuid
+      streetAddress
+      city
+      country {
+        name
+      }
+      postalCode
+      state
+      addressLine
+      user {
+        firstName
+        lastName
+        email
+        phoneNumber
+      }
+    }
+  }
+}

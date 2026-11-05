@@ -1,0 +1,35 @@
+@import './header';
+@import './generalInfo';
+@import './organization';
+@import './seo';
+@import './inventory';
+@import './productVariant';
+
+@import "../../Variants/style";
+
+.product__edit {
+  &__body {
+    display: flex;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+    @media (max-width: 1200px) {
+      flex-direction: column;
+    }
+
+    &__left {
+      flex: 1;
+    }
+
+    &__right {
+      width: 450px;
+      margin-left: 20px;
+
+      @media (max-width: 1200px) {
+        flex: 1;
+        width: 100%;
+        margin-left: 0;
+        margin-top: 20px;
+      }
+    }
+  }
+}

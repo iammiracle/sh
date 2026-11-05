@@ -1,0 +1,50 @@
+mutation CREATECOLLECTIONPRODUCT($input: CollectionProductInput!) {
+  createCollectionProduct(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+
+    collectionProduct {
+      id
+      uuid
+      collection {
+        id
+        name
+      }
+      product {
+        name
+        uuid
+        price
+        id
+      }
+    }
+  }
+}
+
+mutation DELETECOLLECTIONPRODUCT($uuid: UUID!) {
+  deleteCollectionProduct(uuid: $uuid) {
+    ok
+    errors {
+      field
+      messages
+    }
+  }
+}
+
+query GETPRODUCTSBYCOLLECTIONUUID($uuid: UUID!) {
+  selectProducts: allProducts {
+    id
+    uuid
+    name
+  }
+  getCollection(uuid: $uuid) {
+    collectionproduct {
+      uuid
+      product {
+        id
+      }
+    }
+  }
+}

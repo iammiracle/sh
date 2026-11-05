@@ -1,0 +1,13 @@
+.shipping__table {
+  &__action__icons {
+    @apply flex items-center opacity-0 visible justify-center gap-5;
+
+    transition: all 0.8s ease;
+  }
+
+  // Show icons on action column
+  tr:hover &__action__icons {
+    visibility: visible;
+    opacity: 1;
+  }
+}

@@ -1,0 +1,84 @@
+mutation CREATEATTRIBUTE($input: AttributeInput!) {
+  createAttribute(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    attribute {
+      id
+      name
+    }
+  }
+}
+
+query GETALLATTRIBUTES {
+  allAttributes {
+    id
+    name
+    values {
+      id
+      value
+    }
+  }
+}
+
+mutation CREATEATTRIBUTEVALUE($input: AttributeValueInput!) {
+  createAttributeValue(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    attributeValue {
+      id
+      value
+    }
+  }
+}
+
+query GETPRODUCTVARIANTS($id: ID!) {
+  getProduct(id: $id) {
+    id
+    uuid
+    variants {
+      id
+      extraPrice
+      attributeValues {
+        value
+      }
+      media {
+        image
+      }
+    }
+  }
+}
+
+mutation UPDATEPRODUCTATTRIBUTELINE(
+  $uuid: UUID!
+  $input: ProductAttributeLineInput!
+) {
+  updateProductAttributeLine(uuid: $uuid, input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    productAttributeLine {
+      id
+    }
+  }
+}
+
+mutation UPDATEPRODUCTVARIANT($uuid: UUID!, $input: ProductVariantInput!) {
+  updateProductVariant(uuid: $uuid, input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    productVariant {
+      id
+    }
+  }
+}

@@ -1,0 +1,7 @@
+@import './header';
+@import './table';
+
+.home__recent__orders {
+  @apply bg-white;
+  margin-top: 23px;
+}

@@ -1,0 +1,14 @@
+mutation CREATE_USER($input: CreateUserInput!) {
+  createUser(input: $input) {
+    email
+    firstName
+    lastName
+    phoneNumber
+    errors {
+      field
+      messages
+    }
+    ok
+    clientMutationId
+  }
+}

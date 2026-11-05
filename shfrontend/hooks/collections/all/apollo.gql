@@ -1,0 +1,20 @@
+query GETALLCOLLECTIONS {
+  allCollection {
+    id
+    name
+    uuid
+    products {
+      id
+    }
+  }
+}
+
+mutation DELETECOLLECTION($uuid: UUID!) {
+  deleteCollection(uuid: $uuid) {
+    ok
+    errors {
+      messages
+      field
+    }
+  }
+}

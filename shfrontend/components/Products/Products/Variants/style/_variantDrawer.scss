@@ -1,0 +1,46 @@
+.variant__drawer {
+  .ant-drawer-header-title {
+    display: flex;
+    align-items: center;
+  }
+
+  .ant-drawer-title {
+    display: flex;
+    align-items: center;
+
+    h3 {
+      padding-top: 0px !important;
+    }
+  }
+  .ant-drawer-close {
+    height: 100%;
+
+    button {
+      display: absolute !important;
+      top: 0 !important;
+      right: 0 !important;
+    }
+  }
+}
+
+.products__variants__drawer__variant {
+  overflow-x: auto;
+  .scrollbar {
+    @apply hidden;
+  }
+  &::-webkit-scrollbar {
+    @apply hidden;
+  }
+
+  &::-webkit-scrollbar-track {
+    @apply hidden;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    @apply hidden;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    @apply hidden;
+  }
+}

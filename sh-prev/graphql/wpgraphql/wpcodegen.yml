@@ -1,0 +1,12 @@
+# Use .graphql extensions.
+
+overwrite: true
+schema: ${NEXT_PUBLIC_WP_URI}
+documents: "components/Blogs/**/*.graphql"
+generates:
+  graphql/wpgraphql/schema.tsx:
+    plugins:
+      - "typescript"
+      - "typescript-operations"
+      - "typescript-react-apollo"
+    config: withHooks:true

@@ -1,0 +1,21 @@
+.common__text__field {
+  &__input {
+    border-radius: 4px;
+    height: 47px;
+    font-size: 14px;
+    width: 100%;
+    padding: 0 15px;
+    color: rgba(0, 0, 0, 0.747);
+
+    &:focus {
+      @apply border border-solid border-primary-blue_dark_1;
+      box-shadow: none;
+      outline: none;
+    }
+  }
+
+  &__label {
+    @apply text-primary-blue_dark_1 mb-4 block;
+    font-size: 14px;
+  }
+}

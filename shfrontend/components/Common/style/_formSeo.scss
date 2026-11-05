@@ -1,0 +1,14 @@
+.common__form__seo {
+  width: 100%;
+
+  textarea {
+    @apply text-primary-blue_dark_1 font-normal;
+    border-radius: 4px;
+
+    &:focus {
+      @apply border border-solid border-primary-blue_dark_1;
+      box-shadow: none;
+      outline: none;
+    }
+  }
+}

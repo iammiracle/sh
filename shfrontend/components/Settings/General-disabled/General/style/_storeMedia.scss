@@ -1,0 +1,9 @@
+.setting__store__media {
+  @apply base:w-[68%];
+
+  label {
+    @apply block text-xs font-medium;
+    color: #021342;
+    margin-bottom: 13px;
+  }
+}

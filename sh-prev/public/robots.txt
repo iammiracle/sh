@@ -1,0 +1,9 @@
+# *
+User-agent: *
+Allow: /
+
+# Host
+Host: https://cidnfvin.cdin
+
+# Sitemaps
+Sitemap: https://cidnfvin.cdin/sitemap.xml

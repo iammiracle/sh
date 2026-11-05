@@ -1,0 +1,82 @@
+.auth__wrapper {
+  @apply min-h-screen flex relative h-full items-center;
+  background-color: #f5f6fa;
+
+  &__content {
+    @apply min-h-full w-full lg:w-[45%] select-none;
+  }
+
+  &__body {
+    width: 100%;
+    height: 100%;
+    max-width: 490px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 50px 1.25rem;
+  }
+
+  &__footer {
+    width: 100%;
+    height: 100%;
+    max-width: 420px;
+    margin-top: 120px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 1.25rem;
+    padding-bottom: 1.5rem;
+
+    &__nav {
+      @apply flex items-center justify-between flex-wrap;
+    }
+
+    ul li {
+      margin-bottom: 10px;
+      min-width: 100px;
+    }
+  }
+
+  &__bg {
+    @apply hidden lg:block self-start lg:w-[55%];
+    height: 100%;
+    justify-self: center;
+
+    h4 {
+      font-weight: 600;
+      font-size: 24px;
+      color: #021342;
+    }
+
+    p {
+      font-weight: 400;
+      font-size: 14px;
+    }
+  }
+
+  &__slider {
+    position: relative;
+
+    img {
+      width: 100%;
+      height: 473px;
+      position: relative;
+      left: -40px;
+      transform: scale(0.88);
+    }
+  }
+
+  &__swiper {
+    overflow-y: revert !important;
+    overflow-x: clip !important;
+    width: 100%;
+    margin: auto;
+    position: relative;
+    top: 100px;
+
+    .swiper-horizontal > .swiper-pagination-bullets,
+    .swiper-pagination-bullets.swiper-pagination-horizontal,
+    .swiper-pagination-custom,
+    .swiper-pagination-fraction {
+      bottom: -31px;
+    }
+  }
+}

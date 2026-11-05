@@ -1,0 +1,9 @@
+mutation REQUESTRESETPASSWORD($email: String!) {
+  requestResetPassword(email: $email) {
+    ok
+    errors {
+      field
+      messages
+    }
+  }
+}

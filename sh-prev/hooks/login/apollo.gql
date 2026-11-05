@@ -1,0 +1,27 @@
+mutation LOGIN($email: String!, $password: String!) {
+  tokenAuth(email: $email, password: $password) {
+    token
+    refreshToken
+    refreshExpiresIn
+    payload
+    user {
+      id
+      firstName
+      lastName
+      dateJoined
+      email
+      phoneVerified
+      phoneNumber
+      tenants {
+        id
+        businessName
+        domains {
+          id
+          domain
+          isPrimary
+          url
+        }
+      }
+    }
+  }
+}

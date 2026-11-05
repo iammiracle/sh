@@ -1,0 +1,24 @@
+mutation UPDATECOLLECTION($uuid: UUID!, $input: CollectionInput!) {
+  updateCollection(uuid: $uuid, input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    collection {
+      id
+      uuid
+    }
+  }
+}
+
+query GETCOLLECTIONBYUUID($uuid: UUID!) {
+  getCollection(uuid: $uuid) {
+    id
+    name
+    uuid
+    imagekitUrl
+
+    description
+  }
+}

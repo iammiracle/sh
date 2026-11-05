@@ -1,0 +1,100 @@
+mutation UPDATEPRODUCT($uuid: UUID!, $input: ProductInput!) {
+  updateProduct(uuid: $uuid, input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    product {
+      id
+    }
+  }
+}
+
+query GETPRODUCTBYUUID($uuid: UUID!) {
+  getProduct(uuid: $uuid) {
+    id
+    uuid
+    collectionproduct {
+      id
+      uuid
+      collection {
+        id
+        name
+      }
+    }
+
+    seoTitle
+    seoDescription
+    name
+    description
+    slug
+    category {
+      id
+      name
+    }
+    tags {
+      id
+      tag
+    }
+
+    price
+    type
+    sku
+    stock
+    image
+
+    media {
+      uuid
+      imagekitUrl
+    }
+    productattributeline {
+      id
+      attributeValues {
+        id
+        value
+        attribute {
+          id
+          name
+        }
+      }
+    }
+  }
+  allAttributes {
+    id
+    name
+    values {
+      id
+      value
+    }
+  }
+}
+
+mutation CREATEPRODUCTATTRIBUTELINE($input: ProductAttributeLineInput!) {
+  createProductAttributeLine(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    productAttributeLine {
+      id
+    }
+  }
+}
+
+# mutation UPDATEPRODUCTATTRIBUTELINE(
+#   $id: ID!
+#   $input: ProductAttributeLineInput!
+# ) {
+#   updateProductAttributeLine(id: $id, input: $input) {
+#     ok
+#     errors {
+#       field
+#       messages
+#     }
+#     productAttributeLine {
+#       id
+#     }
+#   }
+# }

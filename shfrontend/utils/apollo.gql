@@ -1,0 +1,14 @@
+query GETTIMEZONESLANGUAGESCOUNTRIES {
+  getTimezones {
+    label
+    value
+  }
+  getLanguages {
+    label
+    value
+  }
+  getCountries {
+    code
+    name
+  }
+}

@@ -1,0 +1,13 @@
+query GETALLUSERS {
+  getUsers {
+    id
+    firstName
+    lastName
+    dateJoined
+    email
+    phoneNumber
+    phoneVerified
+    lastLogin
+  
+  }
+}

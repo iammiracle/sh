@@ -1,0 +1,107 @@
+.customers {
+  &__info__profile {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    &__avatar {
+      @apply max-w-[80px] max-h-[80px] min-w-[50px] min-h-[50px] mid:min-w-[70px] mid:min-h-[70px] md:min-w-[50px] md:min-h-[50px]  xl:min-w-[80px] xl:min-h-[80px] text-sm mid:text-lg md:text-sm xl:text-lg;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 100%;
+      margin-right: 16px;
+      font-weight: 500;
+
+      &__light {
+        background-color: #efecff;
+      }
+
+      &__dark {
+        @apply max-w-[80px] max-h-[80px] min-w-[50px] min-h-[50px] mid:min-w-[70px] mid:min-h-[70px] md:min-w-[50px] md:min-h-[50px]  xl:min-w-[80px] xl:min-h-[80px] text-sm mid:text-lg  md:text-sm xl:text-lg;
+
+        background-color: #9d72ff;
+        color: #fff;
+        margin-right: 0;
+      }
+    }
+  }
+
+  &__details__info {
+    @apply flex  md:flex-row flex-col gap-5;
+  }
+
+  &__info__data {
+    @apply bg-white py-10 pb-8 px-7;
+    border-radius: 6px;
+  }
+  &__info__profile {
+    @apply bg-white py-5 px-7;
+    border-radius: 6px;
+  }
+
+  &__info__address {
+    @apply bg-white py-10 pb-8;
+    border-radius: 6px;
+  }
+
+  &__info__address {
+    @apply md:w-[60%] w-full  flex flex-col justify-between;
+    button {
+      @apply text-bg self-end mt-3 xs:mt-0 w-full text-center;
+
+      height: 46px;
+      background: #0544dd;
+      border: 1px solid rgba(0, 29, 110, 0.1);
+      border-radius: 4px;
+      font-weight: 500;
+      font-size: 14px;
+      transition: all 0.3s;
+
+      &:hover {
+        background-color: lighten(#0544dd, 5%);
+      }
+    }
+  }
+
+  &__info__heading {
+    @apply text-primary-blue_dark_1;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  &__info__body {
+    &__value {
+      @apply text-primary-blue_dark_1 mt-2;
+      font-weight: 600;
+    }
+  }
+
+  &__address {
+    @apply flex gap-5 overflow-x-auto items-center;
+
+    .scrollbar {
+      @apply hidden;
+    }
+    &::-webkit-scrollbar {
+      @apply hidden;
+    }
+
+    &::-webkit-scrollbar-track {
+      @apply hidden;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      @apply hidden;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      @apply hidden;
+    }
+
+    &__value {
+      @apply text-primary-blue_dark_1 mt-2;
+      font-weight: 600;
+    }
+  }
+}

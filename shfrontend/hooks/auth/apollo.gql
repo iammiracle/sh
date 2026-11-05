@@ -1,0 +1,17 @@
+mutation REFRESHTOKEN($input: String!) {
+  refreshToken(refreshToken: $input) {
+    token
+    refreshToken
+  }
+}
+
+query GETME {
+  myUserInfo {
+    id
+    firstName
+    lastName
+    phoneNumber
+    email
+    uuid
+  }
+}

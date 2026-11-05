@@ -1,0 +1,28 @@
+.blog__sidebar_collapse {
+  @apply md:hidden w-full;
+
+  background-color: transparent;
+  color: #0b192d80 !important;
+
+  .ant-collapse-header {
+    display: flex;
+    align-items: center !important;
+    @apply font-bold text-sm text-black h-full;
+  }
+
+  .ant-collapse-header-text {
+    @apply w-full h-full;
+  }
+}
+
+.blog__sidebar__quickLink {
+  p {
+    width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rt-reading-time {
+    display: none !important;
+  }
+}

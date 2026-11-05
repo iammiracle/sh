@@ -1,0 +1,8 @@
+mutation UPDATEPASSWORD($currentPassword: String!, $newPassword: String!) {
+  changePassword(currentPassword: $currentPassword, newPassword: $newPassword) {
+    ok
+    errors {
+      messages
+    }
+  }
+}

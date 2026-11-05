@@ -1,0 +1,22 @@
+query GETHOME {
+  allOrders {
+    id
+    uuid
+    number
+    currency
+    customer {
+      id
+      uuid
+      firstName
+      lastName
+    }
+    orderSet {
+      id
+    }
+    updatedAt
+    payments {
+      total
+    }
+    status
+  }
+}

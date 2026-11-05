@@ -1,0 +1,27 @@
+mutation UPDATECUSTOMER($uuid: UUID!, $input: CustomerInput!) {
+  updateCustomer(uuid: $uuid, input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    customer {
+      id
+      uuid
+    }
+  }
+}
+
+mutation CREATECUSTOMER($input: CustomerInput!) {
+  createCustomer(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    customer {
+      id
+      uuid
+    }
+  }
+}

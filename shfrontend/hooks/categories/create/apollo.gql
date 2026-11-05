@@ -1,0 +1,22 @@
+mutation CREATECATEGORY($input: CategoryInput!) {
+  createCategory(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    category {
+      uuid
+      id
+      productSet {
+        id
+      }
+      children {
+        id
+      }
+      name
+      description
+      imagekitUrl
+    }
+  }
+}

@@ -1,0 +1,4 @@
+@import '../components/style';
+.ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  background-color: transparent !important;
+}

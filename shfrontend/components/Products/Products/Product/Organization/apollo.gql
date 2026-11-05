@@ -1,0 +1,25 @@
+query GETCATEGORIESANDCOLLECTIONS {
+  allCategories {
+    name
+    id
+  }
+  allCollection {
+    id
+    name
+  }
+  types:__type(name: "ProductType") {
+    enumValues {
+      name
+      description
+    }
+  }
+
+
+   units:__type(name: "UnitsEnum") {
+      enumValues {
+        name
+        description
+      }
+    }
+  
+}

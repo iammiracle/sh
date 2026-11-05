@@ -1,0 +1,50 @@
+mutation CREATESHIPPINGOPTION($shipping: ShippingInput!) {
+  createShipping(input: $shipping) {
+    ok
+    errors {
+      messages
+    }
+    shipping {
+      name
+      uuid
+      shippingType
+    }
+  }
+}
+
+mutation UPDATESHIPPINGOPTION($uuid: UUID!, $shipping: ShippingInput!) {
+  updateShipping(input: $shipping, uuid: $uuid) {
+    ok
+    errors {
+      messages
+    }
+    shipping {
+      name
+      uuid
+      visibleOnCheckout
+      price
+      description
+      shippingType
+    }
+  }
+}
+
+mutation DELETESHIPPINGOPTION($uuid: UUID!) {
+  deleteShipping(uuid: $uuid) {
+    ok
+    errors {
+      messages
+    }
+  }
+}
+
+query GETSHIPPINGOPTIONS {
+  allShipping {
+    name
+    uuid
+    description
+    price
+    shippingType
+    visibleOnCheckout
+  }
+}

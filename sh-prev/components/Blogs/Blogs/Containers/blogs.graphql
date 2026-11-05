@@ -1,0 +1,96 @@
+query GETBLOGPAGE($first: Int) {
+  posts(first: $first) {
+    pageInfo {
+      endCursor
+      hasNextPage
+      hasPreviousPage
+      startCursor
+    }
+    edges {
+      node {
+        categories {
+          nodes {
+            name
+          }
+        }
+        author {
+          node {
+            name
+          }
+        }
+        featuredImage {
+          node {
+            altText
+            mediaItemUrl
+          }
+        }
+        title
+        date
+        slug
+      }
+    }
+  }
+
+  categories {
+    nodes {
+      name
+      slug
+    }
+  }
+  guide: category(id: "quick-start-guides", idType: SLUG) {
+    posts {
+      nodes {
+        title
+        slug
+        excerpt
+      }
+    }
+  }
+}
+
+query GETBLOGS(
+  $first: Int
+  $last: Int
+  $after: String
+  $where: RootQueryToPostConnectionWhereArgs
+  $before: String
+) {
+  posts(
+    first: $first
+    last: $last
+    after: $after
+    before: $before
+    where: $where
+  ) {
+    pageInfo {
+      endCursor
+      hasNextPage
+      hasPreviousPage
+      startCursor
+    }
+    edges {
+      node {
+        categories {
+          nodes {
+            name
+          }
+        }
+        author {
+          node {
+            name
+          }
+        }
+        featuredImage {
+          node {
+            altText
+            mediaItemUrl
+          }
+        }
+        title
+        date
+
+        slug
+      }
+    }
+  }
+}

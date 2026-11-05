@@ -1,0 +1,30 @@
+.product__options {
+  @apply bg-white py-10 pb-8 px-7 mt-4 flex flex-col;
+  border-radius: 6px;
+
+  &__heading {
+    @apply text-primary-blue_dark_1;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  &__btn {
+    @apply mt-4;
+  }
+
+  button {
+    @apply text-bg self-end mt-3 xs:mt-0;
+    width: 100%;
+    height: 46px;
+    background: #0544dd;
+    border: 1px solid rgba(0, 29, 110, 0.1);
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.3s;
+
+    &:hover {
+      background-color: lighten(#0544dd, 5%);
+    }
+  }
+}

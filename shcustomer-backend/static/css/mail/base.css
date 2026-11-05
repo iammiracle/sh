@@ -1,0 +1,151 @@
+html {
+    background-color: #f5f6fa;
+    font-family: sans-serif;
+}
+
+.main {
+    background-color: #f5f6fa;
+    font-family: sans-serif;
+
+}
+
+.content {
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+    max-width: 620px
+}
+
+header {
+    padding-top: 2.75rem;
+    text-align: center;
+}
+
+.header-title {
+    font-size: 13px;
+    color: #854fff;
+    padding-top: 12px;
+}
+
+.header-content {
+    padding-bottom: 1.5rem;
+}
+
+.logo {
+    height: 40px;
+    max-width: 100%;
+    vertical-align: center;
+}
+
+article {
+    background-color: #fff;
+    padding: 2.75rem;
+}
+
+section {
+    padding-top: 1.5rem
+}
+
+.section-title {
+    padding-top: 0;
+}
+
+section a {
+    color: #854fff;
+    word-break: break-all;
+    text-decoration: none;
+}
+
+.heading {
+    font-size: 18px;
+    color: #854fff;
+    margin: 0;
+}
+
+article p {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-size: 14px;
+    color: rgb(128, 148, 174);
+    line-height: 22px;
+
+}
+
+article .btn {
+    background: #854fff;
+    border-radius: 4px;
+    color: #fff;
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 44px;
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    padding: 0 30px;
+}
+
+.heading-2{
+    font-size: 16px;
+    color: #526484;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin: 0 0 10px;
+}
+
+article .link{
+    color: #854fff;
+    word-break: break-all;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.note {
+    margin: 0;
+    font-size: 13px;
+    line-height: 22px;
+    color: #8094ae;
+}
+
+footer {
+    text-align: center;
+    padding: 1.5rem 0
+}
+
+footer a {
+    color: #854fff;
+    word-break: break-all;
+    text-decoration: none;
+}
+
+footer p {
+    font-size: 13px;
+    color: #8094ae;
+}
+
+.social {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: block;
+}
+
+.social li {
+    display: inline-block;
+}
+
+.social img {
+    width: 30px;
+}
+
+.mb-4 {
+    margin-bottom: 1.5rem;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-success {
+    color: rgba(30, 224, 172, 1)
+}

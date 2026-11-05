@@ -1,0 +1,50 @@
+query GETCUSTOMERBYUUID($uuid: UUID) {
+  getCustomer(uuid: $uuid) {
+    id
+    uuid
+    firstName
+    createdAt
+    lastName
+
+    lastTenOrders {
+      id
+
+      updatedAt
+      lines {
+        uuid
+      }
+      status
+      totalPrice
+    }
+
+    email
+    phoneNumber
+
+    notes
+
+    addressSet {
+      id
+      uuid
+      postalCode
+      streetAddress
+      city
+      country {
+        name
+      }
+      addressType
+      state
+    }
+
+    phoneNumber
+  }
+}
+
+mutation DELETECUSTOMER($uuid: UUID!) {
+  deleteCustomer(uuid: $uuid) {
+    ok
+    errors {
+      field
+      messages
+    }
+  }
+}

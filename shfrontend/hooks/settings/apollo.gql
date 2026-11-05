@@ -1,0 +1,49 @@
+mutation UPDATESTORE($storeId: UUID!, $input: UpdateStoreInput!) {
+  updateStore(storeId: $storeId, input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+  }
+}
+
+mutation CREATEPAYOUT($input: PayoutInput!) {
+  createPayout(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    payout {
+      uuid
+      accountHolderName
+    }
+  }
+}
+
+mutation UPDATEPAYOUT($input: PayoutInput!, $uuid: UUID!) {
+  updatePayout(uuid: $uuid, input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    payout {
+      uuid
+      accountHolderName
+    }
+  }
+}
+
+query GETPAYOUT {
+  getPayouts {
+    accountBankCode
+    accountNumber
+    accountBankName
+    accountCountry
+    accountCurrency
+    accountHolderName
+    uuid
+  }
+}

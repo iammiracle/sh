@@ -1,0 +1,18 @@
+mutation REGISTER_BUSINESS($input: CreateStoreInput!) {
+   createStore(input: $input) {
+    ok
+    errors {
+      messages
+      field
+    }
+    store {
+      uuid
+      tenant {
+        domains {
+          domain
+          url
+        }
+      }
+    }
+  }
+}

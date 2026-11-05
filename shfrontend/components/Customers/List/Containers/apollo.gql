@@ -1,0 +1,34 @@
+query GETALLCUSTOMERS {
+  getCustomers {
+    id
+    firstName
+    lastName
+    phoneNumber
+    email
+
+    uuid
+    lastOrder {
+      id
+      totalPrice
+      updatedAt
+    }
+
+    addressSet {
+      id
+      postalCode
+      country {
+        name
+      }
+    }
+  }
+}
+
+mutation DELETECUSTOMER($uuid: UUID!) {
+  deleteCustomer(uuid: $uuid) {
+    ok
+    errors {
+      field
+      messages
+    }
+  }
+}

@@ -1,0 +1,71 @@
+.collections__featured {
+  @apply bg-white py-10 pb-8 px-7;
+  border-radius: 6px;
+
+  &__header {
+    @apply flex  justify-between items-center;
+  }
+
+  &__heading {
+    @apply text-primary-blue_dark_1;
+    font-size: 18px;
+    font-weight: 600;
+
+    @media (max-width: 380px) {
+      font-size: 16px;
+      width: 100%;
+      text-align: center;
+    }
+  }
+
+  &__assign__btn {
+    width: 120px;
+    height: 38px;
+    display: block;
+    margin-left: 14px;
+    border: 1px solid #4f4f4f;
+    border-radius: 8px;
+    transition: all 0.6s;
+    position: relative;
+
+    &:active {
+      top: -1px;
+    }
+  }
+}
+
+.collections__featured__modal__form {
+  &__btn {
+    @apply flex;
+  }
+
+  button {
+    @apply text-bg w-full;
+
+    height: 46px;
+    background: #0544dd;
+    border: 1px solid rgba(0, 29, 110, 0.1);
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.3s;
+
+    &:hover {
+      background-color: lighten(#0544dd, 5%);
+    }
+  }
+
+  .ant-table-cell {
+    width: fit-content;
+  }
+}
+
+.collections__featured__modal__form__table {
+  .cm__table__header {
+    display: none;
+  }
+
+  .ant-table-cell {
+    width: fit-content;
+  }
+}

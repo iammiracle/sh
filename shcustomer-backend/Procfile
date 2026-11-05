@@ -1,0 +1,2 @@
+web: gunicorn shbackend.wsgi
+celery: celery -A shbackend.celery worker --loglevel=info --pool=solo

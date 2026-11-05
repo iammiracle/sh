@@ -1,0 +1,43 @@
+query GETUSER {
+  myUserInfo {
+    id
+    firstName
+    lastName
+    email
+    phoneNumber
+    language
+    uuid
+    customer {
+      id
+      uuid
+    }
+    timezone
+    addressSet {
+      id
+      uuid
+      country {
+        name
+      }
+      streetAddress
+      city
+      postalCode
+      countryArea
+      state
+    }
+  }
+}
+
+mutation UPDATEUSER($user: UpdateUserInput!) {
+  updateUser(input: $user) {
+    email
+    firstName
+    lastName
+    phoneNumber
+    errors {
+      field
+      messages
+    }
+    ok
+    clientMutationId
+  }
+}

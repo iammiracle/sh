@@ -1,0 +1,34 @@
+.edit__product {
+  &__table {
+    @apply bg-white pt-10 pb-2;
+    border-radius: 6px;
+
+    .ant-pagination-item-link {
+      @apply flex justify-center items-center;
+      border-radius: 8px;
+    }
+
+    .ant-pagination-prev,
+    .ant-pagination-next {
+      &[aria-disabled='false'] {
+        .ant-pagination-item-link {
+          @apply bg-primary-blue_light_3 text-white;
+        }
+      }
+    }
+
+    .ant-pagination-total-text {
+      @apply hidden xs:inline-block text-secondary;
+    }
+  }
+
+  &__header {
+    @apply flex  justify-between items-center;
+  }
+
+  &__heading {
+    @apply text-primary-blue_dark_1;
+    font-size: 18px;
+    font-weight: 600;
+  }
+}

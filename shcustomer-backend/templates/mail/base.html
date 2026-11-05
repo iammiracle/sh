@@ -1,0 +1,35 @@
+{% load static inlinecss %}
+{% inlinecss 'css/mail/base.css' %}
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+    {#  <link rel="stylesheet" href="{% static 'css/mail/base.css' %}">#}
+  </head>
+  <body>
+  <div class="main">
+    <div class="content">
+      <header>
+        <div class="header-content">
+          <a href="https://www.sellhustle.com"><img class="logo" src="https://ik.imagekit.io/w4xhcik3s/sh/Sh_Logo_Text_WwV9c5WxLj.png" alt="logo"></a>
+        </div>
+      </header>
+      <article>
+        {% block content %}
+        {% endblock %}
+      </article>
+      <footer>
+        <p>Copyright © 2022 SellHustle. All rights reserved.</p>
+        <ul class="social">
+          <li><a href="#"><img src="https://ik.imagekit.io/w4xhcik3s/sh/twitter_OF-VHWZpW.png" alt="twitter"></a></li>
+          <li><a href="#"><img src="https://ik.imagekit.io/w4xhcik3s/sh/facebook_anrJ79sGd.png" alt="facebook"></a></li>
+          <li><a href="#"><img src="https://ik.imagekit.io/w4xhcik3s/sh/instagram_MpAi84a1o.png" alt="instagram"></a></li>
+          <li><a href="#"><img src="https://ik.imagekit.io/w4xhcik3s/sh/youtube_jigKd-9T2.png" alt="youtube"></a></li>
+        </ul>
+      </footer>
+    </div>
+  </div>
+  </body>
+  </html>
+{% endinlinecss %}

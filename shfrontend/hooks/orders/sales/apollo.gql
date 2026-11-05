@@ -1,0 +1,48 @@
+query GETALLORDERS {
+  allOrders {
+    id
+    uuid
+    
+    number
+    totalPrice
+    currency
+    customer {
+      id
+      uuid
+      firstName
+      lastName
+    }
+    lines {
+      uuid
+    }
+    updatedAt
+    payments {
+      total
+    }
+    status
+  }
+}
+
+mutation UPDATEORDER($uuid: UUID!, $input: OrderInput!) {
+  updateOrder(uuid: $uuid, input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    order {
+      id
+      uuid
+    }
+  }
+}
+
+mutation DELETEORDER($uuid: UUID!) {
+  deleteOrder(uuid: $uuid) {
+    ok
+    errors {
+      field
+      messages
+    }
+  }
+}

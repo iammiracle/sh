@@ -1,0 +1,133 @@
+.details__item {
+  @apply p-7 px-0 bg-white;
+
+  &__title {
+    @apply text-primary-blue_dark_1 px-7;
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 24px;
+  }
+
+  .ant-table-content {
+    .scrollbar {
+      @apply hidden;
+    }
+    &::-webkit-scrollbar {
+      @apply hidden;
+    }
+
+    &::-webkit-scrollbar-track {
+      @apply hidden;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      @apply hidden;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      @apply hidden;
+    }
+  }
+
+  .ant-table {
+    thead th {
+      @apply text-secondary select-none;
+      font-style: normal;
+      font-weight: 400;
+      font-size: 13.5px;
+      line-height: 15px;
+      border-top: 1px solid rgba(0, 29, 110, 0.1);
+
+      // Remove antd thead divider/separator
+      &::before {
+        display: none;
+      }
+    }
+
+    thead th:first-child {
+      @apply text-primary-blue_dark_1 pl-7;
+    }
+
+    tbody {
+      td:first-child {
+        @apply pl-7;
+      }
+    }
+
+    tbody tr,
+    tbody td {
+      @apply text-secondary;
+      font-size: 13px;
+    }
+
+    &-container::after {
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+    &-container::before {
+      background-color: transparent !important;
+      box-shadow: none !important;
+    }
+  }
+
+  &__table {
+    &__image {
+      @apply rounded-lg;
+    }
+
+    &__info {
+      @apply flex;
+    }
+  }
+
+  .font-base {
+    font-size: 13px;
+    padding: 0;
+    white-space: pre;
+  }
+
+  .ant-table-footer {
+    background-color: #fff;
+  }
+
+  &__footer {
+    @apply pl-1 lg:pr-6;
+    display: grid;
+    grid-template-columns: 60% 40%;
+
+    @media (max-width: 500px) {
+      grid-template-columns: 1fr;
+      row-gap: 30px;
+    }
+
+    h5.font-xs {
+      font-weight: 600;
+    }
+
+    &__content {
+      @apply text-primary-blue_dark_1 px-2  py-4 pb-1;
+      background: rgba(238, 245, 255, 0.3);
+      border-radius: 8px;
+      width: 92%;
+      height: 116px;
+    }
+
+    &__grid {
+      display: grid;
+      grid-template-columns: 1.5fr max-content;
+      justify-content: space-between;
+      gap: 16px;
+
+      p {
+        font-size: 13px;
+      }
+
+      @media (max-width: 360px) {
+        grid-template-columns: 1fr;
+        justify-content: center;
+        justify-items: center;
+      }
+    }
+  }
+}

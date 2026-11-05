@@ -1,0 +1,44 @@
+import { Select } from 'antd'
+import React from 'react'
+interface VariantAttrProps {
+  handleOptionSelect: (e: any) => void
+  options: { label: string; value: string }[]
+  loading: boolean
+  value:
+    | {
+        label: string
+        value: string
+      }
+    | undefined
+}
+
+const VariantAttr = ({
+  handleOptionSelect,
+  options,
+  value,
+  loading
+}: VariantAttrProps) => {
+  return (
+    <div className="w-full    text-primary-blue_dark_1 ">
+      <Select
+        onSelect={(e: any) => {
+          handleOptionSelect(e)
+        }}
+        value={value ? [value] : []}
+        options={options}
+        mode="tags"
+        dropdownClassName={`${
+          value && value?.label.length > 0 && 'variants__options__hide'
+        }`}
+        maxTagCount={1}
+        disabled={loading}
+        maxLength={1}
+        style={{ width: '100%' }}
+        placeholder="Select or Enter Attribute"
+        className="variants__options__tags variants__options__tags__attr "
+      />
+    </div>
+  )
+}
+
+export default VariantAttr

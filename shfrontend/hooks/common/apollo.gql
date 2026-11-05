@@ -1,0 +1,74 @@
+mutation CREATEADDRESS($input: AddressInput!) {
+  createAddress(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    address {
+      id
+      uuid
+      addressType
+    }
+  }
+}
+
+mutation UPDATEADDRESS($uuid: UUID!, $AddressInput: AddressInput!) {
+  updateAddress(uuid: $uuid, input: $AddressInput) {
+    ok
+    errors {
+      messages
+      field
+    }
+    address {
+      id
+      uuid
+      addressType
+    }
+  }
+}
+
+mutation DELETEADDRESS($uuid: UUID!) {
+  deleteAddress(uuid: $uuid) {
+    ok
+    errors {
+      field
+      messages
+    }
+  }
+}
+
+query GETSTORE {
+  getStoreInfo {
+    id
+    businessName
+    city
+    phoneNumber
+    country {
+      name
+    }
+    state
+    storeCurrency
+    openingHour
+    closingHour
+    timezone
+    uuid
+    businessName
+    businessEmail
+    dateFormat
+    postalZipCode
+    street
+    imagekitFaviconUrl
+
+    whatsappUrl
+    homepageTexts
+    homepageBannerImagekitUrl
+    tiktokUrl
+    instagramUrl
+    twitterUrl
+    facebookUrl
+    youtubeUrl
+    imagekitLogoUrl
+    brandColor
+  }
+}

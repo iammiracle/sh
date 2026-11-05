@@ -1,0 +1,68 @@
+.tag-input {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 47px;
+  padding: 0 8px;
+  border-radius: 4px;
+
+  input {
+    flex: 1;
+    border: none;
+    height: 33px;
+    width: 100%;
+    font-size: 12px;
+    padding: 5px 0;
+
+    &::placeholder {
+      color: #001d6e;
+      opacity: 0.6;
+      font-size: 15px;
+    }
+  }
+
+  input:focus {
+    outline: transparent;
+  }
+
+  .tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    height: fit-content;
+  }
+
+  .tag {
+    @apply text-primary-blue_dark_1 m-1 bg-primary-grey flex justify-between items-center select-none;
+    width: auto;
+    list-style: none;
+    border-radius: 6px;
+
+    font-size: 12px;
+
+    min-height: 33px;
+
+    border-radius: 8px;
+  }
+
+  .tag-title {
+    @apply mx-3;
+  }
+
+  .tag-close-icon {
+    @apply hover:text-primary-danger  min-h-[33px] rounded-r-md    hover:bg-[#FFBDAD] px-2 rounded-r-md flex  items-center;
+
+    justify-content: center;
+    height: 100%;
+    line-height: 16px;
+    text-align: center;
+    font-size: 13px;
+    margin-left: 4px;
+
+    cursor: pointer;
+
+    transition: all 0.2s;
+  }
+
+  .tag:hover .tag-close-icon {
+  }
+}

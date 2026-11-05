@@ -1,0 +1,189 @@
+.cm__form__input {
+  label {
+    @apply block text-xs font-medium mb-4;
+    color: #021342;
+  }
+
+  &__password {
+    width: 100%;
+    height: 44px;
+    padding: 0;
+    padding-left: 20px;
+    padding-right: 5px;
+    border: 1px solid #dbdfea;
+    border-radius: 5px;
+    overflow: hidden;
+
+    &:focus {
+      border: 1px solid #dbdfea !important;
+      box-shadow: none !important;
+    }
+  }
+
+  // overide antdesign password error
+  .ant-input-affix-wrapper-status-error {
+    background: rgba(232, 83, 71, 0.2) !important;
+    border: 1px solid #e85347 !important;
+    color: #f03738 !important;
+
+    input {
+      background-color: transparent !important;
+
+      &::placeholder {
+        color: #f03738 !important;
+      }
+    }
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    height: 44px;
+    padding-left: 20px;
+    padding-right: 5px;
+    border: 1px solid #dbdfea;
+    border-radius: 5px;
+
+    &[data-error="true"] {
+      background: rgba(232, 83, 71, 0.1);
+      border: 1px solid #e85347;
+      color: #f03738;
+
+      &::placeholder {
+        color: #f03738 !important;
+      }
+    }
+
+    &[data-error="true"]:valid {
+      background: rgba(232, 83, 71, 0.1);
+      color: #f03738;
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &::placeholder {
+      font-weight: 400;
+      font-size: 14px;
+      color: #c0cee6;
+    }
+  }
+}
+
+.cm__form__input__phoneNumber {
+  label {
+    @apply block text-xs font-medium mb-4;
+    color: #021342;
+  }
+
+  &__inputGroup {
+    width: 100%;
+    height: 100%;
+
+    display: flex !important;
+    height: 44px;
+
+    &__input {
+      height: 100%;
+
+      padding: 0;
+      padding-left: 20px;
+      padding-right: 5px;
+      border: 1px solid #dbdfea;
+
+      overflow: hidden;
+
+      &:focus {
+        border: 1px solid #dbdfea !important;
+        box-shadow: none !important;
+        outline: none;
+      }
+
+      &::placeholder {
+        font-weight: 400;
+        font-size: 14px;
+        color: #c0cee6;
+      }
+    }
+
+    &__select {
+      width: 100px;
+      height: 44px;
+      padding: 0;
+
+      border: 1px solid #dbdfea;
+
+      overflow: hidden;
+
+      border-top-right-radius: 0px;
+      border-top-right-radius: 0px;
+
+      &:focus {
+        border: 1px solid #dbdfea !important;
+        box-shadow: none !important;
+        outline: none;
+      }
+
+      &::placeholder {
+        font-weight: 400;
+        font-size: 14px;
+        color: #c0cee6;
+      }
+
+      &__option {
+        width: 100px;
+        height: 44px;
+      }
+    }
+    .ant-select-single {
+      width: 100px;
+      height: 44px;
+      border: 0px;
+      outline: none;
+    }
+    .ant-input {
+      border-radius: 5px !important;
+      border-top-left-radius: 0px !important;
+      border-bottom-left-radius: 0px !important;
+    }
+    .ant-select-selector {
+      border-radius: 5px !important;
+      border-top-right-radius: 0px !important;
+      border-bottom-right-radius: 0px !important;
+      width: 100px;
+      height: 44px !important;
+      display: flex;
+      align-items: center;
+    }
+    .ant-input-status-error {
+      background: rgba(232, 83, 71, 0.2) !important;
+      border: 1px solid #e85347 !important;
+      color: #f03738 !important;
+      &::placeholder {
+        color: #f03738 !important;
+      }
+      input {
+        background-color: transparent !important;
+
+        &::placeholder {
+          color: #f03738 !important;
+        }
+      }
+    }
+    .ant-select-status-error {
+      background: rgba(232, 83, 71, 0.2) !important;
+
+      color: #f03738 !important;
+      div {
+        background-color: transparent !important;
+        span {
+          color: #f03738 !important;
+        }
+      }
+    }
+  }
+  .ant-input-group.ant-input-group-compact {
+    border-radius: 5px !important;
+  }
+}

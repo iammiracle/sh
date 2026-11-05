@@ -1,0 +1,12 @@
+mutation CREATECOLLECTION($input: CollectionInput!) {
+  createCollection(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    collection {
+      id
+    }
+  }
+}

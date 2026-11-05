@@ -1,0 +1,25 @@
+query GETALLCATEGORIES {
+  allCategories {
+    id
+    uuid
+    name
+    imagekitUrl
+    imageAlt
+    productSet {
+      id
+    }
+    children {
+      id
+    }
+  }
+}
+
+mutation DELETECATEGORY($uuid: UUID!) {
+  deleteCategory(uuid: $uuid) {
+    ok
+    errors {
+      field
+      messages
+    }
+  }
+}

@@ -1,0 +1,58 @@
+mutation UPDATECATEGORY($uuid: UUID!, $input: CategoryInput!) {
+  updateCategory(uuid: $uuid, input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    category {
+      id
+      uuid
+      imagekitUrl
+      productSet {
+        id
+      }
+      children {
+        id
+      }
+    }
+  }
+}
+
+query GETCATEGORYBYUUID($uuid: UUID!) {
+  getCategory(uuid: $uuid) {
+    id
+    uuid
+    name
+    slug
+    imagekitUrl
+    imageAlt
+    privateMetadata
+    description
+    seoDescription
+    seoTitle
+    parent {
+      id
+    }
+    productSet {
+      id
+      name
+      stock
+
+      category {
+        id
+        name
+      }
+    }
+    children {
+      id
+      name
+      children {
+        id
+      }
+      productSet {
+        id
+      }
+    }
+  }
+}

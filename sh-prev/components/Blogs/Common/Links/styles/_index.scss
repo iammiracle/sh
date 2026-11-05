@@ -1,0 +1,19 @@
+.links__collapse {
+  @apply md:hidden  w-full;
+
+  height: 100% !important;
+  background-color: transparent;
+  color: #0b192d80 !important;
+
+  .ant-collapse-header {
+    display: flex;
+    align-items: center !important;
+    @apply font-bold text-sm text-black  h-full;
+  }
+  // .ant-collapse-expand-icon {
+  //   display: none;
+  // }
+  .ant-collapse-header-text {
+    @apply w-full h-full;
+  }
+}

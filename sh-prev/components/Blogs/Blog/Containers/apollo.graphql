@@ -1,0 +1,54 @@
+query GETALLSLUGS {
+  posts(first: 1000) {
+    nodes {
+      slug
+    }
+  }
+}
+query GETPOSTBYSLUG($slug: ID!) {
+  post(id: $slug, idType: SLUG) {
+    author {
+      node {
+        avatar {
+          url
+        }
+        description
+      }
+    }
+    slug
+    title
+    terms {
+      nodes {
+        description
+      }
+    }
+    date
+    content
+    excerpt
+    featuredImage {
+      node {
+        mediaItemUrl
+      }
+    }
+    categories {
+      nodes {
+        name
+      }
+    }
+  }
+  categories {
+    nodes {
+      name
+      slug
+    }
+  }
+  guide: category(id: "quick-start-guides", idType: SLUG) {
+    posts {
+      nodes {
+        title
+        slug
+        excerpt
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+mutation CREATEPRODUCT($input: ProductInput!) {
+  createProduct(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    product {
+      id
+      uuid
+    }
+  }
+}
+

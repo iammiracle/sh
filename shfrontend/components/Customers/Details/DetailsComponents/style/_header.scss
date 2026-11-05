@@ -1,0 +1,41 @@
+.customer__details__header {
+  &__container {
+    @apply flex  justify-between items-center;
+  }
+
+  &__btn {
+    @apply flex items-center;
+  }
+
+  button {
+    @apply block w-[60px] mid:w-[88]  h-[30] mid:h-[38px];
+
+    border-radius: 8px;
+
+    &:hover {
+      transition: all 0.3s;
+      filter: hue-rotate(30deg);
+    }
+  }
+
+  &__edit {
+    button {
+      @apply text-bg w-[100px] text-[12px] text-[14px] h-[38px] mid:h-[46px] mid:w-[131px];
+
+      background: #0544dd;
+      border: 1px solid rgba(0, 29, 110, 0.1);
+      border-radius: 4px;
+      font-weight: 500;
+
+      transition: all 0.3s;
+
+      &:hover {
+        background-color: lighten(#0544dd, 5%);
+      }
+    }
+  }
+
+  &__delete {
+    @apply text-primary-blue_dark_2;
+  }
+}

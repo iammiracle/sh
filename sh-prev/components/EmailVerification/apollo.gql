@@ -1,0 +1,19 @@
+mutation PHONENUMBERVERIFICATION($code: String!) {
+  checkPhoneNumber(code: $code) {
+    ok
+    errors {
+      field
+      messages
+    }
+  }
+}
+
+mutation RESENDPHONEVERIFICATIONOTP {
+  resendPhoneVerification {
+    ok
+    errors{
+			field
+			 messages
+		}
+  }
+}

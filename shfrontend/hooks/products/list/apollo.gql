@@ -1,0 +1,25 @@
+query GETALLPRODUCTS {
+  allProducts {
+    id
+    name
+    uuid
+
+    category {
+      name
+    }
+    price
+    image
+    sku
+    stock
+  }
+}
+
+mutation DELETEPRODUCT($uuid: UUID!) {
+  deleteProduct(uuid: $uuid) {
+    ok
+    errors {
+      messages
+      field
+    }
+  }
+}

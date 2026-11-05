@@ -1,0 +1,13 @@
+.customers__order__table {
+  border-radius: 6px;
+  padding-bottom: 0;
+  background-color: #fff;
+  border-top: none;
+
+  .customers__order__title {
+    @apply text-primary-blue_dark_1;
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 24px;
+  }
+}
