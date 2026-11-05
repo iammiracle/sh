@@ -12,13 +12,16 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **marketing:** upgraded Next.js 13 → 16.4, React 18 → 19.3 and TypeScript 4.7 → 5.9. Headless UI 1 → 2, framer-motion 7 → 14 and sharp 0.31 → 0.35 moved because their old versions did not support React 19 / Next 16. `next.config.js` changes: `images.domains` became `remotePatterns`, the removed `swcMinify` was dropped, and quality 100 is now allowed explicitly. Tailwind stays on v3.
 - **auth:** upgraded Next.js 12 → 16.4, React 18 → 19.3 and TypeScript 4.7 → 5.9. These moved because their old versions did not support React 19: antd 4 → 6 (CSS-in-JS, `reset.css` replaces `antd.css`), Redux Toolkit 1 → 2 with react-redux 9 and redux 5, Apollo Client to 3.14, swiper 8 → 14 and ESLint 8 → 9 (flat config, because `next lint` was removed). Removed the child `<a>` inside `next/link` and migrated `next/image` props.
 - **dashboard:** upgraded Next.js 12 → 16.4, React 18 → 19.3 and TypeScript 4.7 → 5.9. antd 4 → 6 runs in static-CSS mode (`zeroRuntime`), so styles are still server-rendered with no flash. The antd APIs it no longer accepts were migrated: Modal/Drawer `visible` → `open`, Dropdown `overlay` → `popupRender`, Tabs `TabPane` → `items`, `bodyStyle` → `styles`. Redux Toolkit 1 → 2 (react-redux 9, redux 5), Apollo Client to 3.14, ESLint 9 with a flat config. Fixed `next/link` and `next/image` usage across 24+ files.
-- **storefront:** upgrading to Next.js 16 and React 19 *(in progress, branch `upgrade/nextjs-16`)*.
+- **storefront:** upgraded Next.js 12 → 16.4, React 18 → 19.3 and TypeScript 4.8 → 5.9. These moved because their old versions break on React 19: react-toastify 9 → 11, react-content-loader 6 → 7 and react-responsive-modal 6 → 8 (they relied on `defaultProps` on function components, which React 19 drops), plus Redux Toolkit 2 with react-redux 9 and Flutterwave 1.3.3. Removed the child `<a>` inside `next/link` in 36 files (mostly with `@next/codemod`).
 
 ### Removed
-- **dashboard:** husky and lint-staged. They ran from the app folder, but `.git` lives at the monorepo root. Git hooks will be set up once, at the root.
+- **dashboard, storefront:** husky and lint-staged. They ran from the app folder, but `.git` lives at the monorepo root. Git hooks will be set up once, at the root.
+- **storefront:** `node-sass` (deprecated; does not build on current Node), replaced by `sass`. Also removed unused packages: react-toast-notifications, react-img-zoom, select2, redux-devtools-extension, and standalone redux/redux-thunk (bundled in Redux Toolkit).
 
 ### Fixed
 - **auth:** the blog pages no longer break the build when WordPress is unreachable. They fall back to on-demand rendering and retry via ISR.
+- **storefront:** the build no longer requires the API to be running. Product pages fall back to on-demand rendering, and global data failures use the existing `notFound` + revalidate path.
+- **storefront:** the wishlist and list-view "add to cart" buttons imported actions from empty legacy template files, so they did nothing. They now use the app's Redux Toolkit slice actions.
 - **api:** switching from pip-tools to uv, with Python 3.15 and Django 6.1 *(in progress)*.
 
 ## [2026.11.05] - 2026-11-05
