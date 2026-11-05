@@ -18,7 +18,7 @@ application = get_asgi_application()
 from django.conf import settings  # noqa: E402  (settings are ready after get_asgi_application)
 
 if settings.DEBUG:
-    # Forward Next.js hot-reload WebSockets to the Next.js dev servers.
-    from shbackend.dev_proxy import NextDevWebSocketProxy  # noqa: E402
+    # Forward Next.js internals (/_next/*: assets, page data, hot reload) to the dev servers.
+    from shbackend.dev_proxy import NextDevProxy  # noqa: E402
 
-    application = NextDevWebSocketProxy(application)
+    application = NextDevProxy(application)

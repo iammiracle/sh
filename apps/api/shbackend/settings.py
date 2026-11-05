@@ -42,6 +42,12 @@ DEBUG = env.bool('DEBUG')
 
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=[])
 
+# Trust X-Forwarded-Host for the request host (and so for tenant selection).
+# Only enable when the API is reached through a trusted proxy that sets or
+# overwrites the header (ingress, or the storefront server in development);
+# otherwise clients could pick another store's schema by sending the header.
+USE_X_FORWARDED_HOST = env.bool('USE_X_FORWARDED_HOST', default=False)
+
 DEFAULT_MAX_DIGITS = env.int('DEFAULT_MAX_DIGITS', default=10)
 
 DEFAULT_DECIMAL_PLACES = env.int('DEFAULT_DECIMAL_PLACES', default=2)
