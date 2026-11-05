@@ -1,0 +1,56 @@
+[project]
+name = "sellhustle-api"
+version = "0.1.0"
+description = "SellHustle multi-tenant e-commerce GraphQL API (Django)"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    # Core
+    "django>=6.1,<6.2",
+    "psycopg[binary]>=3.2",
+    "pillow",
+    # Django extensions
+    "django-tenants",
+    "django-environ",
+    "django-cors-headers",
+    "django-countries",
+    "django-phonenumber-field",
+    "django-filter",
+    "django-measurement",
+    "django-prices",
+    "django-versatileimagefield",
+    "django-nextjs",
+    # GraphQL
+    "graphene-django",
+    "django-graphql-jwt",
+    "django-graphql-playground",
+    "graphene-file-upload",
+    "imagekitio",
+    # REST
+    "djangorestframework",
+    # Background jobs
+    "celery[redis]",
+    "tenant-schemas-celery",
+    # Integrations and utilities
+    "sentry-sdk",
+    "phonenumbers",
+    "draftjs-sanitizer",
+    "requests",
+    "twilio",
+    # Serving
+    "gunicorn",
+    "whitenoise",
+    "dj-database-url>=3.1.2",
+    "pytz>=2026.6",
+    "css-inline>=0.23.1",
+    "daphne>=4.2.3",
+    "websockets>=17.4",
+]
+
+[dependency-groups]
+dev = [
+    "coverage",
+]
+
+[tool.uv]
+package = false
