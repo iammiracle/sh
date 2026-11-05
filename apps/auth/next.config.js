@@ -5,9 +5,6 @@ const nextConfig = {
     remotePatterns: [
       "picsum.photos",
       "i.picsum.photos",
-      "cdn.shopify.com",
-      "images.unsplash.com",
-      "scontent.fnuu1-1.fna.fbcdn.net",
     ].map((hostname) => ({ hostname })),
   },
 };

@@ -8,7 +8,6 @@
     "start": "next start",
     "lint": "eslint .",
     "codegen": "graphql-codegen --config ./graphql/shgraphql/codegen.yml -r dotenv/config",
-    "wpcodegen": "graphql-codegen --config ./graphql/wpgraphql/wpcodegen.yml -r dotenv/config",
     "postbuild": "next-sitemap"
   },
   "dependencies": {

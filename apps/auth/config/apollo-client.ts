@@ -11,22 +11,8 @@ import {
 import { onError } from "@apollo/client/link/error";
 
 /**
- * This apollo configuration is being used by two apis
- *
- * 1. Sellhustle backend graphql api
- * 2. Wordpress wpgraphql api
- *
- *
- * To differentiate the two endpoints, a graphql clientName is added to apollo context. For wpgraphql, it is wp.
- *
+ * Apollo client for the SellHustle API (NEXT_PUBLIC_API_URL).
  */
-
-/**
- * LIST OF APOLLO CONTEXT CLIENTNAMES
- *
- */
-
-export const WPGRAPHQL = "wp";
 
 //REFRESH AND ACCESSTOKEN LISTENER FOR SHBACKEND AUTH
 // store
@@ -50,19 +36,9 @@ const getToken = () => {
 };
 
 /**
- * Separate auth for the two apis using the context's clientName
+ * Attach the JWT to every request except sign-up and login.
  */
 const authLink = new ApolloLink((operation, forward) => {
-  /**
-   * Set headers for wp
-   */
-  if (operation.getContext().clientName === WPGRAPHQL) {
-    return forward(operation);
-  }
-
-  /**
-   * Set headers for shBackend
-   */
   if (
     operation.operationName === "CREATE_USER" ||
     operation.operationName === "LOGIN"
@@ -79,44 +55,13 @@ const authLink = new ApolloLink((operation, forward) => {
   return forward(operation);
 });
 
-/**
- * Create httpLinks for the two apis
- */
-
-const shBackendLink = new HttpLink({
+const httpLink = new HttpLink({
   uri: process.env.NEXT_PUBLIC_API_URL,
   credentials: "include",
 });
 
-const wpLink = new HttpLink({
-  uri: process.env.NEXT_PUBLIC_WP_URI,
-  // credentials: "include",
-});
-
-/**
- * Check the clientName from the operation context to determine which endpoint to use.
- */
-const httpLink = ApolloLink.split(
-  (operation) => operation.getContext().clientName === WPGRAPHQL,
-  wpLink,
-  shBackendLink
-);
-
 const errorLink = onError(
   ({ graphQLErrors, networkError, operation, forward }) => {
-    /**
-     * Handle errors for wpgraphql
-     */
-    if (operation.getContext().clientName === "wp") {
-      if (graphQLErrors) {
-        console.log(graphQLErrors);
-      }
-      return;
-    }
-
-    /**
-     *  Handle errors for shBackend
-     */
     if (graphQLErrors) {
       for (let err of graphQLErrors) {
         /**

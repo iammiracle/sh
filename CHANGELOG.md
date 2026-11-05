@@ -24,6 +24,7 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **api:** moved the env example to `apps/api/.env.example` and the local file to `apps/api/.env` (previously `shbackend/.env_example` / `shbackend/.env`), matching the other apps. `settings.py` now loads it explicitly from `BASE_DIR / ".env"` instead of relying on django-environ's caller-relative default.
 
 ### Removed
+- **auth:** the WordPress-backed blog (`/blog`, `/blog/[slug]`), inherited from the 2022 code. A blog does not belong in the sign-up/login app, and it made the app depend on an external WordPress server. Removed its pages, components, Redux slice, generated WPGraphQL types, the second Apollo endpoint, `NEXT_PUBLIC_WP_URI`, the `wpcodegen` script and the image hosts only it used. The generated `sitemap*.xml` / `robots.txt` are no longer committed (next-sitemap writes them on every build).
 - **dashboard:** `eslint-config-standard` and its plugins (ESLint 8 only, so `npm install` failed with a peer conflict). The dashboard's ESLint config now matches the storefront's: Next.js core-web-vitals and TypeScript rules plus Prettier. `eslint-config-prettier` was upgraded to 10 for its flat-config export.
 - **api:** `django-inlinecss` (abandoned since 2019; it imports `smart_text`, which Django 4.0 removed). Email CSS is now inlined with the maintained `css-inline` library through a new `common/email.py` helper (`send_templated_email`) shared by all account emails.
 - **dashboard, storefront:** husky and lint-staged. They ran from the app folder, but `.git` lives at the monorepo root. Git hooks will be set up once, at the root.
@@ -33,7 +34,6 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **api:** account emails sent their HTML as the plain-text body too, so text-only clients and spam filters saw raw tags. The plain-text part is now generated from the HTML with tags stripped.
 - **marketing:** hero images declared `sizes="100vw"` but render as fixed 170 px circles, so browsers downloaded screen-width images. They now declare `sizes="170px"`.
 - **api:** `.env_example` was missing six variables that `settings.py` reads (`CORS_ALLOWED_ORIGINS`, `DEFAULT_AUTH_URL`, `FLW_SECRET_KEY`, `DEFAULT_MAX_DIGITS`, `DEFAULT_DECIMAL_PLACES`, and `NEXTJS_URL` pointed at the wrong app). Each variable is now commented with where to get its value.
-- **auth:** the blog pages no longer break the build when WordPress is unreachable. They fall back to on-demand rendering and retry via ISR.
 - **storefront:** the build no longer requires the API to be running. Product pages fall back to on-demand rendering, and global data failures use the existing `notFound` + revalidate path.
 - **storefront:** the wishlist and list-view "add to cart" buttons imported actions from empty legacy template files, so they did nothing. They now use the app's Redux Toolkit slice actions.
 

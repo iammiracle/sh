@@ -43,7 +43,7 @@ SellHustle let a merchant sign up, create a store on their own subdomain, list p
 | [`apps/api`](apps/api) | Core GraphQL API. Each merchant (tenant) gets its own PostgreSQL schema. Handles products, variants, collections, orders, payments, payouts, shipping and accounts. | Django, django-tenants, Graphene, Celery |
 | [`apps/dashboard`](apps/dashboard) | Merchant admin: manage products, orders, customers and store settings | Next.js, Apollo, Redux, antd |
 | [`apps/storefront`](apps/storefront) | Customer shop: browse, cart, checkout and pay | Next.js, Apollo, Redux, Bootstrap |
-| [`apps/auth`](apps/auth) | Merchant sign-up, login, phone verification and store onboarding, plus the blog | Next.js, Apollo, antd |
+| [`apps/auth`](apps/auth) | Merchant sign-up, login, phone verification and store onboarding | Next.js, Apollo, antd |
 | [`apps/marketing`](apps/marketing) | Public marketing website | Next.js, Tailwind |
 
 ---
