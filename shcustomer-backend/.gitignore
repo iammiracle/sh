@@ -57,6 +57,4 @@ Thumbs.db
 # Staticfiles
 /staticfiles
 
-settings.py
-settings_prod.py
 # .gitignore 
