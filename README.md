@@ -128,10 +128,13 @@ pnpm --filter @sellhustle/dashboard add <package>          # add a dependency to
 
 | App | Package | Dev port |
 |---|---|---|
-| auth | `@sellhustle/auth` | 5000 |
 | dashboard | `@sellhustle/dashboard` | 3000 |
-| storefront | `@sellhustle/storefront` | 3080 |
-| marketing | `@sellhustle/marketing` | 3000 |
+| auth | `@sellhustle/auth` | 3001 |
+| storefront | `@sellhustle/storefront` | 3002 |
+| marketing | `@sellhustle/marketing` | 3003 |
+| api (Django) | — | 8000 |
+
+Port 5000 is avoided on purpose: on macOS 12+ it is taken by AirPlay Receiver.
 
 ---
 
