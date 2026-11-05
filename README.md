@@ -4,7 +4,7 @@
 
 SellHustle let a merchant sign up, create a store on their own subdomain, list products, take orders and get paid through local payment rails (Flutterwave card, mobile money and USSD, with Naira as the default currency). The startup did not succeed. This repository brings the code back as an open learning project for DevOps, Kubernetes and, later, microservices, with every change documented in the [changelog](CHANGELOG.md).
 
-> **Status:** being revived. The code dates from 2022 and is being upgraded and containerised step by step. It is not production-ready yet.
+> **Status:** being revived. All apps run end to end locally on current versions (release `2026.11.05.1`); containerisation is next. It is not production-ready yet.
 
 ---
 
@@ -66,7 +66,7 @@ Coming as the DevOps work progresses: `infra/` (Kubernetes, Terraform), `docker-
 The revival follows the [Twelve-Factor App](https://12factor.net) methodology. Each step lists the factors it addresses.
 
 - [x] **Version control.** Monorepo, clean import, role-based app names *(I. Codebase)*
-- [ ] **Upgrade runtimes.** Python 3.15, Django 6, Next.js 16, React 19, uv *(II. Dependencies)*
+- [x] **Upgrade runtimes.** Python 3.15, Django 6.1, Next.js 16, React 19, uv, pnpm workspace *(II. Dependencies)*
 - [ ] **Containerise.** One image per app, plus Docker Compose with Postgres and Redis *(II, VII, X)*
 - [ ] **CI.** Build, lint and test each app on change; versioned images *(V. Build, release, run · XI. Logs)*
 - [ ] **Stateless services.** Media uploads moved to object storage; runtime config for the frontends *(III, IV, VI)*

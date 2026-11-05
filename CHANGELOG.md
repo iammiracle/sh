@@ -8,6 +8,10 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 
 ## [Unreleased]
 
+## [2026.11.05.1] - 2026-11-05
+
+Baseline: every app runs end to end on current versions (Python 3.15, Django 6.1, Next.js 16, React 19, PostgreSQL 18), with config from the environment, ahead of containerisation. Merchant flow verified locally: sign-up → phone code → store creation → store dashboard → storefront.
+
 ### Added
 - **api:** development-only WebSocket proxy for Next.js hot reload (`shbackend/dev_proxy.py`). Pages are served through Django, so the browser opens `/_next/hmr` against Django, which only speaks HTTP. In `DEBUG`, `asgi.py` wraps the app so that `/store/_next/*` goes to the dashboard (`NEXTJS_DASHBOARD_URL`) and other `/_next/*` paths go to the storefront (`NEXTJS_URL`). `websockets` is now a direct dependency.
 - **api:** runs under ASGI. `daphne` is added first in `INSTALLED_APPS`, so `runserver` serves ASGI, and `ASGI_APPLICATION` is set. django-nextjs 3 only provides an async renderer and forwards `Connection`/`Keep-Alive` headers, which WSGI forbids ("Hop-by-hop header ... not allowed"). The `nextview` proxy view is now `async`.
@@ -67,4 +71,5 @@ The project is brought back from the 2022 Bitbucket repositories into a single m
 - The old git history was **not** imported. It contains a committed Twilio credential (2022) and personal details of former contributors.
 
 [Unreleased]: #unreleased
+[2026.11.05.1]: #2026110501---2026-11-05
 [2026.11.05]: #20261105---2026-11-05
