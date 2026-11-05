@@ -1,0 +1,95 @@
+# SellHustle
+
+**A multi-tenant e-commerce platform for African merchants, like Shopify for Africa.**
+
+SellHustle let a merchant sign up, create a store on their own subdomain, list products, take orders and get paid through local payment rails (Flutterwave card, mobile money and USSD, with Naira as the default currency). The startup did not succeed. This repository brings the code back as an open learning project for DevOps, Kubernetes and, later, microservices, with every change documented in the [changelog](CHANGELOG.md).
+
+> **Status:** being revived. The code dates from 2022 and is being upgraded and containerised step by step. It is not production-ready yet.
+
+---
+
+## History
+
+| Period | What happened |
+|---|---|
+| Early | First version built on **Odoo**. That code is not part of this repo. |
+| Jun – Dec 2022 | Rebuilt from scratch as a **Django + Next.js** platform by a team of about 11 contributors, in five separate Bitbucket repositories. |
+| Dec 2022 | Development stopped. |
+| Nov 2026 | Imported into this monorepo without the old git history, then cleaned up and restructured. Each folder's source commit is recorded in the first commit. |
+
+---
+
+## Architecture
+
+```
+                 ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+  merchants ───▶ │  apps/auth   │ ──▶ │ apps/dashboard│     │apps/marketing│ ◀── visitors
+                 │ sign-up/login│     │ merchant admin│     │ public site  │
+                 └──────┬───────┘     └──────┬───────┘     └──────────────┘
+                        │      GraphQL       │
+                        ▼                    ▼
+                 ┌─────────────────────────────────┐       ┌──────────────┐
+  shoppers ───▶  │            apps/api             │ ◀──── │apps/storefront│ ◀── shoppers
+                 │ Django · GraphQL · multi-tenant │       │ customer shop │
+                 └───┬──────────┬──────────┬───────┘       └──────────────┘
+                     ▼          ▼          ▼
+                 PostgreSQL   Redis +    External: Flutterwave, Twilio,
+                 (schema per  Celery     ImageKit, SMTP
+                  tenant)     workers
+```
+
+| App | What it does | Stack |
+|---|---|---|
+| [`apps/api`](apps/api) | Core GraphQL API. Each merchant (tenant) gets its own PostgreSQL schema. Handles products, variants, collections, orders, payments, payouts, shipping and accounts. | Django, django-tenants, Graphene, Celery |
+| [`apps/dashboard`](apps/dashboard) | Merchant admin: manage products, orders, customers and store settings | Next.js, Apollo, Redux, antd |
+| [`apps/storefront`](apps/storefront) | Customer shop: browse, cart, checkout and pay | Next.js, Apollo, Redux, Bootstrap |
+| [`apps/auth`](apps/auth) | Merchant sign-up, login, phone verification and store onboarding, plus the blog | Next.js, Apollo, antd |
+| [`apps/marketing`](apps/marketing) | Public marketing website | Next.js, Tailwind |
+
+---
+
+## Repository layout
+
+```
+.
+├── apps/           # everything that gets deployed, one folder per service
+├── CHANGELOG.md    # dated releases (CalVer, Keep a Changelog)
+└── README.md
+```
+
+Coming as the DevOps work progresses: `infra/` (Kubernetes, Terraform), `docker-compose.yml`, `.github/workflows/` and `docs/`.
+
+---
+
+## Roadmap
+
+The revival follows the [Twelve-Factor App](https://12factor.net) methodology. Each step lists the factors it addresses.
+
+- [x] **Version control.** Monorepo, clean import, role-based app names *(I. Codebase)*
+- [ ] **Upgrade runtimes.** Python 3.15, Django 6, Next.js 16, React 19, uv *(II. Dependencies)*
+- [ ] **Containerise.** One image per app, plus Docker Compose with Postgres and Redis *(II, VII, X)*
+- [ ] **CI.** Build, lint and test each app on change; versioned images *(V. Build, release, run · XI. Logs)*
+- [ ] **Stateless services.** Media uploads moved to object storage; runtime config for the frontends *(III, IV, VI)*
+- [ ] **Kubernetes.** Deployments for the web and worker processes, a migrations Job, wildcard ingress for tenant subdomains *(VI, VIII, IX, XII)*
+- [ ] **Observability.** Structured logs, metrics, tracing
+- [ ] **Microservices.** Extract bounded contexts such as payments and notifications
+
+---
+
+## Running locally
+
+> Work in progress. This section will be filled in once the apps are containerised.
+
+---
+
+## Known issues
+
+- The storefront is built on a purchased e-commerce template. Its assets must be replaced before the repository can be made public.
+- The storefront signs JWTs in the browser with a public key (`apps/storefront/hooks/common/jwt.tsx`). This is to be replaced with server-issued tokens.
+- There are almost no automated tests yet.
+
+---
+
+## Credits
+
+Originally built in 2022 by the SellHustle team. Revived and maintained by **Miracle Ayodele**.
