@@ -14,6 +14,12 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **dashboard:** upgraded Next.js 12 → 16.4, React 18 → 19.3 and TypeScript 4.7 → 5.9. antd 4 → 6 runs in static-CSS mode (`zeroRuntime`), so styles are still server-rendered with no flash. The antd APIs it no longer accepts were migrated: Modal/Drawer `visible` → `open`, Dropdown `overlay` → `popupRender`, Tabs `TabPane` → `items`, `bodyStyle` → `styles`. Redux Toolkit 1 → 2 (react-redux 9, redux 5), Apollo Client to 3.14, ESLint 9 with a flat config. Fixed `next/link` and `next/image` usage across 24+ files.
 - **storefront:** upgraded Next.js 12 → 16.4, React 18 → 19.3 and TypeScript 4.8 → 5.9. These moved because their old versions break on React 19: react-toastify 9 → 11, react-content-loader 6 → 7 and react-responsive-modal 6 → 8 (they relied on `defaultProps` on function components, which React 19 drops), plus Redux Toolkit 2 with react-redux 9 and Flutterwave 1.3.3. Removed the child `<a>` inside `next/link` in 36 files (mostly with `@next/codemod`).
 
+### Added
+- **auth, dashboard, storefront:** `.env.example` files documenting every environment variable each app reads. These apps had none before.
+
+### Fixed
+- **api:** `.env_example` was missing six variables that `settings.py` reads (`CORS_ALLOWED_ORIGINS`, `DEFAULT_AUTH_URL`, `FLW_SECRET_KEY`, `DEFAULT_MAX_DIGITS`, `DEFAULT_DECIMAL_PLACES`, and `NEXTJS_URL` pointed at the wrong app). Each variable is now commented with where to get its value.
+
 ### Removed
 - **dashboard, storefront:** husky and lint-staged. They ran from the app folder, but `.git` lives at the monorepo root. Git hooks will be set up once, at the root.
 - **storefront:** `node-sass` (deprecated; does not build on current Node), replaced by `sass`. Also removed unused packages: react-toast-notifications, react-img-zoom, select2, redux-devtools-extension, and standalone redux/redux-thunk (bundled in Redux Toolkit).
