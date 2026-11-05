@@ -21,7 +21,7 @@ const Partners = ({imageUrl}:PartnersProps) => {
           alt="Partner Logo"
           height={58}
           width={142}
-          objectFit="contain"
+          style={{ objectFit: 'contain' }}
         />
       </div>
     </div>

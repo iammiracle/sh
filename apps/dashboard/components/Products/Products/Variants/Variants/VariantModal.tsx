@@ -24,23 +24,21 @@ const VariantModal = () => {
     <div>
       <Drawer
         title={<h3 className="text-md font-bold pt-4">Edit variants</h3>}
-        visible={open}
+        open={open}
         onClose={handleClose}
         closeIcon={
           <button className="relative top-4 right-1">
             <Image
               src="/store/static-assets/icons/close.png"
               alt="Close"
-              height="14px"
-              width="14px"
+              height={14}
+              width={14}
             />
           </button>
         }
         className="variant__drawer"
         width={width < 500 ? width : 500}
-        bodyStyle={{
-          minHeight: '300px'
-        }}
+        styles={{ body: { minHeight: '300px' } }}
         footer={null}
       >
         <VariantsFormContainer />

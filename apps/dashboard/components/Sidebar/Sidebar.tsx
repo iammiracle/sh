@@ -118,23 +118,21 @@ const Sidebar = () => {
       <div className="sidebar sidebar__fixed" data-show={showSidebar}>
         <div className="sidebar__head relative">
           <div className="sidebar__brand">
-            <Link href="/">
-              <a className="sidebar__logo">
-                <Image
-                  src={
-                    (sitesettings.logo &&
-                      sitesettings.logo.url.length !== 0 &&
-                      sitesettings.logo.url + '/tr:w-40,h-40') ||
-                    '/store/static-assets/logo.png'
-                  }
-                  alt="Sell Hustle Logo"
-                  height={40}
-                  width={40}
-                  objectFit="contain"
-                  className="rounded-md"
-                />
-                <span className="ml-2">{business.businessName}</span>
-              </a>
+            <Link href="/" className="sidebar__logo">
+              <Image
+                src={
+                  (sitesettings.logo &&
+                    sitesettings.logo.url.length !== 0 &&
+                    sitesettings.logo.url + '/tr:w-40,h-40') ||
+                  '/store/static-assets/logo.png'
+                }
+                alt="Sell Hustle Logo"
+                height={40}
+                width={40}
+                style={{ objectFit: 'contain' }}
+                className="rounded-md"
+              />
+              <span className="ml-2">{business.businessName}</span>
             </Link>
           </div>
 
@@ -163,23 +161,21 @@ const Sidebar = () => {
                   `}
                 key={title}
               >
-                <Link href={route}>
-                  <a className="sidebar__navigation__link">
-                    <Image
-                      src={
-                        icon +
-                        `${
-                          router.pathname.includes(route)
-                            ? 'dark.png'
-                            : 'light.png'
-                        }`
-                      }
-                      alt={title}
-                      height={18}
-                      width={18}
-                    />
-                    <span className="inline-block ml-4">{title}</span>
-                  </a>
+                <Link href={route} className="sidebar__navigation__link">
+                  <Image
+                    src={
+                      icon +
+                      `${
+                        router.pathname.includes(route)
+                          ? 'dark.png'
+                          : 'light.png'
+                      }`
+                    }
+                    alt={title}
+                    height={18}
+                    width={18}
+                  />
+                  <span className="inline-block ml-4">{title}</span>
                 </Link>
               </li>
             ))}
@@ -205,7 +201,7 @@ const Sidebar = () => {
                         alt="Products"
                         height={18}
                         width={18}
-                        objectFit="contain"
+                        style={{ objectFit: 'contain' }}
                       />
                     ) : router.pathname.includes('/product') ? (
                       <Image
@@ -213,7 +209,7 @@ const Sidebar = () => {
                         alt="Products"
                         height={18}
                         width={18}
-                        objectFit="contain"
+                        style={{ objectFit: 'contain' }}
                       />
                     ) : router.pathname.includes('/collection') ? (
                       <Image
@@ -221,7 +217,7 @@ const Sidebar = () => {
                         alt="Products"
                         height={18}
                         width={18}
-                        objectFit="contain"
+                        style={{ objectFit: 'contain' }}
                       />
                     ) : router.pathname.includes('/collections') ? (
                       <Image
@@ -229,7 +225,7 @@ const Sidebar = () => {
                         alt="Products"
                         height={18}
                         width={18}
-                        objectFit="contain"
+                        style={{ objectFit: 'contain' }}
                       />
                     ) : router.pathname.includes('/categories') ? (
                       <Image
@@ -237,7 +233,7 @@ const Sidebar = () => {
                         alt="Products"
                         height={18}
                         width={18}
-                        objectFit="contain"
+                        style={{ objectFit: 'contain' }}
                       />
                     ) : router.pathname.includes('/category') ? (
                       <Image
@@ -245,7 +241,7 @@ const Sidebar = () => {
                         alt="Products"
                         height={18}
                         width={18}
-                        objectFit="contain"
+                        style={{ objectFit: 'contain' }}
                       />
                     ) : (
                       <Image
@@ -253,7 +249,7 @@ const Sidebar = () => {
                         alt="Products"
                         height={18}
                         width={18}
-                        objectFit="contain"
+                        style={{ objectFit: 'contain' }}
                       />
                     )}
                   </>,
@@ -273,7 +269,7 @@ const Sidebar = () => {
                         alt="Collapse"
                         height={10}
                         width={10}
-                        objectFit="contain"
+                        style={{ objectFit: 'contain' }}
                       />
                     )}
                     {item.isOpen && (
@@ -282,7 +278,7 @@ const Sidebar = () => {
                         alt="Expand"
                         height={10}
                         width={10}
-                        objectFit="contain"
+                        style={{ objectFit: 'contain' }}
                       />
                     )}
                   </>
@@ -302,23 +298,21 @@ const Sidebar = () => {
                   `}
                 key={title}
               >
-                <Link href={route}>
-                  <a className="sidebar__navigation__link">
-                    <Image
-                      src={
-                        icon +
-                        `${
-                          router.pathname.includes(route)
-                            ? 'dark.png'
-                            : 'light.png'
-                        }`
-                      }
-                      alt={title}
-                      height={18}
-                      width={18}
-                    />
-                    <span className="inline-block ml-4">{title}</span>
-                  </a>
+                <Link href={route} className="sidebar__navigation__link">
+                  <Image
+                    src={
+                      icon +
+                      `${
+                        router.pathname.includes(route)
+                          ? 'dark.png'
+                          : 'light.png'
+                      }`
+                    }
+                    alt={title}
+                    height={18}
+                    width={18}
+                  />
+                  <span className="inline-block ml-4">{title}</span>
                 </Link>
               </li>
             ))}
@@ -341,24 +335,22 @@ const Sidebar = () => {
                   `}
                 key={title}
               >
-                <Link href={route}>
-                  <a className="sidebar__navigation__link">
-                    <Image
-                      src={
-                        icon +
-                        `${
-                          router.pathname.includes(route)
-                            ? 'dark.png'
-                            : 'light.png'
-                        }`
-                      }
-                      alt={title}
-                      height={20}
-                      width={20}
-                      objectFit="contain"
-                    />
-                    <span className="inline-block ml-4">{title}</span>
-                  </a>
+                <Link href={route} className="sidebar__navigation__link">
+                  <Image
+                    src={
+                      icon +
+                      `${
+                        router.pathname.includes(route)
+                          ? 'dark.png'
+                          : 'light.png'
+                      }`
+                    }
+                    alt={title}
+                    height={20}
+                    width={20}
+                    style={{ objectFit: 'contain' }}
+                  />
+                  <span className="inline-block ml-4">{title}</span>
                 </Link>
               </li>
             ))}
@@ -376,24 +368,22 @@ const Sidebar = () => {
                   `}
                 key={title}
               >
-                <Link href={route}>
-                  <a className="sidebar__navigation__link">
-                    <Image
-                      src={
-                        icon +
-                        `${
-                          router.pathname.includes(route)
-                            ? 'dark.png'
-                            : 'light.png'
-                        }`
-                      }
-                      alt={title}
-                      height={20}
-                      width={20}
-                      objectFit="contain"
-                    />
-                    <span className="inline-block ml-4">{title}</span>
-                  </a>
+                <Link href={route} className="sidebar__navigation__link">
+                  <Image
+                    src={
+                      icon +
+                      `${
+                        router.pathname.includes(route)
+                          ? 'dark.png'
+                          : 'light.png'
+                      }`
+                    }
+                    alt={title}
+                    height={20}
+                    width={20}
+                    style={{ objectFit: 'contain' }}
+                  />
+                  <span className="inline-block ml-4">{title}</span>
                 </Link>
               </li>
             ))}

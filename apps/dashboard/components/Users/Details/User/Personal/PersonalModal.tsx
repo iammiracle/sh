@@ -8,8 +8,6 @@ import PreferencesContainer from '../../Containers/PreferencesContainer'
 import Address from '@/components/Common/Address/Address'
 import { IAddress } from '@/redux/constants'
 
-const { TabPane } = Tabs
-
 interface TabProps {
   handleUpdate: () => void
   handleCancel: () => void
@@ -279,7 +277,7 @@ const PersonalModal: FC<{
     <div className="personal__modal__container">
       <Modal
         title={<h3 className="text-md font-bold pt-4">Update Profile</h3>}
-        visible={visible}
+        open={visible}
         centered={true}
         onCancel={handleClose}
         closeIcon={
@@ -287,41 +285,54 @@ const PersonalModal: FC<{
             <Image
               src="/store/static-assets/icons/close.png"
               alt="Close"
-              height="14px"
-              width="14px"
+              height={14}
+              width={14}
             />
           </button>
         }
         className="personal__modal"
         width={600}
-        bodyStyle={{
-          minHeight: '300px'
-        }}
+        styles={{ body: { minHeight: '300px' } }}
         footer={null}
       >
-        <Tabs defaultActiveKey="1">
-          <TabPane tab={<h6 className="font-base">Personal</h6>} key="1">
-            <PersonalForm
-              loading={loading}
-              handleUpdate={handleUpdate}
-              handleCancel={handleCancel}
-            />
-          </TabPane>
-          {/* <TabPane tab={<h6 className="font-base">Address</h6>} key="2">
-            <AddressForm
-              loading={loading}
-              handleUpdate={handleUpdate}
-              handleCancel={handleCancel}
-            />
-          </TabPane> */}
-          <TabPane tab={<h6 className="font-base">Preferences</h6>} key="3">
-            <PreferencesContainer
-              loading={loading}
-              handleUpdate={handleUpdate}
-              handleCancel={handleCancel}
-            />
-          </TabPane>
-        </Tabs>
+        <Tabs
+          defaultActiveKey="1"
+          items={[
+            {
+              key: '1',
+              label: <h6 className="font-base">Personal</h6>,
+              children: (
+                <PersonalForm
+                  loading={loading}
+                  handleUpdate={handleUpdate}
+                  handleCancel={handleCancel}
+                />
+              )
+            },
+            // {
+            //   key: '2',
+            //   label: <h6 className="font-base">Address</h6>,
+            //   children: (
+            //     <AddressForm
+            //       loading={loading}
+            //       handleUpdate={handleUpdate}
+            //       handleCancel={handleCancel}
+            //     />
+            //   )
+            // },
+            {
+              key: '3',
+              label: <h6 className="font-base">Preferences</h6>,
+              children: (
+                <PreferencesContainer
+                  loading={loading}
+                  handleUpdate={handleUpdate}
+                  handleCancel={handleCancel}
+                />
+              )
+            }
+          ]}
+        />
       </Modal>
     </div>
   )

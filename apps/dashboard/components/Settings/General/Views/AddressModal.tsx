@@ -8,7 +8,7 @@ interface Props {
 }
 const AddressModal = ({ open, setOpen }: Props) => {
   return (
-    <Modal visible={open} onCancel={setOpen} centered={true} width={600}>
+    <Modal open={open} onCancel={setOpen} centered={true} width={600}>
       <StoreAddress />
     </Modal>
   )

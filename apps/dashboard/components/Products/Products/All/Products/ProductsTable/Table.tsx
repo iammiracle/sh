@@ -56,7 +56,7 @@ const TableProducts = ({ products, handleDelete }: TableProductsProps) => {
                           alt={record.name}
                           height={50}
                           width={50}
-                          objectFit="contain"
+                          style={{ objectFit: 'contain' }}
                         />
                       </div>
                     )}
@@ -129,7 +129,7 @@ const TableProducts = ({ products, handleDelete }: TableProductsProps) => {
                   <div className="text-center">
                     <Dropdown
                       trigger={['click']}
-                      overlay={
+                      popupRender={() =>
                         <>
                           <div className="cm__table__dropdown" key="dropdown">
                             <Link
@@ -142,7 +142,7 @@ const TableProducts = ({ products, handleDelete }: TableProductsProps) => {
                                   alt="Edit Row"
                                   height={16}
                                   width={16}
-                                  objectFit="contain"
+                                  style={{ objectFit: 'contain' }}
                                 />
                                 <span className="ml-2">Edit Selected</span>
                               </button>
@@ -156,7 +156,7 @@ const TableProducts = ({ products, handleDelete }: TableProductsProps) => {
                                 alt="Delete Row"
                                 height={16}
                                 width={16}
-                                objectFit="contain"
+                                style={{ objectFit: 'contain' }}
                               />
                               <span className="ml-2">Remove Selected</span>
                             </button>

@@ -31,17 +31,15 @@ const ShippingModal = ({
           <Image
             src="/store/static-assets/icons/close.png"
             alt="Close"
-            height="14px"
-            width="14px"
+            height={14}
+            width={14}
           />
         </button>
       }
       width={600}
-      bodyStyle={{
-        minHeight: '300px'
-      }}
+      styles={{ body: { minHeight: '300px' } }}
       footer={null}
-      visible={modalOpen}
+      open={modalOpen}
       onCancel={handleModalClose}
       title={<h3 className="text-md font-bold pt-4">Shipping Option</h3>}
     >

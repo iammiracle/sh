@@ -62,7 +62,7 @@ const ImageUpload = ({ images, addImage, maxCount }: ImageUploadProps) => {
           src="/store/static-assets/icons/media.png"
           height={25}
           width={25}
-          objectFit="contain"
+          style={{ objectFit: 'contain' }}
         />
       )}
       <div className="mt-0 ">

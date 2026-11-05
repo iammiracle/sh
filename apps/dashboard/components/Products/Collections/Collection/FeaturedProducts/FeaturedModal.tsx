@@ -15,7 +15,7 @@ const FeaturedModal = () => {
     <div>
       <Modal
         title={<h3 className="text-md font-bold pt-4">Assign products </h3>}
-        visible={open}
+        open={open}
         centered={true}
         onCancel={() => {
           dispatch(closeCollectionProductModal())
@@ -25,16 +25,14 @@ const FeaturedModal = () => {
             <Image
               src="/store/static-assets/icons/close.png"
               alt="Close"
-              height="14px"
-              width="14px"
+              height={14}
+              width={14}
             />
           </button>
         }
         className="personal__modal"
         width={600}
-        bodyStyle={{
-          minHeight: '300px'
-        }}
+        styles={{ body: { minHeight: '300px' } }}
         footer={null}
       >
         <FeaturedContainer />

@@ -80,7 +80,7 @@ const TableHeader = ({
           {/* Filter Dropdown */}
           {showFilters && (
             <Dropdown
-              overlay={
+              popupRender={() =>
                 <div
                   className="cm__table__header__filter__dropdown"
                   onClick={(e) => e.stopPropagation()}
@@ -136,7 +136,7 @@ const TableHeader = ({
           {/* Settings Dropdown */}
           {showSort && (
             <Dropdown
-              overlay={
+              popupRender={() =>
                 <div className="cm__table__header__settings__dropdown">
                   <h6
                     className="font-xs text-primary-blue_dark_1 px-5"

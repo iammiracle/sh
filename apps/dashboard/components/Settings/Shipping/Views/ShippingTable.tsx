@@ -80,7 +80,7 @@ const Shipping = ({ handleDelete, options, handleEdit }: ShippingProps) => {
                           alt="Mail"
                           height={16}
                           width={16}
-                          objectFit="contain"
+                          style={{ objectFit: 'contain' }}
                         />
                       </button>
 
@@ -90,7 +90,7 @@ const Shipping = ({ handleDelete, options, handleEdit }: ShippingProps) => {
                           alt="Delete"
                           height={16}
                           width={16}
-                          objectFit="contain"
+                          style={{ objectFit: 'contain' }}
                         />
                       </button>
                     </div>

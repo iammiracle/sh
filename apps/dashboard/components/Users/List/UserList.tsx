@@ -105,7 +105,7 @@ const UserList = ({ users }: UserListProps) => {
                           alt="PhoneNumber Verified"
                           height={13}
                           width={13}
-                          objectFit="contain"
+                          style={{ objectFit: 'contain' }}
                         />
                       )}
                       {!verified && (
@@ -114,7 +114,7 @@ const UserList = ({ users }: UserListProps) => {
                           alt="PhoneNumber Not Verified"
                           height={13}
                           width={13}
-                          objectFit="contain"
+                          style={{ objectFit: 'contain' }}
                         />
                       )}
                       <span className="ml-2">PhoneNumber</span>
@@ -175,7 +175,7 @@ const UserList = ({ users }: UserListProps) => {
                 title: (
                   <Dropdown
                     trigger={['click']}
-                    overlay={
+                    popupRender={() =>
                       <>
                         <div className="cm__table__dropdown" key="dropdown">
                           <button className="cm__table__dropdown__item">
@@ -184,7 +184,7 @@ const UserList = ({ users }: UserListProps) => {
                               alt="Send Email"
                               height={16}
                               width={16}
-                              objectFit="contain"
+                              style={{ objectFit: 'contain' }}
                             />
                             <span className="ml-2">Send Email</span>
                           </button>
@@ -194,7 +194,7 @@ const UserList = ({ users }: UserListProps) => {
                               alt="Suspend"
                               height={13}
                               width={13}
-                              objectFit="contain"
+                              style={{ objectFit: 'contain' }}
                             />
                             <span className="ml-2">Suspend User</span>
                           </button>
@@ -217,7 +217,7 @@ const UserList = ({ users }: UserListProps) => {
                               alt="Remove"
                               height={16}
                               width={16}
-                              objectFit="contain"
+                              style={{ objectFit: 'contain' }}
                             />
                             <span className="ml-2">Remove Selected</span>
                           </button>
@@ -243,7 +243,7 @@ const UserList = ({ users }: UserListProps) => {
                     <div className="text-center">
                       <Dropdown
                         trigger={['click']}
-                        overlay={
+                        popupRender={() =>
                           <>
                             <div className="cm__table__dropdown" key="dropdown">
                               <button
@@ -260,7 +260,7 @@ const UserList = ({ users }: UserListProps) => {
                                   alt="View"
                                   height={16}
                                   width={16}
-                                  objectFit="contain"
+                                  style={{ objectFit: 'contain' }}
                                 />
                                 <span className="ml-2">View Details</span>
                               </button>
@@ -270,7 +270,7 @@ const UserList = ({ users }: UserListProps) => {
                                   alt="Reset"
                                   height={16}
                                   width={16}
-                                  objectFit="contain"
+                                  style={{ objectFit: 'contain' }}
                                 />
                                 <span className="ml-2">Reset Password</span>
                               </button>
@@ -280,7 +280,7 @@ const UserList = ({ users }: UserListProps) => {
                                   alt="Suspend"
                                   height={13}
                                   width={13}
-                                  objectFit="contain"
+                                  style={{ objectFit: 'contain' }}
                                 />
                                 <span className="ml-2">Suspend User</span>
                               </button>
@@ -297,7 +297,7 @@ const UserList = ({ users }: UserListProps) => {
                                 alt="Mail"
                                 height={16}
                                 width={16}
-                                objectFit="contain"
+                                style={{ objectFit: 'contain' }}
                               />
                             </div>
                             <div>
@@ -306,7 +306,7 @@ const UserList = ({ users }: UserListProps) => {
                                 alt="Suspend"
                                 height={13}
                                 width={13}
-                                objectFit="contain"
+                                style={{ objectFit: 'contain' }}
                               />
                             </div>
                           </div>

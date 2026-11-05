@@ -11,7 +11,7 @@ type DataTypes = {
   uuid: string
 }
 
-const columns: ColumnsType<DataTypes[]> = [
+const columns: ColumnsType<DataTypes> = [
   {
     title: 'Product',
     dataIndex: 'name',
@@ -106,7 +106,7 @@ const ProductTable = () => {
                       alt="Delete"
                       height={16}
                       width={16}
-                      objectFit="contain"
+                      style={{ objectFit: 'contain' }}
                     />
                   </button>
                 </div>

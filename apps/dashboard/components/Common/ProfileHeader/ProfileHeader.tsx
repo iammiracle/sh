@@ -36,17 +36,15 @@ const ProfileHeader = ({
           ></i>
         </button>
         <div className="profile__header__logo">
-          <Link href="/">
-            <a className="flex items-center ml-5 md:ml-8 text-primary-blue_dark_4">
-              <Image
-                src={logo || '/store/static-assets/logo.png'}
-                alt="Sell Hustle Logo"
-                height={30}
-                width={30}
-                objectFit="contain"
-              />
-              <span className="ml-2 text-sm">{businessName}</span>
-            </a>
+          <Link href="/" className="flex items-center ml-5 md:ml-8 text-primary-blue_dark_4">
+            <Image
+              src={logo || '/store/static-assets/logo.png'}
+              alt="Sell Hustle Logo"
+              height={30}
+              width={30}
+              style={{ objectFit: 'contain' }}
+            />
+            <span className="ml-2 text-sm">{businessName}</span>
           </Link>
         </div>
       </div>
@@ -76,7 +74,7 @@ const ProfileHeader = ({
                 alt="Message"
                 height={20}
                 width={20}
-                objectFit="contain"
+                style={{ objectFit: 'contain' }}
               />
             </button>
           </div>
@@ -87,7 +85,7 @@ const ProfileHeader = ({
                 alt="Notification"
                 height={20}
                 width={20}
-                objectFit="contain"
+                style={{ objectFit: 'contain' }}
               />
 
               <div className="profile__header__bell__badge" />
@@ -96,7 +94,7 @@ const ProfileHeader = ({
         </div> */}
         <Dropdown
           trigger={['click']}
-          overlay={
+          popupRender={() =>
             <>
               <div className="profile__header__dropdown__menu">
                 <div className="profile__header__avatar__dropdown flex items-center">
