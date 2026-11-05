@@ -65,10 +65,17 @@ const index = ({ post }: { post: GetpostbyslugQuery }) => {
 export default index;
 
 export async function getStaticPaths() {
-  const { data } = await client.query<GetallslugsQuery>({
-    query: GetallslugsDocument,
-    context: { clientName: WPGRAPHQL },
-  });
+  let data: GetallslugsQuery | undefined;
+  try {
+    ({ data } = await client.query<GetallslugsQuery>({
+      query: GetallslugsDocument,
+      context: { clientName: WPGRAPHQL },
+    }));
+  } catch (error) {
+    // WordPress unreachable at build time: don't fail the build, render posts on demand instead.
+    console.error("getStaticPaths: failed to fetch blog slugs", error);
+    return { paths: [], fallback: "blocking" };
+  }
 
   let paths: {
     params: {
@@ -90,13 +97,18 @@ export async function getStaticPaths() {
 export const getStaticProps: GetStaticProps = async ({ params }) => {
   const slug = params?.slug;
 
-  const { data } = await client.query<GetpostbyslugQuery>({
-    query: GetpostbyslugDocument,
-    variables: {
-      slug: slug as string,
-    },
-    context: { clientName: WPGRAPHQL },
-  });
+  try {
+    const { data } = await client.query<GetpostbyslugQuery>({
+      query: GetpostbyslugDocument,
+      variables: {
+        slug: slug as string,
+      },
+      context: { clientName: WPGRAPHQL },
+    });
 
-  return { props: { post: data }, revalidate: 10, notFound: !data.post };
+    return { props: { post: data }, revalidate: 10, notFound: !data.post };
+  } catch (error) {
+    console.error(`getStaticProps: failed to fetch blog post "${slug}"`, error);
+    return { notFound: true, revalidate: 10 };
+  }
 };

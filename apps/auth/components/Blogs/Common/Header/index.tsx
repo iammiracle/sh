@@ -50,15 +50,13 @@ function NavBar() {
           <div className="hidden md:flex lg:flex justify-end  items-center font-semibold text-black gap-x-12 my-2 ">
             <div className="text-primary-blue_dark_2">
               <Link href="/login">
-                <a>Login</a>
+                Login
               </Link>
             </div>
             <Link href="/register">
-              <a>
-                <div className=" button  text-primary-blue_dark_2 font-medium bg-white hover:bg-gray-50  hover:cursor-pointer border border-primary-blue_dark_2 rounded-xl py-2 px-5 text-center">
-                  Start Selling
-                </div>
-              </a>
+              <div className=" button  text-primary-blue_dark_2 font-medium bg-white hover:bg-gray-50  hover:cursor-pointer border border-primary-blue_dark_2 rounded-xl py-2 px-5 text-center">
+                Start Selling
+              </div>
             </Link>
           </div>
         </div>
@@ -174,13 +172,13 @@ function NavBar() {
 
                     <div className="text-black pl-5 pt-3 pb-2 hover:cursor-pointer">
                       <Link href="/login">
-                        <a>Login</a>
+                        Login
                       </Link>
                     </div>
                     <hr className=" w-screen" />
                     <div className="text-black pl-5 pt-3 pb-2 hover:cursor-pointer">
                       <Link href="/register">
-                        <a>Start Selling</a>
+                        Start Selling
                       </Link>
                     </div>
                     <hr className=" w-screen" />

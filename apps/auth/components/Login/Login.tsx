@@ -134,10 +134,8 @@ const Login = ({ handleSubmit, loading }: LoginProps) => {
         </Popover>
         <p className="font-xs text-secondary mt-4 text-right">
           Forgot your password?
-          <Link href="/forgot-password">
-            <a className="text-primary-blue_dark_2 font-semibold inline-block ml-2">
-              Reset here?
-            </a>
+          <Link href="/forgot-password" className="text-primary-blue_dark_2 font-semibold inline-block ml-2">
+            Reset here?
           </Link>
         </p>
         <div className="mt-7" />
@@ -149,8 +147,8 @@ const Login = ({ handleSubmit, loading }: LoginProps) => {
         <div className="mt-4" />
         <p className="text-secondary text-center font-base">
           Don&lsquo;t have an account?
-          <Link href="/register">
-            <a className="ml-1 text-primary-blue_dark_2">Create new here</a>
+          <Link href="/register" className="ml-1 text-primary-blue_dark_2">
+            Create new here
           </Link>
         </p>
       </form>

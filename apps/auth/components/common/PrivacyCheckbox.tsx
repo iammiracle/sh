@@ -29,12 +29,10 @@ const PrivacyCheckbox: FC<Props> = ({
         />
         <p className="text-secondary font-xs ml-2">
           I agree to SellHustle
-          <Link href={'#'}>
-            <a className="ml-1 text-primary-blue_dark_2">
-              Privacy Policy
-              <span className="text-secondary mx-1">&</span>
-              Terms
-            </a>
+          <Link href={'#'} className="ml-1 text-primary-blue_dark_2">
+            Privacy Policy
+            <span className="text-secondary mx-1">&</span>
+            Terms
           </Link>
         </p>
       </label>
