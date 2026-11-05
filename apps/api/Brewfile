@@ -1,0 +1,8 @@
+# System (non-Python) dependencies for running the API on macOS.
+# Install with:  brew bundle --file=apps/api/Brewfile
+#
+# These cannot go in pyproject.toml: uv/pip only install Python packages.
+# Keep this list in sync with the system packages in the API Dockerfile.
+
+brew "uv"          # Python + dependency manager
+brew "libmagic"    # file-type detection; needed by python-magic (via django-versatileimagefield)

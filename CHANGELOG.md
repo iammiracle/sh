@@ -15,6 +15,7 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **storefront:** upgraded Next.js 12 → 16.4, React 18 → 19.3 and TypeScript 4.8 → 5.9. These moved because their old versions break on React 19: react-toastify 9 → 11, react-content-loader 6 → 7 and react-responsive-modal 6 → 8 (they relied on `defaultProps` on function components, which React 19 drops), plus Redux Toolkit 2 with react-redux 9 and Flutterwave 1.3.3. Removed the child `<a>` inside `next/link` in 36 files (mostly with `@next/codemod`).
 
 ### Added
+- **api:** `Brewfile` declaring macOS system dependencies (`libmagic`, `uv`), and a "System dependencies" section in the README with install commands per OS. `libmagic` is a C library required by python-magic, so uv cannot install it.
 - **auth, dashboard, storefront:** `.env.example` files documenting every environment variable each app reads. These apps had none before.
 
 ### Fixed

@@ -78,7 +78,28 @@ The revival follows the [Twelve-Factor App](https://12factor.net) methodology. E
 
 ## Running locally
 
-> Work in progress. This section will be filled in once the apps are containerised.
+> Work in progress. This section will be simplified once the apps are containerised.
+
+### System dependencies
+
+Some dependencies are OS libraries that `uv`/`npm` cannot install. Install them with your system package manager:
+
+| Library | Needed by | macOS | Debian / Ubuntu | Alpine |
+|---|---|---|---|---|
+| `libmagic` | `apps/api` (python-magic, through django-versatileimagefield) | `brew install libmagic` | `apt-get install libmagic1` | `apk add libmagic` |
+| PostgreSQL | `apps/api` (django-tenants requires Postgres; SQLite will not work) | `brew install postgresql` | `apt-get install postgresql` | `apk add postgresql` |
+| Redis | `apps/api` (Celery broker) | `brew install redis` | `apt-get install redis-server` | `apk add redis` |
+
+On macOS, `brew bundle --file=apps/api/Brewfile` installs the build-time tools in one step.
+
+### API
+
+```bash
+cd apps/api
+cp shbackend/.env_example shbackend/.env   # then fill in the values
+uv sync
+uv run python manage.py check
+```
 
 ---
 
