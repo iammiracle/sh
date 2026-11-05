@@ -374,8 +374,8 @@ const Register = ({ handleSubmit, messages, loading }: RegisterProps) => {
         <div className="mt-4" />
         <p className="text-secondary text-center font-base">
           Already have an account?
-          <Link href="/login">
-            <a className="ml-1 text-primary-blue_dark_2">Sign in instead</a>
+          <Link href="/login" className="ml-1 text-primary-blue_dark_2">
+            Sign in instead
           </Link>
         </p>
       </form>

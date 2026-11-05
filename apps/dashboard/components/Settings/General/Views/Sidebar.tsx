@@ -190,7 +190,7 @@ const Sidebar = () => {
             src={logo?.url || '/store/static-assets/coca.png'}
             alt="logo"
             className="rounded-full "
-            objectFit="cover"
+            style={{ objectFit: 'cover' }}
           />
           <div className="ml-2">
             <h5 className="font-base text-primary-blue_dark_4">
@@ -224,9 +224,9 @@ const Sidebar = () => {
                     <Image
                       src="/store/static-assets/icons/right-dark.png"
                       alt="Collapse"
-                      height="18px"
-                      width="18px"
-                      objectFit="contain"
+                      height={18}
+                      width={18}
+                      style={{ objectFit: 'contain' }}
                     />
                   </div>
                 )}
@@ -234,9 +234,9 @@ const Sidebar = () => {
                   <Image
                     src="/store/static-assets/icons/right.png"
                     alt="Collapse"
-                    height="12px"
-                    width="12px"
-                    objectFit="contain"
+                    height={12}
+                    width={12}
+                    style={{ objectFit: 'contain' }}
                   />
                 )}
               </div>

@@ -5,23 +5,19 @@ const AuthHeader = () => {
   return (
     <header className="auth__header flex items-center mb-16">
       <Link href="/">
-        <a>
-          <Image
-            src="/logo.png"
-            alt="Sell Hustle Logo"
-            height={40}
-            width={40}
-            objectFit="contain"
-          />
-        </a>
+        <Image
+          src="/logo.png"
+          alt="Sell Hustle Logo"
+          height={40}
+          width={40}
+          style={{ objectFit: "contain" }}
+        />
       </Link>
 
       <Link href="/">
-        <a>
-          <span className="ml-2 font-medium text-md text-primary-blue_dark_1">
-            SellHustle
-          </span>
-        </a>
+        <span className="ml-2 font-medium text-md text-primary-blue_dark_1">
+          SellHustle
+        </span>
       </Link>
     </header>
   )

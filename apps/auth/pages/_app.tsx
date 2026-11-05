@@ -1,4 +1,4 @@
-import "antd/dist/antd.css";
+import "antd/dist/reset.css";
 import "../styles/globals.scss";
 import "../styles/style.scss";
 import store from "../redux/store";

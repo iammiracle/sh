@@ -57,7 +57,7 @@ const CategoriesTable = ({
                           alt={record.name}
                           height={50}
                           width={50}
-                          objectFit="cover"
+                          style={{ objectFit: 'cover' }}
                           className="rounded-full"
                         />
                       </div>
@@ -115,7 +115,7 @@ const CategoriesTable = ({
                   <div className="text-center">
                     <Dropdown
                       trigger={['click']}
-                      overlay={
+                      popupRender={() =>
                         <>
                           <div className="cm__table__dropdown" key="dropdown">
                             <button
@@ -132,7 +132,7 @@ const CategoriesTable = ({
                                 alt="Edit Row"
                                 height={16}
                                 width={16}
-                                objectFit="contain"
+                                style={{ objectFit: 'contain' }}
                               />
                               <span className="ml-2">Edit Selected</span>
                             </button>
@@ -145,7 +145,7 @@ const CategoriesTable = ({
                                 alt="Delete Row"
                                 height={16}
                                 width={16}
-                                objectFit="contain"
+                                style={{ objectFit: 'contain' }}
                               />
                               <span className="ml-2">Remove Selected</span>
                             </button>

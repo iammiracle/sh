@@ -248,7 +248,7 @@ const OrdersTable = () => {
                 <div className="text-right">
                   <Dropdown
                     trigger={['click']}
-                    overlay={
+                    popupRender={() =>
                       <>
                         <div
                           className="recent__orders__table__dropdown"
@@ -268,7 +268,7 @@ const OrdersTable = () => {
                               alt="Order Details"
                               height={16}
                               width={16}
-                              objectFit="contain"
+                              style={{ objectFit: 'contain' }}
                             />
                             <span className="ml-2">Order Details</span>
                           </button>
@@ -278,7 +278,7 @@ const OrdersTable = () => {
                               alt="Delivered"
                               height={16}
                               width={16}
-                              objectFit="contain"
+                              style={{ objectFit: 'contain' }}
                             />
                             <span className="ml-2">Mark as Delivered</span>
                           </button>
@@ -288,7 +288,7 @@ const OrdersTable = () => {
                               alt="Paid"
                               height={16}
                               width={16}
-                              objectFit="contain"
+                              style={{ objectFit: 'contain' }}
                             />
                             <span className="ml-2">Mark as Paid</span>
                           </button>
@@ -298,7 +298,7 @@ const OrdersTable = () => {
                               alt="Send Invoice"
                               height={16}
                               width={16}
-                              objectFit="contain"
+                              style={{ objectFit: 'contain' }}
                             />
                             <span className="ml-2">Send Invoice</span>
                           </button>
@@ -311,7 +311,7 @@ const OrdersTable = () => {
                               alt="Deleted"
                               height={16}
                               width={16}
-                              objectFit="contain"
+                              style={{ objectFit: 'contain' }}
                             />
                             <span className="ml-2">Remove Order</span>
                           </button>
@@ -328,7 +328,7 @@ const OrdersTable = () => {
                             alt="Truck"
                             height={16}
                             width={16}
-                            objectFit="contain"
+                            style={{ objectFit: 'contain' }}
                           />
                         </div>
                         <div>
@@ -337,7 +337,7 @@ const OrdersTable = () => {
                             alt="View"
                             height={16}
                             width={16}
-                            objectFit="contain"
+                            style={{ objectFit: 'contain' }}
                           />
                         </div>
                       </div>

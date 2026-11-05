@@ -99,7 +99,7 @@ const TableList = ({ data, handleDelete }: TableListProps) => {
           <div className="text-center">
             <Dropdown
               trigger={['click']}
-              overlay={
+              popupRender={() =>
                 <>
                   <div className="cm__table__dropdown" key="dropdown">
                     <Link
@@ -112,7 +112,7 @@ const TableList = ({ data, handleDelete }: TableListProps) => {
                           alt="Edit Row"
                           height={16}
                           width={16}
-                          objectFit="contain"
+                          style={{ objectFit: 'contain' }}
                         />
                         <span className="ml-2">Edit Selected</span>
                       </button>
@@ -126,7 +126,7 @@ const TableList = ({ data, handleDelete }: TableListProps) => {
                         alt="Delete Row"
                         height={16}
                         width={16}
-                        objectFit="contain"
+                        style={{ objectFit: 'contain' }}
                       />
                       <span className="ml-2">Remove Selected</span>
                     </button>

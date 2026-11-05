@@ -4,7 +4,7 @@ import OtpInput from "react-otp-input";
 import AuthHeader from "../common/AuthHeader";
 import FormHeader from "../common/FormHeader";
 import SubmitButton from "../common/SubmitButton";
-import Countdown from "antd/lib/statistic/Countdown";
+import { Statistic } from "antd";
 
 interface FormikValues {
   otp: string;
@@ -99,7 +99,7 @@ const EmailVerification = ({
       </p>
       {timer > Date.now() && (
         <div className="text-secondary my-3 opacity-75 text-center font-xs">
-          <Countdown title=" Retry after" value={timer} format="mm:ss" />
+          <Statistic.Timer type="countdown" title=" Retry after" value={timer} format="mm:ss" />
         </div>
       )}
     </div>

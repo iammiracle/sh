@@ -36,20 +36,16 @@ function ContentHome() {
                     </div>
 
                     <Link href="/register">
-                        <a>
-                            <div className='button hidden lg:flex md:flex  text-primary-blue_dark_2 font-medium bg-white hover:bg-gray-50  hover:cursor-pointer border border-primary-blue_dark_2 rounded-xl py-2 px-5 text-center'>
-                                Start Selling
-                            </div>
-                        </a>
+                        <div className='button hidden lg:flex md:flex  text-primary-blue_dark_2 font-medium bg-white hover:bg-gray-50  hover:cursor-pointer border border-primary-blue_dark_2 rounded-xl py-2 px-5 text-center'>
+                            Start Selling
+                        </div>
                     </Link>
                 </div>
                 <div>
                     <Link href="/register">
-                        <a>
-                            <div className='block lg:hidden md:hidden button  text-primary-blue_dark_2 font-medium bg-white hover:bg-gray-50  hover:cursor-pointer border border-primary-blue_dark_2 rounded-xl py-3 w-full text-center'>
-                                Start Selling
-                            </div>
-                        </a>
+                        <div className='block lg:hidden md:hidden button  text-primary-blue_dark_2 font-medium bg-white hover:bg-gray-50  hover:cursor-pointer border border-primary-blue_dark_2 rounded-xl py-3 w-full text-center'>
+                            Start Selling
+                        </div>
                     </Link>
                 </div>
 
@@ -57,7 +53,7 @@ function ContentHome() {
                     {/* Available . Enjoy complete freedom */}
                     <div className='flex lg:space-x-6 space-x-1 '>
                         <div className='flex button border hover:cursor-pointer lg:space-x-2 space-x-1 rounded-lg p-2 items-center hover:bg-gray-50'>
-                            <Image height={15} width={15} className='bg-white' src={AppleLogo} />
+                            <Image alt='Apple' height={15} width={15} className='bg-white' src={AppleLogo} />
 
                             <div className=''>Get on iPhone</div>
                             {/* <div className='flex xs:hidden pr-8'>Iphone</div> */}
@@ -65,7 +61,7 @@ function ContentHome() {
                         </div>
                         <div className='flex button border hover:cursor-pointer slg:space-x-2 space-x-1 rounded-lg p-2 hover:bg-gray-50 '>
                             <div className='pt-0.5'>
-                                <Image height={15} width={15} className='bg-white' src={GooglePlayLogo} />
+                                <Image alt='Google Play' height={15} width={15} className='bg-white' src={GooglePlayLogo} />
 
                             </div>
                             <div className=''>Get on Android</div>

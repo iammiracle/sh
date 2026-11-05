@@ -54,20 +54,25 @@ const index = ({ posts }: IndexProps) => {
 export default index;
 
 export const getStaticProps: GetStaticProps = async ({}) => {
-  const { data } = await client.query<GetblogpageQuery>({
-    query: GetblogpageDocument,
-    context: { clientName: WPGRAPHQL },
-    variables: {
-      first: 2,
-    },
-  });
+  try {
+    const { data } = await client.query<GetblogpageQuery>({
+      query: GetblogpageDocument,
+      context: { clientName: WPGRAPHQL },
+      variables: {
+        first: 2,
+      },
+    });
 
-  return {
-    props: {
-      posts: data,
-    },
-    notFound: !data.posts,
-    revalidate: 10,
-    
-  };
+    return {
+      props: {
+        posts: data,
+      },
+      notFound: !data.posts,
+      revalidate: 10,
+    };
+  } catch (error) {
+    // WordPress unreachable: don't fail the build; ISR retries after revalidate.
+    console.error("getStaticProps: failed to fetch blog page", error);
+    return { notFound: true, revalidate: 10 };
+  }
 };

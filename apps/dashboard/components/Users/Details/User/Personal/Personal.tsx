@@ -108,8 +108,8 @@ const Personal = ({
                 <Image
                   src="/store/static-assets/icons/pen.png"
                   alt="Edit User"
-                  height="14px"
-                  width="14px"
+                  height={14}
+                  width={14}
                 />
               </button>
             </div>
@@ -209,8 +209,8 @@ const Personal = ({
                 <Image
                   src="/store/static-assets/icons/pen.png"
                   alt="Edit User"
-                  height="14px"
-                  width="14px"
+                  height={14}
+                  width={14}
                 />
               </button>
             </div>

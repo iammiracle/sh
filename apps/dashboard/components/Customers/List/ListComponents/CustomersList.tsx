@@ -148,7 +148,7 @@ const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
               title: (
                 <Dropdown
                   trigger={['click']}
-                  overlay={
+                  popupRender={() =>
                     <>
                       <div className="cm__table__dropdown" key="dropdown">
                         <button className="cm__table__dropdown__item">
@@ -157,7 +157,7 @@ const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
                             alt="Send Email"
                             height={16}
                             width={16}
-                            objectFit="contain"
+                            style={{ objectFit: 'contain' }}
                           />
                           <span className="ml-2">Send email to all</span>
                         </button>
@@ -179,7 +179,7 @@ const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
                             alt="Remove"
                             height={16}
                             width={16}
-                            objectFit="contain"
+                            style={{ objectFit: 'contain' }}
                           />
                           <span className="ml-2">Remove Selected</span>
                         </button>
@@ -205,7 +205,7 @@ const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
                   <div className="text-center ">
                     <Dropdown
                       trigger={['click']}
-                      overlay={
+                      popupRender={() =>
                         <>
                           <div className="cm__table__dropdown" key="dropdown">
                             <button
@@ -217,7 +217,7 @@ const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
                                 alt="Delete"
                                 height={16}
                                 width={16}
-                                objectFit="contain"
+                                style={{ objectFit: 'contain' }}
                               />
                               <span className="ml-2">Remove Selected</span>
                             </button>
@@ -227,7 +227,7 @@ const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
                                 alt="Mail"
                                 height={16}
                                 width={16}
-                                objectFit="contain"
+                                style={{ objectFit: 'contain' }}
                               />
                               <span className="ml-2">Send email to all</span>
                             </button>
@@ -244,7 +244,7 @@ const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
                               alt="Mail"
                               height={16}
                               width={16}
-                              objectFit="contain"
+                              style={{ objectFit: 'contain' }}
                             />
                           </div>
                         </div>

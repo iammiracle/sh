@@ -46,7 +46,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                   alt="Order Placed"
                   height={50}
                   width={50}
-                  objectFit="contain"
+                  style={{ objectFit: 'contain' }}
                 />
               )}
             </>
@@ -66,7 +66,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                   alt="Placed"
                   height={16}
                   width={16}
-                  objectFit="contain"
+                  style={{ objectFit: 'contain' }}
                 />
               ) : (
                 <Image
@@ -74,7 +74,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                   alt="Placed"
                   height={16}
                   width={16}
-                  objectFit="contain"
+                  style={{ objectFit: 'contain' }}
                 />
               )}
             </div>
@@ -130,7 +130,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                   alt="Placed"
                   height={16}
                   width={16}
-                  objectFit="contain"
+                  style={{ objectFit: 'contain' }}
                 />
               ) : (
                 <Image
@@ -138,7 +138,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                   alt="Placed"
                   height={16}
                   width={16}
-                  objectFit="contain"
+                  style={{ objectFit: 'contain' }}
                 />
               )}
             </div>
@@ -154,7 +154,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                   alt="Order Packed"
                   height={50}
                   width={50}
-                  objectFit="contain"
+                  style={{ objectFit: 'contain' }}
                 />
               ) : (
                 <Image
@@ -162,7 +162,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                   alt="Order Packed"
                   height={50}
                   width={50}
-                  objectFit="contain"
+                  style={{ objectFit: 'contain' }}
                 />
               )}
             </>
@@ -182,7 +182,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                   alt="Packed"
                   height={16}
                   width={16}
-                  objectFit="contain"
+                  style={{ objectFit: 'contain' }}
                 />
               ) : (
                 <div
@@ -199,7 +199,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                     alt="Packed"
                     height={16}
                     width={16}
-                    objectFit="contain"
+                    style={{ objectFit: 'contain' }}
                   />
                 </div>
               )}
@@ -216,7 +216,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                   alt="Order Shipped"
                   height={50}
                   width={50}
-                  objectFit="contain"
+                  style={{ objectFit: 'contain' }}
                 />
               ) : (
                 <Image
@@ -224,7 +224,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                   alt="Order Shipped"
                   height={50}
                   width={50}
-                  objectFit="contain"
+                  style={{ objectFit: 'contain' }}
                 />
               )}
             </>
@@ -242,7 +242,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                   alt="Shipped"
                   height={16}
                   width={16}
-                  objectFit="contain"
+                  style={{ objectFit: 'contain' }}
                 />
               ) : (
                 <div
@@ -259,7 +259,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                     alt="Shipped"
                     height={16}
                     width={16}
-                    objectFit="contain"
+                    style={{ objectFit: 'contain' }}
                   />
                 </div>
               )}
@@ -276,7 +276,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                   alt="Order Delivered"
                   height={50}
                   width={50}
-                  objectFit="contain"
+                  style={{ objectFit: 'contain' }}
                 />
               ) : (
                 <Image
@@ -284,7 +284,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                   alt="Order Delivered"
                   height={50}
                   width={50}
-                  objectFit="contain"
+                  style={{ objectFit: 'contain' }}
                 />
               )}
             </>
@@ -302,7 +302,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                   alt="Delivered"
                   height={16}
                   width={16}
-                  objectFit="contain"
+                  style={{ objectFit: 'contain' }}
                 />
               ) : (
                 <div
@@ -320,7 +320,7 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
                     alt="Delivered"
                     height={16}
                     width={16}
-                    objectFit="contain"
+                    style={{ objectFit: 'contain' }}
                   />
                 </div>
               )}

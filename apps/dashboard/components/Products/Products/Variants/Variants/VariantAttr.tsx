@@ -27,9 +27,13 @@ const VariantAttr = ({
         value={value ? [value] : []}
         options={options}
         mode="tags"
-        dropdownClassName={`${
-          value && value?.label.length > 0 && 'variants__options__hide'
-        }`}
+        classNames={{
+          popup: {
+            root: `${
+              value && value?.label.length > 0 && 'variants__options__hide'
+            }`
+          }
+        }}
         maxTagCount={1}
         disabled={loading}
         maxLength={1}

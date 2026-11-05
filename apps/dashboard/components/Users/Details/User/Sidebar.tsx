@@ -30,7 +30,7 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
             <Dropdown
               trigger={['click']}
               placement="bottomRight"
-              overlay={
+              popupRender={() =>
                 <>
                   <div className="user__sidebar__dropdown" key="dropdown">
                     <button className="user__sidebar__dropdown__item">
@@ -39,7 +39,7 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                         alt="Change Photo"
                         height={16}
                         width={16}
-                        objectFit="contain"
+                        style={{ objectFit: 'contain' }}
                       />
                       <span className="ml-2">Change Photo</span>
                     </button>
@@ -49,7 +49,7 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                         alt="Update Profile"
                         height={16}
                         width={16}
-                        objectFit="contain"
+                        style={{ objectFit: 'contain' }}
                       />
                       <span className="ml-2">Update Profile</span>
                     </button>
@@ -61,8 +61,8 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                 <Image
                   src="/store/static-assets/icons/pen.png"
                   alt="Edit User"
-                  height="14px"
-                  width="14px"
+                  height={14}
+                  width={14}
                 />
               </button>
             </Dropdown>
@@ -86,16 +86,16 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                 <Image
                   src="/store/static-assets/icons/person-dark.png"
                   alt="Edit User"
-                  height="16px"
-                  width="16px"
+                  height={16}
+                  width={16}
                 />
               )}
               {tab !== UserTab.PERSONAL && (
                 <Image
                   src="/store/static-assets/icons/person-light.png"
                   alt="Edit User"
-                  height="16px"
-                  width="16px"
+                  height={16}
+                  width={16}
                 />
               )}
               <span className="ml-2">Personal Information</span>
@@ -106,9 +106,9 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                   <Image
                     src="/store/static-assets/icons/right-dark.png"
                     alt="Collapse"
-                    height="18px"
-                    width="18px"
-                    objectFit="contain"
+                    height={18}
+                    width={18}
+                    style={{ objectFit: 'contain' }}
                   />
                 </div>
               )}
@@ -116,9 +116,9 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                 <Image
                   src="/store/static-assets/icons/right.png"
                   alt="Collapse"
-                  height="12px"
-                  width="12px"
-                  objectFit="contain"
+                  height={12}
+                  width={12}
+                  style={{ objectFit: 'contain' }}
                 />
               )}
             </div>
@@ -141,16 +141,16 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                 <Image
                   src="/store/static-assets/icons/gong-dark.png"
                   alt="Notifications"
-                  height="16px"
-                  width="16px"
+                  height={16}
+                  width={16}
                 />
               )}
               {tab !== UserTab.NOTIFICATION && (
                 <Image
                   src="/store/static-assets/icons/gong-light.png"
                   alt="Notifications"
-                  height="16px"
-                  width="16px"
+                  height={16}
+                  width={16}
                 />
               )}
               <span className="ml-2">Notifications</span>
@@ -161,9 +161,9 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                   <Image
                     src="/store/static-assets/icons/right-dark.png"
                     alt="Collapse"
-                    height="18px"
-                    width="18px"
-                    objectFit="contain"
+                    height={18}
+                    width={18}
+                    style={{ objectFit: 'contain' }}
                   />
                 </div>
               )}
@@ -171,9 +171,9 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                 <Image
                   src="/store/static-assets/icons/right.png"
                   alt="Collapse"
-                  height="12px"
-                  width="12px"
-                  objectFit="contain"
+                  height={12}
+                  width={12}
+                  style={{ objectFit: 'contain' }}
                 />
               )}
             </div>
@@ -194,16 +194,16 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                 <Image
                   src="/store/static-assets/icons/shield-dark.png"
                   alt="Security"
-                  height="16px"
-                  width="16px"
+                  height={16}
+                  width={16}
                 />
               )}
               {tab !== UserTab.SECURITY && (
                 <Image
                   src="/store/static-assets/icons/shield-light.png"
                   alt="Security"
-                  height="16px"
-                  width="16px"
+                  height={16}
+                  width={16}
                 />
               )}
               <span className="ml-2">Security Settings</span>
@@ -214,9 +214,9 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                   <Image
                     src="/store/static-assets/icons/right-dark.png"
                     alt="Collapse"
-                    height="18px"
-                    width="18px"
-                    objectFit="contain"
+                    height={18}
+                    width={18}
+                    style={{ objectFit: 'contain' }}
                   />
                 </div>
               )}
@@ -224,9 +224,9 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                 <Image
                   src="/store/static-assets/icons/right.png"
                   alt="Collapse"
-                  height="12px"
-                  width="12px"
-                  objectFit="contain"
+                  height={12}
+                  width={12}
+                  style={{ objectFit: 'contain' }}
                 />
               )}
             </div>

@@ -104,7 +104,7 @@ const SettingsHome = () => {
                     alt={title}
                     height={24}
                     width={24}
-                    objectFit="contain"
+                    style={{ objectFit: 'contain' }}
                   />
                 </div>
                 <div>

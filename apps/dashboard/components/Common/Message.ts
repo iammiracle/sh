@@ -41,7 +41,7 @@ const success = (value: string) => {
 }
 
 const warn = (value: string) => {
-  return message.warn({
+  return message.warning({
     content: value,
     className: 'message'
   })
