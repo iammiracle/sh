@@ -1,0 +1,7 @@
+# pnpm workspace: every Node app in apps/ shares one lockfile (pnpm-lock.yaml).
+# apps/api is Python (uv) and has no package.json, so pnpm ignores it.
+packages:
+  - "apps/*"
+allowBuilds:
+  '@parcel/watcher': false
+  swiper: false

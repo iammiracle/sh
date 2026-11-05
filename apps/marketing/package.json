@@ -1,4 +1,5 @@
 {
+  "name": "@sellhustle/marketing",
   "private": true,
   "scripts": {
     "dev": "next dev",

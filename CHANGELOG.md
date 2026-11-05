@@ -9,6 +9,7 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 ## [Unreleased]
 
 ### Added
+- **pnpm workspace** for all Next.js apps: one `pnpm-lock.yaml` at the repo root replaces three `yarn.lock` files and one `package-lock.json`. The root `package.json` pins pnpm (`packageManager`) and adds scripts (`pnpm dev:dashboard`, `pnpm build`, `pnpm services:up`, ...). Packages are renamed consistently to `@sellhustle/<app>`. Install scripts are allowed only where they are needed (`allowBuilds`): swiper's donation banner and @parcel/watcher's native fallback are denied.
 - `docker-compose.yml` with the local backing services: PostgreSQL 18 (named volume, `pg_isready` health check) and Redis 8 (`redis-cli ping` health check). Credentials come from a root `.env` (`.env.example` committed). The apps still run on the host and connect through `DATABASE_URL` / `CELERY_BROKER_URL`. Homebrew's PostgreSQL 14 is below Django 6.1's minimum of 15.
 - **api:** `Brewfile` declaring macOS system dependencies (`libmagic`, `uv`), and a "System dependencies" section in the README with install commands per OS. `libmagic` is a C library required by python-magic, so uv cannot install it.
 - **auth, dashboard, storefront:** `.env.example` files documenting every environment variable each app reads. These apps had none before.
@@ -22,6 +23,7 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **api:** moved the env example to `apps/api/.env.example` and the local file to `apps/api/.env` (previously `shbackend/.env_example` / `shbackend/.env`), matching the other apps. `settings.py` now loads it explicitly from `BASE_DIR / ".env"` instead of relying on django-environ's caller-relative default.
 
 ### Removed
+- **dashboard:** `eslint-config-standard` and its plugins (ESLint 8 only, so `npm install` failed with a peer conflict). The dashboard's ESLint config now matches the storefront's: Next.js core-web-vitals and TypeScript rules plus Prettier. `eslint-config-prettier` was upgraded to 10 for its flat-config export.
 - **api:** `django-inlinecss` (abandoned since 2019; it imports `smart_text`, which Django 4.0 removed). Email CSS is now inlined with the maintained `css-inline` library through a new `common/email.py` helper (`send_templated_email`) shared by all account emails.
 - **dashboard, storefront:** husky and lint-staged. They ran from the app folder, but `.git` lives at the monorepo root. Git hooks will be set up once, at the root.
 - **storefront:** `node-sass` (deprecated; does not build on current Node), replaced by `sass`. Also removed unused packages: react-toast-notifications, react-img-zoom, select2, redux-devtools-extension, and standalone redux/redux-thunk (bundled in Redux Toolkit).

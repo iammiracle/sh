@@ -1,5 +1,5 @@
 {
-  "name": "sh",
+  "name": "@sellhustle/auth",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -34,7 +34,7 @@
     "redux": "^5.0.1",
     "redux-persist": "^6.0.0",
     "sass": "^1.54.0",
-    "sharp": "^0.30.7",
+    "sharp": "^0.35.5",
     "swiper": "^14.4.0",
     "twilio": "^3.80.0",
     "yup": "^0.32.11"

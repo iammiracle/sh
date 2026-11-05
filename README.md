@@ -112,6 +112,27 @@ uv run python manage.py check
 uv run python manage.py migrate_schemas --shared
 ```
 
+### Frontends (pnpm workspace)
+
+All Next.js apps share one [pnpm](https://pnpm.io) workspace and a single `pnpm-lock.yaml` at the repo root. Use pnpm only: `npm install` or `yarn` inside an app creates a conflicting lockfile.
+
+```bash
+brew install pnpm                 # or: npm install -g pnpm
+pnpm install                      # once, from the repo root: installs every app
+
+cp apps/dashboard/.env.example apps/dashboard/.env.local   # per app, then fill in
+pnpm dev:dashboard                # also: dev:auth, dev:storefront, dev:marketing
+pnpm build                        # build every app
+pnpm --filter @sellhustle/dashboard add <package>          # add a dependency to one app
+```
+
+| App | Package | Dev port |
+|---|---|---|
+| auth | `@sellhustle/auth` | 5000 |
+| dashboard | `@sellhustle/dashboard` | 3000 |
+| storefront | `@sellhustle/storefront` | 3080 |
+| marketing | `@sellhustle/marketing` | 3000 |
+
 ---
 
 ## Known issues
