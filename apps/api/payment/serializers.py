@@ -89,7 +89,7 @@ class PayoutSerializer(serializers.ModelSerializer):
     def make_the_create_call(self, validated_data):
         payload, headers = self._flw_call(validated_data)
         try:
-            api_url_call = 'https://api.flutterwave.com/v3/subaccounts'
+            api_url_call = f'{settings.FLW_API_BASE_URL}/subaccounts'
             sub_account_resp = requests.post(api_url_call, headers=headers, data=json.dumps(payload))
             json_sub_account_resp = sub_account_resp.json()
 
@@ -107,7 +107,7 @@ class PayoutSerializer(serializers.ModelSerializer):
     def make_the_update_call(self, validated_data, sub_account_id):
         payload, headers = self._flw_call(validated_data)
         try:
-            api_url_call = 'https://api.flutterwave.com/v3/subaccounts/%s' % sub_account_id
+            api_url_call = f'{settings.FLW_API_BASE_URL}/subaccounts/{sub_account_id}'
             sub_account_resp = requests.put(api_url_call, headers=headers, data=json.dumps(payload))
             json_sub_account_resp = sub_account_resp.json()
 

@@ -75,7 +75,7 @@ export const heroFLoat = [
     position: "top-0 origin-top-left rotate-6",
     imagePosition: "left",
     itemImage:
-      "https://ik.imagekit.io/w4xhcik3s/sh/shopping-online_8ej_OI22c_.jpg",
+      `${process.env.NEXT_PUBLIC_ASSETS_URL}/shopping-online_8ej_OI22c_.jpg`,
   },
   {
     tag: "perfect",
@@ -86,7 +86,7 @@ export const heroFLoat = [
     position: "right-0 origin-bottom -rotate-6",
     imagePosition: "center",
     itemImage:
-      "https://ik.imagekit.io/w4xhcik3s/sh/selling-in-store_1FDKlwLNY.jpg",
+      `${process.env.NEXT_PUBLIC_ASSETS_URL}/selling-in-store_1FDKlwLNY.jpg`,
   },
   {
     tag: "cool app",
@@ -97,7 +97,7 @@ export const heroFLoat = [
     position: "bottom-0 origin-bottom -rotate-6",
     imagePosition: "center",
     itemImage:
-      "https://ik.imagekit.io/w4xhcik3s/sh/live-commerce_vtdb6ivjX.jpg",
+      `${process.env.NEXT_PUBLIC_ASSETS_URL}/live-commerce_vtdb6ivjX.jpg`,
   },
   {
     tag: "awesome",
@@ -107,7 +107,7 @@ export const heroFLoat = [
     comment: "I think its good app for manage!",
     position: "bottom-0 right-0 origin-bottom rotate-6",
     imagePosition: "right",
-    itemImage: "https://ik.imagekit.io/w4xhcik3s/sh/delivery_9toa9psYh.jpg",
+    itemImage: `${process.env.NEXT_PUBLIC_ASSETS_URL}/delivery_9toa9psYh.jpg`,
   },
 ];
 

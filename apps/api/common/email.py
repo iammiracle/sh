@@ -30,6 +30,12 @@ def _email_css() -> str:
 
 def render_email(template_name: str, context: dict) -> str:
     """Render an email template and inline the mail stylesheet into it."""
+    context = {
+        'site_url': settings.PUBLIC_SITE_URL,
+        'assets_url': settings.EMAIL_ASSETS_BASE_URL.rstrip('/'),
+        'support_email': settings.SUPPORT_EMAIL,
+        **context,
+    }
     html = render_to_string(template_name, context)
     return css_inline.inline(
         html,

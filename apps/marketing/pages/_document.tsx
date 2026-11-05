@@ -26,22 +26,22 @@ export default class MyDocument extends Document {
           {/* preload images start */}
           <link
             rel="preload"
-            href="https://ik.imagekit.io/w4xhcik3s/sh/shopping-online_8ej_OI22c_.jpg"
+            href={`${process.env.NEXT_PUBLIC_ASSETS_URL}/shopping-online_8ej_OI22c_.jpg`}
             as="image"
           />
           <link
             rel="preload"
-            href="https://ik.imagekit.io/w4xhcik3s/sh/selling-in-store_1FDKlwLNY.jpg"
+            href={`${process.env.NEXT_PUBLIC_ASSETS_URL}/selling-in-store_1FDKlwLNY.jpg`}
             as="image"
           />
           <link
             rel="preload"
-            href="https://ik.imagekit.io/w4xhcik3s/sh/live-commerce_vtdb6ivjX.jpg"
+            href={`${process.env.NEXT_PUBLIC_ASSETS_URL}/live-commerce_vtdb6ivjX.jpg`}
             as="image"
           />
           <link
             rel="preload"
-            href="https://ik.imagekit.io/w4xhcik3s/sh/delivery_9toa9psYh.jpg"
+            href={`${process.env.NEXT_PUBLIC_ASSETS_URL}/delivery_9toa9psYh.jpg`}
             as="image"
           />
           {/* preload images end */}

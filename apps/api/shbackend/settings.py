@@ -206,16 +206,12 @@ STATICFILES_DIRS = [
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Cors header
-# TODO: Change to whitelist on production
-CORS_ORIGIN_ALLOW_ALL = True
-
+# CORS: which browser origins may call the API (with credentials).
+# Exact origins (e.g. the auth app) plus regexes for every store subdomain.
+# Allow-all stays off: with credentials it would let any website act as the user.
+CORS_ALLOW_ALL_ORIGINS = env.bool('CORS_ALLOW_ALL_ORIGINS', default=False)
 CORS_ALLOWED_ORIGINS = env.list('CORS_ALLOWED_ORIGINS', default=[])
-
-# CORS_ALLOWED_ORIGIN_REGEXES = [
-#     r"^http://\w+\.tranzactwith\.com$",
-#     r"^https://\w+\.tranzactwith\.com$",
-# ]
+CORS_ALLOWED_ORIGIN_REGEXES = env.list('CORS_ALLOWED_ORIGIN_REGEXES', default=[])
 
 CORS_ALLOW_CREDENTIALS = True
 
@@ -303,3 +299,9 @@ IMAGEKIT_ID = env('IMAGEKIT_ID')
 DEFAULT_AUTH_URL = env('DEFAULT_AUTH_URL')
 
 FLW_SECRET_KEY = env('FLW_SECRET_KEY')
+FLW_API_BASE_URL = env('FLW_API_BASE_URL', default='https://api.flutterwave.com/v3')
+
+# Public links and image assets used in emails
+PUBLIC_SITE_URL = env('PUBLIC_SITE_URL')
+EMAIL_ASSETS_BASE_URL = env('EMAIL_ASSETS_BASE_URL')
+SUPPORT_EMAIL = env('SUPPORT_EMAIL')

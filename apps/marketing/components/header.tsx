@@ -87,7 +87,7 @@ const Header: NextPage = () => {
                   <div className="">
                     <img
                       className="h-[40px] w-auto"
-                      src="https://ik.imagekit.io/w4xhcik3s/sh/selhustle-logo--5-_NjEdXSwHk.png"
+                      src={`${process.env.NEXT_PUBLIC_ASSETS_URL}/selhustle-logo--5-_NjEdXSwHk.png`}
                       alt=""
                     />
                   </div>
