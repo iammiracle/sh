@@ -9,7 +9,8 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 ## [Unreleased]
 
 ### Changed
-- **dashboard, storefront, auth, marketing:** upgrading to Next.js 16 and React 19 *(in progress, branch `upgrade/nextjs-16`)*.
+- **marketing:** upgraded Next.js 13 → 16.4, React 18 → 19.3 and TypeScript 4.7 → 5.9. Headless UI 1 → 2, framer-motion 7 → 14 and sharp 0.31 → 0.35 moved because their old versions did not support React 19 / Next 16. `next.config.js` changes: `images.domains` became `remotePatterns`, the removed `swcMinify` was dropped, and quality 100 is now allowed explicitly. Tailwind stays on v3.
+- **dashboard, storefront, auth:** upgrading to Next.js 16 and React 19 *(in progress, branch `upgrade/nextjs-16`)*.
 - **api:** switching from pip-tools to uv, with Python 3.15 and Django 6.1 *(in progress)*.
 
 ## [2026.11.05] - 2026-11-05
