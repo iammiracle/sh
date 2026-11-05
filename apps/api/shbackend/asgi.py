@@ -2,9 +2,9 @@
 ASGI config for shbackend project.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
+`runserver` uses it too (daphne is in INSTALLED_APPS, ASGI_APPLICATION is set).
 
-For more information on this file, see
-https://docs.djangoproject.com/en/4.0/howto/deployment/asgi/
+https://docs.djangoproject.com/en/stable/howto/deployment/asgi/
 """
 
 import os
@@ -14,3 +14,11 @@ from django.core.asgi import get_asgi_application
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'shbackend.settings')
 
 application = get_asgi_application()
+
+from django.conf import settings  # noqa: E402  (settings are ready after get_asgi_application)
+
+if settings.DEBUG:
+    # Forward Next.js hot-reload WebSockets to the Next.js dev servers.
+    from shbackend.dev_proxy import NextDevWebSocketProxy  # noqa: E402
+
+    application = NextDevWebSocketProxy(application)

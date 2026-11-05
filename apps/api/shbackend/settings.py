@@ -64,6 +64,8 @@ DJANGO_APPS = [
 ]
 
 THIRD_PARTY_APPS = [
+    # Must be first: makes `runserver` serve ASGI (django-nextjs 3 needs ASGI).
+    'daphne',
     'django_tenants',
     'graphene_django',
     'rest_framework',
@@ -144,6 +146,7 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'shbackend.wsgi.application'
+ASGI_APPLICATION = 'shbackend.asgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/4.0/ref/settings/#databases
@@ -253,6 +256,9 @@ MEDIA_ROOT = BASE_DIR / 'media'
 NEXTJS_SETTINGS = {
     "nextjs_server_url": env('NEXTJS_URL'),
 }
+
+# Dashboard Next.js dev server; DEBUG-only hot-reload proxy target (shbackend/dev_proxy.py).
+NEXTJS_DASHBOARD_URL = env('NEXTJS_DASHBOARD_URL', default='')
 
 # Twilio
 TWILIO_SERVICE_SID = env('TWILIO_SERVICE_SID', default='')
