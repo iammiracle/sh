@@ -10,7 +10,7 @@ from django.contrib.auth.models import (
 from django.db import models
 from django.db.models import Value
 from django.forms.models import model_to_dict
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from django_countries.fields import Country, CountryField
 from phonenumber_field.modelfields import PhoneNumber, PhoneNumberField
 
@@ -152,7 +152,7 @@ class Customer(models.Model):
     """
 
     user = models.OneToOneField(
-        User, on_delete=models.CASCADE, null=True, blank=True , related_name="customer" 
+        User, on_delete=models.CASCADE, null=True, blank=True , related_name="customer"
     )
     uuid = models.UUIDField(default=uuid_generator.uuid4, editable=False, unique=True)
     email = models.EmailField(_('email address'), unique=False)

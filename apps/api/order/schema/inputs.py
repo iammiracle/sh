@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 """
 Order inputs
 """
@@ -16,7 +18,7 @@ class OrderLineInput(graphene.InputObjectType):
     product = graphene.UUID(description=_('product id'))
     quantity = graphene.Int(description=_('This is required'))
     currency = graphene.String(description=_('Currency'))
-    tax_rate = graphene.Decimal(default_value=0.0)
+    tax_rate = graphene.Decimal(default_value=Decimal("0"))
     unit_price = graphene.Decimal(description=_('This is required'))
     customer = graphene.String(description=_('Customer id'))
 

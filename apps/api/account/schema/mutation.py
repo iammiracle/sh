@@ -8,7 +8,7 @@ from django.contrib.auth.tokens import (
 )
 from django.db import transaction, connection
 from django.shortcuts import get_object_or_404
-from django.utils.encoding import force_text, DjangoUnicodeDecodeError
+from django.utils.encoding import force_str, DjangoUnicodeDecodeError
 from django.utils.http import urlsafe_base64_decode
 from rest_framework import serializers
 
@@ -232,7 +232,7 @@ class EmailConfirmation(BaseMutation):
     @classmethod
     def mutate(cls, root, info, uid: str, token: str):
         try:
-            user_id = force_text(urlsafe_base64_decode(uid))
+            user_id = force_str(urlsafe_base64_decode(uid))
         except DjangoUnicodeDecodeError as e:
             raise Exception('Invalid uid') from e
         user = get_object_or_404(User, id=user_id)
@@ -279,7 +279,7 @@ class ResetPassword(BaseMutation):
     @classmethod
     def mutate(cls, root, info, uid: str, token: str, password: str):
         try:
-            user_id = force_text(urlsafe_base64_decode(uid))
+            user_id = force_str(urlsafe_base64_decode(uid))
         except DjangoUnicodeDecodeError as e:
             raise Exception('Invalid uid') from e
         user = get_object_or_404(User, id=user_id)

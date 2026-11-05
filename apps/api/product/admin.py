@@ -59,7 +59,7 @@ class ProductAdmin(HideInPublicMixin, admin.ModelAdmin):
 
 @admin.register(Collection)
 class CollectionAdmin(HideInPublicMixin, admin.ModelAdmin):
-    filter_horizontal = ('products',)
+    # filter_horizontal = ('products',)
     inlines = [CollectionProductInline]
 
 

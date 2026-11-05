@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 """
 Payment inputs
 """
@@ -12,8 +14,8 @@ class PaymentInput(ModelWithMetadataInput, graphene.InputObjectType):
     Payment input
     """
 
-    total = graphene.Decimal(default_value=0.0)
-    captured_amount = graphene.Decimal(default_value=0.0)
+    total = graphene.Decimal(default_value=Decimal("0"))
+    captured_amount = graphene.Decimal(default_value=Decimal("0"))
     currency = graphene.String(description=_('This is required'))
     charged_amount = graphene.Float()
     app_fee = graphene.Float()
