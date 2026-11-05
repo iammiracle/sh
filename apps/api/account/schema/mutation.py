@@ -35,7 +35,7 @@ from account.tasks import (
     send_email_success_mail_confirmation,
     send_email_success_reset_password,
 )
-from account.twilio_verification import TwilioVerification
+from account.phone_verification import get_phone_verifier
 from account.constants import UserType as UserChoicesType
 from account.utils import (
     create_reset_password_link,
@@ -80,9 +80,9 @@ class CreateUser(BaseSerializerMutation):
         }
 
         if connection.schema_name == get_public_schema_name():
-            # Twilio verification
-            twilio_verification = TwilioVerification()
-            twilio_verification.send_verification(obj.phone_number)
+            # Phone verification
+            verifier = get_phone_verifier()
+            verifier.send_verification(obj.phone_number)
 
         return cls(ok=True, errors=None, **kwargs)
 
@@ -189,16 +189,16 @@ class CheckPhoneNumber(BaseMutation):
 
     class Arguments:
         code = graphene.String(
-            required=True, description=_('Twilio code for phone validation')
+            required=True, description=_('One-time code for phone validation')
         )
 
     @classmethod
     @login_required
     def mutate(cls, root, info, code: str):
         user = info.context.user
-        # Twilio verification
-        twilio_verification = TwilioVerification()
-        if twilio_verification.verify_phone(user.phone_number, code):
+        # Phone verification
+        verifier = get_phone_verifier()
+        if verifier.verify_phone(user.phone_number, code):
             user.phone_verified = True
             user.save()
             return CheckPhoneNumber(ok=True)
@@ -214,9 +214,9 @@ class ResendPhoneVerification(BaseMutation):
     @login_required
     def mutate(cls, root, info):
         user = info.context.user
-        # Twilio send verification
-        twilio_verification = TwilioVerification()
-        twilio_verification.send_verification(user.phone_number)
+        # Send phone verification code
+        verifier = get_phone_verifier()
+        verifier.send_verification(user.phone_number)
         return CheckPhoneNumber(ok=True)
 
 
