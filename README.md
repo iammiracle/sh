@@ -87,18 +87,29 @@ Some dependencies are OS libraries that `uv`/`npm` cannot install. Install them 
 | Library | Needed by | macOS | Debian / Ubuntu | Alpine |
 |---|---|---|---|---|
 | `libmagic` | `apps/api` (python-magic, through django-versatileimagefield) | `brew install libmagic` | `apt-get install libmagic1` | `apk add libmagic` |
-| PostgreSQL | `apps/api` (django-tenants requires Postgres; SQLite will not work) | `brew install postgresql` | `apt-get install postgresql` | `apk add postgresql` |
-| Redis | `apps/api` (Celery broker) | `brew install redis` | `apt-get install redis-server` | `apk add redis` |
 
-On macOS, `brew bundle --file=apps/api/Brewfile` installs the build-time tools in one step.
+On macOS, `brew bundle --file=apps/api/Brewfile` installs these in one step.
+
+### Backing services (PostgreSQL, Redis)
+
+PostgreSQL 18 and Redis 8 run in Docker, so everyone gets the same versions. Django 6.1 needs PostgreSQL 15 or later, and django-tenants needs PostgreSQL, so SQLite will not work. The apps themselves still run on your machine.
+
+```bash
+cp .env.example .env        # Postgres credentials, read by docker compose
+docker compose up -d        # start db + redis in the background
+docker compose ps           # wait until both show "healthy"
+```
+
+`docker compose down` stops the services and keeps the data. `docker compose down -v` also deletes it, giving you a fresh database. If Homebrew's Postgres or Redis is running, stop it first so ports 5432 and 6379 are free: `brew services stop postgresql@14 redis`.
 
 ### API
 
 ```bash
 cd apps/api
-cp .env.example .env   # then fill in the values
+cp .env.example .env   # then fill in; DATABASE_URL must match the root .env credentials
 uv sync
 uv run python manage.py check
+uv run python manage.py migrate_schemas --shared
 ```
 
 ---

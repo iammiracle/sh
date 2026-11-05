@@ -9,6 +9,7 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 ## [Unreleased]
 
 ### Added
+- `docker-compose.yml` with the local backing services: PostgreSQL 18 (named volume, `pg_isready` health check) and Redis 8 (`redis-cli ping` health check). Credentials come from a root `.env` (`.env.example` committed). The apps still run on the host and connect through `DATABASE_URL` / `CELERY_BROKER_URL`. Homebrew's PostgreSQL 14 is below Django 6.1's minimum of 15.
 - **api:** `Brewfile` declaring macOS system dependencies (`libmagic`, `uv`), and a "System dependencies" section in the README with install commands per OS. `libmagic` is a C library required by python-magic, so uv cannot install it.
 - **auth, dashboard, storefront:** `.env.example` files documenting every environment variable each app reads. These apps had none before.
 
@@ -21,10 +22,12 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **api:** moved the env example to `apps/api/.env.example` and the local file to `apps/api/.env` (previously `shbackend/.env_example` / `shbackend/.env`), matching the other apps. `settings.py` now loads it explicitly from `BASE_DIR / ".env"` instead of relying on django-environ's caller-relative default.
 
 ### Removed
+- **api:** `django-inlinecss` (abandoned since 2019; it imports `smart_text`, which Django 4.0 removed). Email CSS is now inlined with the maintained `css-inline` library through a new `common/email.py` helper (`send_templated_email`) shared by all account emails.
 - **dashboard, storefront:** husky and lint-staged. They ran from the app folder, but `.git` lives at the monorepo root. Git hooks will be set up once, at the root.
 - **storefront:** `node-sass` (deprecated; does not build on current Node), replaced by `sass`. Also removed unused packages: react-toast-notifications, react-img-zoom, select2, redux-devtools-extension, and standalone redux/redux-thunk (bundled in Redux Toolkit).
 
 ### Fixed
+- **api:** account emails sent their HTML as the plain-text body too, so text-only clients and spam filters saw raw tags. The plain-text part is now generated from the HTML with tags stripped.
 - **marketing:** hero images declared `sizes="100vw"` but render as fixed 170 px circles, so browsers downloaded screen-width images. They now declare `sizes="170px"`.
 - **api:** `.env_example` was missing six variables that `settings.py` reads (`CORS_ALLOWED_ORIGINS`, `DEFAULT_AUTH_URL`, `FLW_SECRET_KEY`, `DEFAULT_MAX_DIGITS`, `DEFAULT_DECIMAL_PLACES`, and `NEXTJS_URL` pointed at the wrong app). Each variable is now commented with where to get its value.
 - **auth:** the blog pages no longer break the build when WordPress is unreachable. They fall back to on-demand rendering and retry via ISR.
