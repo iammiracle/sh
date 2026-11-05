@@ -39,7 +39,7 @@ const HeroItem = ({
             fill
             quality={100}
             priority
-            sizes="100vw"
+            sizes="170px"
             style={{
               objectFit: "cover",
               objectPosition: `${imagePosition}`,

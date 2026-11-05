@@ -18,6 +18,7 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **auth, dashboard, storefront:** `.env.example` files documenting every environment variable each app reads. These apps had none before.
 
 ### Fixed
+- **marketing:** hero images declared `sizes="100vw"` but render as fixed 170 px circles, so browsers downloaded screen-width images. They now declare `sizes="170px"`.
 - **api:** `.env_example` was missing six variables that `settings.py` reads (`CORS_ALLOWED_ORIGINS`, `DEFAULT_AUTH_URL`, `FLW_SECRET_KEY`, `DEFAULT_MAX_DIGITS`, `DEFAULT_DECIMAL_PLACES`, and `NEXTJS_URL` pointed at the wrong app). Each variable is now commented with where to get its value.
 
 ### Removed
