@@ -32,7 +32,7 @@ Other times
     $ pip-sync
 
 ### Setting up environment variables for project
-Copy `.env_example` to `.env` file
+Copy `.env.example` to `.env` (in this folder) and fill in the values
 
 ### Migrate
     $ python manage.py migrate

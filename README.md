@@ -96,7 +96,7 @@ On macOS, `brew bundle --file=apps/api/Brewfile` installs the build-time tools i
 
 ```bash
 cd apps/api
-cp shbackend/.env_example shbackend/.env   # then fill in the values
+cp .env.example .env   # then fill in the values
 uv sync
 uv run python manage.py check
 ```
