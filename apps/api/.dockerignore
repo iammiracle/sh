@@ -1,0 +1,16 @@
+.venv
+.env
+__pycache__/
+*.py[cod]
+db.sqlite3
+media/
+staticfiles/
+.git
+.gitignore
+.dockerignore
+Dockerfile
+insomnia.json
+Brewfile
+.DS_Store
+.idea/
+fixtures/

@@ -8,6 +8,10 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 
 ## [Unreleased]
 
+### Added
+- **api:** production `Dockerfile`, built in two stages. The build stage installs dependencies with uv from `uv.lock` (`uv sync --no-dev`, lock files bind-mounted so code edits don't trigger a dependency reinstall) and includes `build-essential`, because `autobahn` (pulled in by daphne) has no Python 3.15 wheel and compiles from source. The runtime stage gets only the finished virtual environment and the source, so no compiler ships in the image. It adds `libmagic1`, which python-magic (used by django-versatileimagefield) loads at runtime. It runs as a non-root `app` user and serves the ASGI app with daphne on `0.0.0.0:8000` (django-nextjs needs ASGI, so gunicorn's WSGI workers are not an option). `collectstatic` runs at build time with `.env.example` bind-mounted as `.env` for that step only, so the image contains no real secrets.
+- **api:** `.dockerignore` keeps the local `.venv` (macOS binaries), `.env`, `db.sqlite3`, `media/`, `staticfiles/`, `.git` and `fixtures/` (a superuser account) out of the build context and the image.
+
 ## [2026.11.05.1] - 2026-11-05
 
 Baseline: every app runs end to end on current versions (Python 3.15, Django 6.1, Next.js 16, React 19, PostgreSQL 18), with config from the environment, ahead of containerisation. Merchant flow verified locally: sign-up → phone code → store creation → store dashboard → storefront.
