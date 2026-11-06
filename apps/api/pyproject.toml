@@ -51,6 +51,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "coverage",
+    "django-stubs>=6.1.2",
 ]
 
 [tool.uv]
