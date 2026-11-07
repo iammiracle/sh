@@ -9,7 +9,7 @@
     "services:up": "docker compose up -d",
     "services:down": "docker compose down",
     "dev:auth": "pnpm --filter @sh/auth dev",
-    "dev:dashboard": "pnpm --filter @sh/dashboard dev",
+    "dev:backoffice": "pnpm --filter @sh/backoffice dev",
     "dev:storefront": "pnpm --filter @sh/storefront dev",
     "dev:marketing": "pnpm --filter @sh/marketing dev",
     "build": "pnpm -r build",

@@ -5,7 +5,7 @@ Pages are served through Django (nextview), so the browser requests Next.js's
 assets, page data (/_next/data/...) and hot-reload WebSocket (/_next/hmr)
 from Django. This ASGI wrapper forwards them to the right Next.js dev server:
 
-  /store/_next/...  -> dashboard  (NEXTJS_DASHBOARD_URL)
+  /store/_next/...  -> backoffice (NEXTJS_BACKOFFICE_URL)
   any other /_next/ -> storefront (NEXTJS_URL)
 
 HTTP requests keep their status code and carry the store host in
@@ -35,7 +35,7 @@ HOP_BY_HOP = {
 
 def _target_base(path: str) -> str:
     if path.startswith('/store/'):
-        return settings.NEXTJS_DASHBOARD_URL
+        return settings.NEXTJS_BACKOFFICE_URL
     return settings.NEXTJS_SETTINGS['nextjs_server_url']
 
 

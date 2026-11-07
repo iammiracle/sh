@@ -259,8 +259,8 @@ NEXTJS_SETTINGS = {
     "nextjs_server_url": env('NEXTJS_URL'),
 }
 
-# Dashboard Next.js dev server; DEBUG-only hot-reload proxy target (shbackend/dev_proxy.py).
-NEXTJS_DASHBOARD_URL = env('NEXTJS_DASHBOARD_URL', default='')
+# Backoffice Next.js dev server; DEBUG-only hot-reload proxy target (shbackend/dev_proxy.py).
+NEXTJS_BACKOFFICE_URL = env('NEXTJS_BACKOFFICE_URL', default='')
 
 # Twilio
 TWILIO_SERVICE_SID = env('TWILIO_SERVICE_SID', default='')

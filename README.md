@@ -23,7 +23,7 @@ SellHustle let a merchant sign up, create a store on their own subdomain, list p
 
 ```
                  ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-  merchants ───▶ │  apps/auth   │ ──▶ │ apps/dashboard│     │apps/marketing│ ◀── visitors
+  merchants ───▶ │  apps/auth   │ ──▶ │apps/backoffice│     │apps/marketing│ ◀── visitors
                  │ sign-up/login│     │ merchant admin│     │ public site  │
                  └──────┬───────┘     └──────┬───────┘     └──────────────┘
                         │      GraphQL       │
@@ -41,7 +41,7 @@ SellHustle let a merchant sign up, create a store on their own subdomain, list p
 | App | What it does | Stack |
 |---|---|---|
 | [`apps/api`](apps/api) | Core GraphQL API. Each merchant (tenant) gets its own PostgreSQL schema. Handles products, variants, collections, orders, payments, payouts, shipping and accounts. | Django, django-tenants, Graphene, Celery |
-| [`apps/dashboard`](apps/dashboard) | Merchant admin: manage products, orders, customers and store settings | Next.js, Apollo, Redux, antd |
+| [`apps/backoffice`](apps/backoffice) | Merchant admin (the back office of each store): manage products, orders, customers and store settings | Next.js, Apollo, Redux, antd |
 | [`apps/storefront`](apps/storefront) | Customer shop: browse, cart, checkout and pay | Next.js, Apollo, Redux, Bootstrap |
 | [`apps/auth`](apps/auth) | Merchant sign-up, login, phone verification and store onboarding | Next.js, Apollo, antd |
 | [`apps/marketing`](apps/marketing) | Public marketing website | Next.js, Tailwind |
@@ -79,7 +79,7 @@ The revival follows the [Twelve-Factor App](https://12factor.net) methodology. E
 
 ## Running locally
 
-> Work in progress. The API, auth and marketing run in Docker; the storefront and dashboard still run on your machine until they are containerised.
+> Work in progress. The API, auth and marketing run in Docker; the storefront and backoffice still run on your machine until they are containerised.
 
 There are two ways to run the API:
 
@@ -144,7 +144,7 @@ docker compose down                   # stop; data is kept
 docker compose down -v                # stop and delete the database (fresh start)
 ```
 
-Inside a container, `localhost` is the container itself. Stop `pnpm dev:auth` and `pnpm dev:marketing` first, or they compete for ports 3001 and 3000. The storefront and dashboard run on your machine, so the root `.env` points the API at them through `host.docker.internal`.
+Inside a container, `localhost` is the container itself. Stop `pnpm dev:auth` and `pnpm dev:marketing` first, or they compete for ports 3001 and 3000. The storefront and backoffice run on your machine, so the root `.env` points the API at them through `host.docker.internal`.
 
 ### System dependencies
 
@@ -188,15 +188,15 @@ All Next.js apps share one [pnpm](https://pnpm.io) workspace and a single `pnpm-
 brew install pnpm                 # or: npm install -g pnpm
 pnpm install                      # once, from the repo root: installs every app
 
-cp apps/dashboard/.env.example apps/dashboard/.env.local   # per app, then fill in
-pnpm dev:dashboard                # also: dev:auth, dev:storefront, dev:marketing
+cp apps/backoffice/.env.example apps/backoffice/.env.local   # per app, then fill in
+pnpm dev:backoffice               # also: dev:auth, dev:storefront, dev:marketing
 pnpm build                        # build every app
-pnpm --filter @sh/dashboard add <package>          # add a dependency to one app
+pnpm --filter @sh/backoffice add <package>         # add a dependency to one app
 ```
 
 | App | Package | Dev port |
 |---|---|---|
-| dashboard | `@sh/dashboard` | 3003 |
+| backoffice | `@sh/backoffice` | 3003 |
 | auth | `@sh/auth` | 3001 |
 | storefront | `@sh/storefront` | 3002 |
 | marketing | `@sh/marketing` | 3000 |
