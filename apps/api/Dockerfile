@@ -9,6 +9,7 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /usr/local/bin/uv
 
+# gcc for autobahn, which has no Python 3.15 wheel on ARM.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential \
     && rm -rf /var/lib/apt/lists/*
@@ -26,7 +27,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 ### RUNTIME IMAGE ###
 FROM python:3.15-slim AS runtime
 
-# python-magic (used by django-versatileimagefield) loads the libmagic
+# Needed by python-magic at runtime.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libmagic1 \
     && rm -rf /var/lib/apt/lists/*
