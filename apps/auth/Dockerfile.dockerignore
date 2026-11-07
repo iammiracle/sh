@@ -1,0 +1,15 @@
+# Used instead of a root .dockerignore when building with -f apps/auth/Dockerfile.
+# Paths are relative to the repo root (the build context).
+**/node_modules
+**/.next
+**/out
+**/.env*
+!**/.env.example
+**/*.tsbuildinfo
+**/.DS_Store
+.git
+*.md
+apps/api
+apps/dashboard
+apps/storefront
+apps/marketing

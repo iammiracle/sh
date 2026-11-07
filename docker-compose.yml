@@ -82,7 +82,13 @@ services:
       timeout: 3s
       retries: 10
 
-
+  auth:
+    # Static files on nginx. NEXT_PUBLIC_* values are baked in at build time
+    # (--build-arg), so there is no runtime environment to pass.
+    image: ${AUTH_IMAGE:?set AUTH_IMAGE in .env}:${AUTH_TAG:?set AUTH_TAG in .env}
+    restart: unless-stopped
+    ports:
+      - "3001:8080"   # host:container (nginx-unprivileged listens on 8080)
 
 networks:
   default:

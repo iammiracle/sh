@@ -79,17 +79,17 @@ The revival follows the [Twelve-Factor App](https://12factor.net) methodology. E
 
 ## Running locally
 
-> Work in progress. The API runs in Docker; the Next.js apps still run on your machine until they are containerised.
+> Work in progress. The API and the auth app run in Docker; the other Next.js apps still run on your machine until they are containerised.
 
 There are two ways to run the API:
 
-- **With Docker:** the API image from the registry, plus everything it needs. Nothing to install except Docker.
+- **With Docker:** the API and auth images from the registry, plus everything they need. Nothing to install except Docker.
 - **On your machine:** only PostgreSQL and Redis run in Docker. Use this when you are changing API code.
 
 ### With Docker
 
 ```bash
-cp .env.example .env                  # Postgres credentials, API image + tag, frontend URLs
+cp .env.example .env                  # Postgres credentials, image tags, frontend URLs
 cp apps/api/.env.example apps/api/.env   # then fill in
 docker compose up -d
 docker compose ps                     # migrate shows "Exited (0)"; the others are running
@@ -104,6 +104,7 @@ docker compose ps                     # migrate shows "Exited (0)"; the others a
 | `migrate` | Runs once, then exits: `migrate_schemas`, then `setup` (public tenant + first superuser). Both are safe to run again. |
 | `api` | Django on Daphne, port 8000. Starts after `migrate` has succeeded. |
 | `worker` | Celery worker: emails and image uploads. |
+| `auth` | Sign-up and login pages: a static Next.js export served by nginx, port 3001. |
 
 The API image is not built here. Compose pulls `API_IMAGE:API_TAG` from the root `.env`, so to deploy a new version or roll back, you change `API_TAG`. Tags are `<commit date YYYYMMDD>-<short hash>`. To build and push one (amd64 + arm64, e.g. a VPS and a Raspberry Pi):
 
@@ -112,6 +113,17 @@ TAG=$(git log -1 --format=%cd --date=format:%Y%m%d)-$(git rev-parse --short HEAD
 docker buildx build --builder buildx-multi-arch \
   --platform linux/amd64,linux/arm64 \
   -t iammiracle/sh-api:$TAG --push apps/api
+```
+
+The auth image is built from the repo root, because the pnpm lockfile is shared by all Next.js apps. Its API URL is written into the JavaScript at build time, so it is a build argument. It is the address the browser uses, so `localhost`, not a service name:
+
+```bash
+docker buildx build --builder buildx-multi-arch \
+  --platform linux/amd64,linux/arm64 \
+  -f apps/auth/Dockerfile \
+  --build-arg NEXT_PUBLIC_API_URL=http://localhost:8000/graphql/ \
+  --build-arg NEXT_PUBLIC_PRODUCTION_URL=http://localhost:3001 \
+  -t iammiracle/sh-auth:$TAG --push .
 ```
 
 Useful commands:
@@ -123,7 +135,7 @@ docker compose down                   # stop; data is kept
 docker compose down -v                # stop and delete the database (fresh start)
 ```
 
-Inside a container, `localhost` is the container itself. The storefront and dashboard run on your machine, so the root `.env` points the API at them through `host.docker.internal`.
+Inside a container, `localhost` is the container itself. Stop `pnpm dev:auth` first, or the two compete for port 3001. The storefront and dashboard run on your machine, so the root `.env` points the API at them through `host.docker.internal`.
 
 ### System dependencies
 
