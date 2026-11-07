@@ -79,11 +79,11 @@ The revival follows the [Twelve-Factor App](https://12factor.net) methodology. E
 
 ## Running locally
 
-> Work in progress. The API and the auth app run in Docker; the other Next.js apps still run on your machine until they are containerised.
+> Work in progress. The API, auth and marketing run in Docker; the storefront and dashboard still run on your machine until they are containerised.
 
 There are two ways to run the API:
 
-- **With Docker:** the API and auth images from the registry, plus everything they need. Nothing to install except Docker.
+- **With Docker:** the API, auth and marketing images from the registry, plus everything they need. Nothing to install except Docker.
 - **On your machine:** only PostgreSQL and Redis run in Docker. Use this when you are changing API code.
 
 ### With Docker
@@ -104,7 +104,8 @@ docker compose ps                     # migrate shows "Exited (0)"; the others a
 | `migrate` | Runs once, then exits: `migrate_schemas`, then `setup` (public tenant + first superuser). Both are safe to run again. |
 | `api` | Django on Daphne, port 8000. Starts after `migrate` has succeeded. |
 | `worker` | Celery worker: emails and image uploads. |
-| `auth` | Sign-up and login pages: a static Next.js export served by nginx, port 3001. |
+| `marketing` | Public website, port 3000: where a merchant starts. Its buttons link to auth. Static export on nginx. |
+| `auth` | Sign-up and login pages, port 3001. Static export on nginx. |
 
 The API image is not built here. Compose pulls `API_IMAGE:API_TAG` from the root `.env`, so to deploy a new version or roll back, you change `API_TAG`. Tags are `<commit date YYYYMMDD>-<short hash>`. To build and push one (amd64 + arm64, e.g. a VPS and a Raspberry Pi):
 
@@ -115,7 +116,7 @@ docker buildx build --builder buildx-multi-arch \
   -t iammiracle/sh-api:$TAG --push apps/api
 ```
 
-The auth image is built from the repo root, because the pnpm lockfile is shared by all Next.js apps. Its API URL is written into the JavaScript at build time, so it is a build argument. It is the address the browser uses, so `localhost`, not a service name:
+The auth and marketing images are built from the repo root, because the pnpm lockfile is shared by all Next.js apps. Their URLs are written into the JavaScript at build time, so they are build arguments. They are addresses the browser uses, so `localhost`, not service names:
 
 ```bash
 docker buildx build --builder buildx-multi-arch \
@@ -123,7 +124,15 @@ docker buildx build --builder buildx-multi-arch \
   -f apps/auth/Dockerfile \
   --build-arg NEXT_PUBLIC_API_URL=http://localhost:8000/graphql/ \
   --build-arg NEXT_PUBLIC_PRODUCTION_URL=http://localhost:3001 \
+  --build-arg NEXT_PUBLIC_MARKETING_URL=http://localhost:3000 \
   -t iammiracle/sh-auth:$TAG --push .
+
+docker buildx build --builder buildx-multi-arch \
+  --platform linux/amd64,linux/arm64 \
+  -f apps/marketing/Dockerfile \
+  --build-arg NEXT_PUBLIC_ASSETS_URL=https://ik.imagekit.io/w4xhcik3s/sh \
+  --build-arg NEXT_PUBLIC_AUTH_URL=http://localhost:3001 \
+  -t iammiracle/sh-marketing:$TAG --push .
 ```
 
 Useful commands:
@@ -135,7 +144,7 @@ docker compose down                   # stop; data is kept
 docker compose down -v                # stop and delete the database (fresh start)
 ```
 
-Inside a container, `localhost` is the container itself. Stop `pnpm dev:auth` first, or the two compete for port 3001. The storefront and dashboard run on your machine, so the root `.env` points the API at them through `host.docker.internal`.
+Inside a container, `localhost` is the container itself. Stop `pnpm dev:auth` and `pnpm dev:marketing` first, or they compete for ports 3001 and 3000. The storefront and dashboard run on your machine, so the root `.env` points the API at them through `host.docker.internal`.
 
 ### System dependencies
 
@@ -187,10 +196,10 @@ pnpm --filter @sh/dashboard add <package>          # add a dependency to one app
 
 | App | Package | Dev port |
 |---|---|---|
-| dashboard | `@sh/dashboard` | 3000 |
+| dashboard | `@sh/dashboard` | 3003 |
 | auth | `@sh/auth` | 3001 |
 | storefront | `@sh/storefront` | 3002 |
-| marketing | `@sh/marketing` | 3003 |
+| marketing | `@sh/marketing` | 3000 |
 | api (Django) | — | 8000 |
 
 Port 5000 is avoided on purpose: on macOS 12+ it is taken by AirPlay Receiver.

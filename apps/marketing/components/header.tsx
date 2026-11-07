@@ -71,7 +71,7 @@ const Header: NextPage = () => {
             </div>
             <div className="rounded-full shadow hidden lg:block">
               <a
-                href="#"
+                href={`${process.env.NEXT_PUBLIC_AUTH_URL}/login/`}
                 className="flex w-full items-center justify-center rounded-full border border-transparent bg-blue-600 px-7 py-2 text-base font-medium text-white hover:bg-blue-700 md:text-lg"
               >
                 Login to Store
@@ -129,7 +129,7 @@ const Header: NextPage = () => {
 
                   <div className="mx-6 mt-8 rounded-full shadow">
                     <a
-                      href="#"
+                      href={`${process.env.NEXT_PUBLIC_AUTH_URL}/login/`}
                       className="flex w-full items-center justify-center rounded-full border border-transparent bg-blue-600 px-7 py-2 font-medium text-white hover:bg-blue-700 text-lg"
                     >
                       Login to Store

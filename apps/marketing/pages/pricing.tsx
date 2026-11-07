@@ -109,7 +109,7 @@ const Pricing: NextPage = () => {
               </p>
               <div className="rounded-lg shadow">
                 <a
-                  href="#"
+                  href={`${process.env.NEXT_PUBLIC_AUTH_URL}/register/`}
                   className="flex w-full items-center justify-center rounded-lg border border-transparent bg-blue-600 hover:opacity-80  px-8 py-2 text-base font-medium text-white md:py-3 md:px-10 md:text-lg"
                 >
                   Get started free

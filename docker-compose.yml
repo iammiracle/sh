@@ -82,6 +82,14 @@ services:
       timeout: 3s
       retries: 10
 
+  marketing:
+    # Public website, where a merchant's journey starts (then auth, then a store).
+    # Static files on nginx, like auth.
+    image: ${MARKETING_IMAGE:?set MARKETING_IMAGE in .env}:${MARKETING_TAG:?set MARKETING_TAG in .env}
+    restart: unless-stopped
+    ports:
+      - "3000:8080"   # host:container (nginx-unprivileged listens on 8080)
+
   auth:
     # Static files on nginx. NEXT_PUBLIC_* values are baked in at build time
     # (--build-arg), so there is no runtime environment to pass.

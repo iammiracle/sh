@@ -34,7 +34,7 @@ const Hero: NextPage = () => (
               <div className="mt-5 sm:mt-8 sm:flex sm:justify-center">
                 <div className="rounded-full shadow">
                   <a
-                    href="#"
+                    href={`${process.env.NEXT_PUBLIC_AUTH_URL}/register/`}
                     className="flex w-full items-center justify-center rounded-full border border-transparent bg-blue-600 font-medium text-white hover:bg-blue-700 py-3 px-10 text-lg"
                   >
                     Start your Hustle
