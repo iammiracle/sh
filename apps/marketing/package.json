@@ -1,5 +1,5 @@
 {
-  "name": "@sellhustle/marketing",
+  "name": "@sh/marketing",
   "private": true,
   "scripts": {
     "dev": "next dev -p 3003",

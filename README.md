@@ -170,15 +170,15 @@ pnpm install                      # once, from the repo root: installs every app
 cp apps/dashboard/.env.example apps/dashboard/.env.local   # per app, then fill in
 pnpm dev:dashboard                # also: dev:auth, dev:storefront, dev:marketing
 pnpm build                        # build every app
-pnpm --filter @sellhustle/dashboard add <package>          # add a dependency to one app
+pnpm --filter @sh/dashboard add <package>          # add a dependency to one app
 ```
 
 | App | Package | Dev port |
 |---|---|---|
-| dashboard | `@sellhustle/dashboard` | 3000 |
-| auth | `@sellhustle/auth` | 3001 |
-| storefront | `@sellhustle/storefront` | 3002 |
-| marketing | `@sellhustle/marketing` | 3003 |
+| dashboard | `@sh/dashboard` | 3000 |
+| auth | `@sh/auth` | 3001 |
+| storefront | `@sh/storefront` | 3002 |
+| marketing | `@sh/marketing` | 3003 |
 | api (Django) | — | 8000 |
 
 Port 5000 is avoided on purpose: on macOS 12+ it is taken by AirPlay Receiver.
