@@ -11,8 +11,8 @@ x-api-base: &api-base
     # services reach each other by service name, not localhost.
     DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     CELERY_BROKER_URL: redis://redis:6379/0
-    NEXTJS_URL: ${NEXTJS_URL:?set NEXTJS_URL in .env}
-    NEXTJS_BACKOFFICE_URL: ${NEXTJS_BACKOFFICE_URL:?set NEXTJS_BACKOFFICE_URL in .env}
+    NEXTJS_URL: http://storefront:3000
+    NEXTJS_BACKOFFICE_URL: http://backoffice:3000
 
 services:
   migrate:
@@ -97,6 +97,23 @@ services:
     restart: unless-stopped
     ports:
       - "3001:8080"   # host:container (nginx-unprivileged listens on 8080)
+
+  storefront:
+    # Each store's shop. Node server: pages are rendered per request.
+    # No published port: browsers reach it only through the API (Django
+    # proxies page requests to it), never directly.
+    image: ${STOREFRONT_IMAGE:?set STOREFRONT_IMAGE in .env}:${STOREFRONT_TAG:?set STOREFRONT_TAG in .env}
+    restart: unless-stopped
+    environment:
+      # Read at request time by getServerSideProps (server to server), so
+      # it is runtime config and uses the service name.
+      API_INTERNAL_URL: http://api:8000/graphql/
+
+  backoffice:
+    # Merchant admin. Node server; reached at /store/* through the API and
+    # then the storefront, so no published port either.
+    image: ${BACKOFFICE_IMAGE:?set BACKOFFICE_IMAGE in .env}:${BACKOFFICE_TAG:?set BACKOFFICE_TAG in .env}
+    restart: unless-stopped
 
 networks:
   default:

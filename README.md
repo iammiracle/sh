@@ -79,17 +79,15 @@ The revival follows the [Twelve-Factor App](https://12factor.net) methodology. E
 
 ## Running locally
 
-> Work in progress. The API, auth and marketing run in Docker; the storefront and backoffice still run on your machine until they are containerised.
+There are two ways to run SellHustle:
 
-There are two ways to run the API:
-
-- **With Docker:** the API, auth and marketing images from the registry, plus everything they need. Nothing to install except Docker.
-- **On your machine:** only PostgreSQL and Redis run in Docker. Use this when you are changing API code.
+- **With Docker:** every app runs from its image in the registry. Nothing to install except Docker.
+- **On your machine:** only PostgreSQL and Redis run in Docker, and the apps run with `uv` and `pnpm`. Use this when you are changing code.
 
 ### With Docker
 
 ```bash
-cp .env.example .env                  # Postgres credentials, image tags, frontend URLs
+cp .env.example .env                  # Postgres credentials and image tags
 cp apps/api/.env.example apps/api/.env   # then fill in
 docker compose up -d
 docker compose ps                     # migrate shows "Exited (0)"; the others are running
@@ -106,6 +104,10 @@ docker compose ps                     # migrate shows "Exited (0)"; the others a
 | `worker` | Celery worker: emails and image uploads. |
 | `marketing` | Public website, port 3000: where a merchant starts. Its buttons link to auth. Static export on nginx. |
 | `auth` | Sign-up and login pages, port 3001. Static export on nginx. |
+| `storefront` | Each store's shop. Node server (pages rendered per request). No published port: the API forwards page requests to it. |
+| `backoffice` | Merchant admin at `/store/...`. Node server, reached through the API and the storefront. |
+
+A store page travels: browser → `api` (Django picks the store from the hostname) → `storefront` (renders it, calling `api` server to server) → for `/store/*`, `backoffice`.
 
 The API image is not built here. Compose pulls `API_IMAGE:API_TAG` from the root `.env`, so to deploy a new version or roll back, you change `API_TAG`. Tags are `<commit date YYYYMMDD>-<short hash>`. To build and push one (amd64 + arm64, e.g. a VPS and a Raspberry Pi):
 
@@ -116,7 +118,7 @@ docker buildx build --builder buildx-multi-arch \
   -t iammiracle/sh-api:$TAG --push apps/api
 ```
 
-The auth and marketing images are built from the repo root, because the pnpm lockfile is shared by all Next.js apps. Their URLs are written into the JavaScript at build time, so they are build arguments. They are addresses the browser uses, so `localhost`, not service names:
+The Next.js images are built from the repo root, because the pnpm lockfile is shared by all Next.js apps. `NEXT_PUBLIC_*` values are written into the JavaScript at build time, so they are build arguments. They are addresses the browser uses, so `localhost` or a relative path, not service names. The storefront's `BACKOFFICE_URL` is the exception: the storefront server itself calls it, so it uses the service name, and Next.js fixes rewrites at build time, so it is a build argument too:
 
 ```bash
 docker buildx build --builder buildx-multi-arch \
@@ -133,6 +135,24 @@ docker buildx build --builder buildx-multi-arch \
   --build-arg NEXT_PUBLIC_ASSETS_URL=https://ik.imagekit.io/w4xhcik3s/sh \
   --build-arg NEXT_PUBLIC_AUTH_URL=http://localhost:3001 \
   -t iammiracle/sh-marketing:$TAG --push .
+
+docker buildx build --builder buildx-multi-arch \
+  --platform linux/amd64,linux/arm64 \
+  -f apps/storefront/Dockerfile \
+  --build-arg NEXT_PUBLIC_API_URL=/graphql/ \
+  --build-arg NEXT_PUBLIC_PUBLIC_KEY=FLWPUBK_TEST-xxxxxxxx \
+  --build-arg NEXT_PUBLIC_JWT_KEY=local-dev-only \
+  --build-arg NEXT_PUBLIC_PLATFORM_URL=http://localhost:3000 \
+  --build-arg BACKOFFICE_URL=http://backoffice:3000 \
+  -t iammiracle/sh-storefront:$TAG --push .
+
+docker buildx build --builder buildx-multi-arch \
+  --platform linux/amd64,linux/arm64 \
+  -f apps/backoffice/Dockerfile \
+  --build-arg NEXT_PUBLIC_API_URL=/graphql/ \
+  --build-arg NEXT_PUBLIC_PUBLIC_API_URL=http://localhost:8000/graphql/ \
+  --build-arg NEXT_PUBLIC_AUTH_URL=http://localhost:3001/ \
+  -t iammiracle/sh-backoffice:$TAG --push .
 ```
 
 Useful commands:
@@ -144,7 +164,7 @@ docker compose down                   # stop; data is kept
 docker compose down -v                # stop and delete the database (fresh start)
 ```
 
-Inside a container, `localhost` is the container itself. Stop `pnpm dev:auth` and `pnpm dev:marketing` first, or they compete for ports 3001 and 3000. The storefront and backoffice run on your machine, so the root `.env` points the API at them through `host.docker.internal`.
+Inside a container, `localhost` is the container itself, so containers reach each other by service name (`http://storefront:3000`). Stop `pnpm dev:marketing` and `pnpm dev:auth` first, or they compete for ports 3000 and 3001.
 
 ### System dependencies
 
