@@ -1,26 +1,14 @@
 ### BUILD IMAGE ###
 FROM python:3.15-slim AS build
 
-ENV DJANGO_SETTINGS_MODULE=   \
-    PATH="/venv/bin:$PATH" \
-    PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    UV_CACHE_DIR=/app/.cache/uv \
-    UV_COMPILE_BYTECODE=1 \
+ENV UV_COMPILE_BYTECODE=1 \
     UV_FROZEN=1 \
     UV_LINK_MODE=copy \
-    UV_NO_MANAGED_PYTHON=1 \
     UV_PROJECT_ENVIRONMENT=/venv \
-    UV_PYTHON_DOWNLOADS=never \
-    UV_REQUIRE_HASHES=1 \
-    UV_VERIFY_HASHES=1 \
-    VIRTUAL_ENV=/venv
+    UV_PYTHON_DOWNLOADS=never
 
-# Pinned: same uv on every build
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /usr/local/bin/uv
 
-# autobahn (needed by daphne) has no Python 3.15 wheel for Linux ARM yet,
-# so it compiles from source and needs gcc. Build stage only.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential \
     && rm -rf /var/lib/apt/lists/*
@@ -39,7 +27,6 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM python:3.15-slim AS runtime
 
 # python-magic (used by django-versatileimagefield) loads the libmagic
-# C library at runtime, and slim images don't include it.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libmagic1 \
     && rm -rf /var/lib/apt/lists/*
@@ -69,9 +56,7 @@ RUN --mount=type=bind,source=.env.example,target=/app/.env \
 
 USER app
 
-ARG PORT=8000
-
-EXPOSE ${PORT}
+EXPOSE 8000
 
 # Daphne is already a dependency. Must bind 0.0.0.0, not 127.0.0.1,
 # or nothing outside the container can reach it.

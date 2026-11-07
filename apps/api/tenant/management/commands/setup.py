@@ -3,7 +3,7 @@ First-run setup. Idempotent: creates what is missing and changes nothing that
 exists, so it is safe on every start (after migrate_schemas).
 
 - The public tenant and its domain: the platform itself, not a store.
-  django-tenants needs it to route reqursts for the main host.
+  django-tenants needs it to route requests for the main host.
 - A superuser, if none exists. tenant/signals.py copies the superuser into
   every new store, so store signup fails without one.
 

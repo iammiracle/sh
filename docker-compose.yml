@@ -1,8 +1,5 @@
-# Local backing services for SellHustle development.
-
 name: sellhustle
 
-# Shared by api and migrate: same image, same configuration.
 # "x-" keys are ignored by Compose and only exist to be reused (YAML anchor).
 x-api-base: &api-base
   # The tag comes from .env, so deploying or rolling back means changing
@@ -20,11 +17,6 @@ x-api-base: &api-base
 services:
   migrate:
     <<: *api-base
-    # image: ${API_IMAGE:?set API_IMAGE in .env}:${API_TAG:?set API_TAG in .env}
-    # env_file: apps/api/.env
-    # environment:
-    #   DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-    #   CELERY_BROKER_URL: redis://redis:6379/0
     command: ["sh", "-c", "python manage.py migrate_schemas && python manage.py setup"]
     restart: "no"
     depends_on:
@@ -32,17 +24,10 @@ services:
         condition: service_healthy
 
   api:
-    # image: ${API_IMAGE:?set API_IMAGE in .env}:${API_TAG:?set API_TAG in .env}
     <<: *api-base
     restart: unless-stopped
     ports:
       - "8000:8000"
-    # env_file: apps/api/.env
-    # environment:
-    #   DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-    #   CELERY_BROKER_URL: redis://redis:6379/0
-    #   NEXTJS_URL: ${NEXTJS_URL:?set NEXTJS_URL in .env}
-    #   NEXTJS_DASHBOARD_URL: ${NEXTJS_DASHBOARD_URL:?set NEXTJS_DASHBOARD_URL in .env}
     depends_on:
       db:
         condition: service_healthy
@@ -50,6 +35,17 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+
+  worker:
+    <<: *api-base
+    command: ["celery", "-A", "shbackend", "worker", "-l", "info", "--concurrency=2"]
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
 
   db:
     image: postgres:18
@@ -66,7 +62,6 @@ services:
       # /var/lib/postgresql/<major>/docker, so mount the parent directory.
       - postgres-data:/var/lib/postgresql
     healthcheck:
-      # "Running" is not "ready": pg_isready succeeds once Postgres accepts connections.
       test:
         - CMD-SHELL
         - pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}

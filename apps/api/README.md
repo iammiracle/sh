@@ -1,73 +1,55 @@
-# Sh Backend
+# SellHustle API
 
-## Python version
+Django + Graphene GraphQL API. Multi-tenant with [django-tenants](https://django-tenants.readthedocs.io): each store gets its own PostgreSQL schema, chosen from the request's hostname (`<store>.<DOMAIN>`). Background jobs (emails, ImageKit uploads) run on Celery with Redis as the broker.
 
-Python 3.8.5
+To run the whole stack with Docker, or to start PostgreSQL and Redis for local development, see the [root README](../../README.md#running-locally).
 
----
+## Requirements
 
-## Install Project
-### Setup Postgres Database (just the first time)
+- Python 3.15 and [uv](https://docs.astral.sh/uv/) (`brew bundle` installs both, plus `libmagic`)
+- PostgreSQL 15+ (django-tenants does not work with SQLite) and Redis
+
+## Setup
+
+```bash
+cp .env.example .env   # then fill in; every variable is explained in the file
+uv sync                # creates .venv from uv.lock
+make migrate           # migrate_schemas
+make setup             # public tenant + first superuser
 ```
-$ sudo su postgres -c psql
 
-postgres$ CREATE USER shbackend_user WITH PASSWORD 'shbackend_password';
-postgres$ CREATE DATABASE shbackend_db OWNER shbackend_user ENCODING 'UTF8' LC_COLLATE = 'en_US.UTF-8' LC_CTYPE = 'en_US.UTF-8' TEMPLATE template0;
-postgres$ GRANT ALL PRIVILEGES ON DATABASE shbackend_db TO shbackend_user;
-postgres$ GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO shbackend_user;
-postgres$ ALTER USER shbackend_user CREATEDB;
-postgres$ ALTER ROLE shbackend_user SUPERUSER;
-postgres$ \q
+`setup` creates the public tenant for the hostname in `DOMAIN`, and a superuser from `DJANGO_SUPERUSER_EMAIL` / `DJANGO_SUPERUSER_PASSWORD` if none exists. Store sign-up needs that superuser: `tenant/signals.py` copies it into each new store. Running it again changes nothing.
 
+## Commands
+
+| Command | What it does |
+|---|---|
+| `make run` | Dev server on :8000 (ASGI, through Daphne) |
+| `make worker` | Celery worker |
+| `make migrate` | `migrate_schemas`: public schema and every store schema |
+| `make migrations` | `makemigrations` |
+| `make setup` | Public tenant + first superuser |
+| `make shell` | Django shell |
+| `make check` | Django system checks |
+
+Use `migrate_schemas`, not `migrate`: plain `migrate` only updates one schema, so the store schemas fall behind.
+
+## Dependencies
+
+```bash
+uv add <package>            # runtime dependency
+uv add --dev <package>      # dev only (not in the Docker image)
 ```
-### Create a virtualenv (just the first time)
-    $ virtualenv venv
-### Install requirements
-Just the first time
 
-    $ pip install -r requirements.txt
+Commit `pyproject.toml` and `uv.lock` together. The Docker image installs exactly what `uv.lock` says.
 
-Other times
-
-    $ pip-sync
-
-### Setting up environment variables for project
-Copy `.env.example` to `.env` (in this folder) and fill in the values
-
-### Migrate
-    $ python manage.py migrate
-
-### Create public tenant
-    $ python manage.py create_tenant --schema_name=public --domain-domain=localhost --domain-is_primary=True
-
-### Load data
-
-    $ python manage.py tenant_command loaddata --schema=public fixtures/*.json
----
-
-# Run project
-## Run the project
-
-    $ python manage.py runserver
-
-## Run celery
-    $ celery -A shbackend.celery worker --loglevel=info
-    or use
-    $ celery -A shbackend.celery worker --pool=solo -l info
-
----
+OS libraries can't go in `pyproject.toml`. Add them to the `Brewfile` (macOS) and the `apt-get install` lines in the `Dockerfile`.
 
 ## Fixtures
 
-#### Dump data
+```bash
+uv run python manage.py dumpdata <app_name>.<model_name> --indent 2 > fixtures/<model_name>.json
+uv run python manage.py tenant_command loaddata --schema=public fixtures/<file>.json
+```
 
-    python manage.py dumpdata <app_name>.<model_name> --indent 2 > fixtures/<model_name>.json
-
-#### Load data
-
-    python manage.py loaddata fixtures/*.json
-
-#### Load data for test
-
-    python manage.py loaddata fixtures_test/*.json
-
+`fixtures/` is excluded from the Docker image (`.dockerignore`): `admin.json` holds a user with a password hash.

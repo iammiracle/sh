@@ -52,12 +52,13 @@ SellHustle let a merchant sign up, create a store on their own subdomain, list p
 
 ```
 .
-├── apps/           # everything that gets deployed, one folder per service
-├── CHANGELOG.md    # dated releases (CalVer, Keep a Changelog)
+├── apps/               # everything that gets deployed, one folder per service
+├── docker-compose.yml  # API, Celery worker, migrations, PostgreSQL, Redis
+├── CHANGELOG.md        # dated releases (CalVer, Keep a Changelog)
 └── README.md
 ```
 
-Coming as the DevOps work progresses: `infra/` (Kubernetes, Terraform), `docker-compose.yml`, `.github/workflows/` and `docs/`.
+Coming as the DevOps work progresses: `infra/` (Kubernetes, Terraform), `.github/workflows/` and `docs/`.
 
 ---
 
@@ -78,7 +79,51 @@ The revival follows the [Twelve-Factor App](https://12factor.net) methodology. E
 
 ## Running locally
 
-> Work in progress. This section will be simplified once the apps are containerised.
+> Work in progress. The API runs in Docker; the Next.js apps still run on your machine until they are containerised.
+
+There are two ways to run the API:
+
+- **With Docker:** the API image from the registry, plus everything it needs. Nothing to install except Docker.
+- **On your machine:** only PostgreSQL and Redis run in Docker. Use this when you are changing API code.
+
+### With Docker
+
+```bash
+cp .env.example .env                  # Postgres credentials, API image + tag, frontend URLs
+cp apps/api/.env.example apps/api/.env   # then fill in
+docker compose up -d
+docker compose ps                     # migrate shows "Exited (0)"; the others are running
+```
+
+`docker compose up` starts these services:
+
+| Service | What it does |
+|---|---|
+| `db` | PostgreSQL 18; data kept in the `sh-pg-data` volume |
+| `redis` | Redis 8, the Celery broker |
+| `migrate` | Runs once, then exits: `migrate_schemas`, then `setup` (public tenant + first superuser). Both are safe to run again. |
+| `api` | Django on Daphne, port 8000. Starts after `migrate` has succeeded. |
+| `worker` | Celery worker: emails and image uploads. |
+
+The API image is not built here. Compose pulls `API_IMAGE:API_TAG` from the root `.env`, so to deploy a new version or roll back, you change `API_TAG`. Tags are `<commit date YYYYMMDD>-<short hash>`. To build and push one (amd64 + arm64, e.g. a VPS and a Raspberry Pi):
+
+```bash
+TAG=$(git log -1 --format=%cd --date=format:%Y%m%d)-$(git rev-parse --short HEAD)
+docker buildx build --builder buildx-multi-arch \
+  --platform linux/amd64,linux/arm64 \
+  -t iammiracle/sh-api:$TAG --push apps/api
+```
+
+Useful commands:
+
+```bash
+docker compose logs -f api worker     # follow the logs
+docker compose logs migrate           # what the last migration run did
+docker compose down                   # stop; data is kept
+docker compose down -v                # stop and delete the database (fresh start)
+```
+
+Inside a container, `localhost` is the container itself. The storefront and dashboard run on your machine, so the root `.env` points the API at them through `host.docker.internal`.
 
 ### System dependencies
 
@@ -90,27 +135,29 @@ Some dependencies are OS libraries that `uv`/`npm` cannot install. Install them 
 
 On macOS, `brew bundle --file=apps/api/Brewfile` installs these in one step.
 
-### Backing services (PostgreSQL, Redis)
+### API on your machine
 
-PostgreSQL 18 and Redis 8 run in Docker, so everyone gets the same versions. Django 6.1 needs PostgreSQL 15 or later, and django-tenants needs PostgreSQL, so SQLite will not work. The apps themselves still run on your machine.
+PostgreSQL 18 and Redis 8 still run in Docker, so everyone gets the same versions. Django 6.1 needs PostgreSQL 15 or later, and django-tenants needs PostgreSQL, so SQLite will not work. Start only those two services: the `api` container would take port 8000.
 
 ```bash
 cp .env.example .env        # Postgres credentials, read by docker compose
-docker compose up -d        # start db + redis in the background
+docker compose up -d db redis
 docker compose ps           # wait until both show "healthy"
 ```
 
-`docker compose down` stops the services and keeps the data. `docker compose down -v` also deletes it, giving you a fresh database. If Homebrew's Postgres or Redis is running, stop it first so ports 5432 and 6379 are free: `brew services stop postgresql@14 redis`.
-
-### API
+If Homebrew's Postgres or Redis is running, stop it first so ports 5432 and 6379 are free: `brew services stop postgresql@14 redis`.
 
 ```bash
 cd apps/api
 cp .env.example .env   # then fill in; DATABASE_URL must match the root .env credentials
 uv sync
-uv run python manage.py check
-uv run python manage.py migrate_schemas --shared
+make migrate           # migrate_schemas: the public schema and every store's schema
+make setup             # public tenant + first superuser (safe to run again)
+make run               # Daphne via runserver on :8000
+make worker            # in another terminal: Celery worker
 ```
+
+See [`apps/api/README.md`](apps/api/README.md) for the other commands.
 
 ### Frontends (pnpm workspace)
 
