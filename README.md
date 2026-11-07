@@ -4,7 +4,7 @@
 
 SellHustle let a merchant sign up, create a store on their own subdomain, list products, take orders and get paid through local payment rails (Flutterwave card, mobile money and USSD, with Naira as the default currency). The startup did not succeed. This repository brings the code back as an open learning project for DevOps, Kubernetes and, later, microservices, with every change documented in the [changelog](CHANGELOG.md).
 
-> **Status:** being revived. All apps run end to end locally on current versions (release `2026.11.05.1`); containerisation is next. It is not production-ready yet.
+> **Status:** being revived. Every app runs from its own Docker image with Docker Compose (release `2026.11.07`); CI is next. It is not production-ready yet.
 
 ---
 
@@ -22,16 +22,16 @@ SellHustle let a merchant sign up, create a store on their own subdomain, list p
 ## Architecture
 
 ```
-                 ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
-  merchants ───▶ │  apps/auth   │ ──▶ │apps/backoffice│     │apps/marketing│ ◀── visitors
-                 │ sign-up/login│     │ merchant admin│     │ public site  │
-                 └──────┬───────┘     └──────┬───────┘     └──────────────┘
-                        │      GraphQL       │
-                        ▼                    ▼
-                 ┌─────────────────────────────────┐       ┌──────────────┐
-  shoppers ───▶  │            apps/api             │ ◀──── │apps/storefront│ ◀── shoppers
-                 │ Django · GraphQL · multi-tenant │       │ customer shop │
-                 └───┬──────────┬──────────┬───────┘       └──────────────┘
+                 ┌────────────────┐     ┌────────────────┐     ┌────────────────┐
+  merchants ───▶ │   apps/auth    │ ──▶ │apps/backoffice │     │ apps/marketing │ ◀── visitors
+                 │ sign-up/login  │     │ merchant admin │     │  public site   │
+                 └───────┬────────┘     └───────┬────────┘     └────────────────┘
+                         │       GraphQL        │
+                         ▼                      ▼
+                 ┌──────────────────────────────────────┐     ┌─────────────────┐
+  shoppers ───▶  │               apps/api               │ ◀── │ apps/storefront │ ◀── shoppers
+                 │   Django · GraphQL · multi-tenant    │     │  customer shop  │
+                 └───┬──────────┬──────────┬────────────┘     └─────────────────┘
                      ▼          ▼          ▼
                  PostgreSQL   Redis +    External: Flutterwave, Twilio,
                  (schema per  Celery     ImageKit, SMTP
@@ -53,7 +53,7 @@ SellHustle let a merchant sign up, create a store on their own subdomain, list p
 ```
 .
 ├── apps/               # everything that gets deployed, one folder per service
-├── docker-compose.yml  # API, Celery worker, migrations, PostgreSQL, Redis
+├── docker-compose.yml  # the whole stack: every app, plus PostgreSQL and Redis
 ├── CHANGELOG.md        # dated releases (CalVer, Keep a Changelog)
 └── README.md
 ```
@@ -68,7 +68,7 @@ The revival follows the [Twelve-Factor App](https://12factor.net) methodology. E
 
 - [x] **Version control.** Monorepo, clean import, role-based app names *(I. Codebase)*
 - [x] **Upgrade runtimes.** Python 3.15, Django 6.1, Next.js 16, React 19, uv, pnpm workspace *(II. Dependencies)*
-- [ ] **Containerise.** One image per app, plus Docker Compose with Postgres and Redis *(II, VII, X)*
+- [x] **Containerise.** One image per app, plus Docker Compose with Postgres and Redis *(II, VII, X)*
 - [ ] **CI.** Build, lint and test each app on change; versioned images *(V. Build, release, run · XI. Logs)*
 - [ ] **Stateless services.** Media uploads moved to object storage; runtime config for the frontends *(III, IV, VI)*
 - [ ] **Kubernetes.** Deployments for the web and worker processes, a migrations Job, wildcard ingress for tenant subdomains *(VI, VIII, IX, XII)*

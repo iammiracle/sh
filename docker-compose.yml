@@ -46,7 +46,6 @@ services:
       migrate:
         condition: service_completed_successfully
 
-
   db:
     image: postgres:18
     restart: unless-stopped
