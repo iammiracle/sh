@@ -8,8 +8,25 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 
 ## [Unreleased]
 
+## [2026.11.10] - 2026-11-10
+
+CI: every push to `main` lints the Next.js apps, then builds and pushes each changed app's image with GitHub Actions. Verified on images `20261110-0996611`.
+
+### Added
+- **CI:** `.github/workflows/_build.image.yml`, a reusable workflow that builds one image for amd64 and arm64 and pushes it to Docker Hub as `<YYYYMMDD>-<short hash>` and `latest`. Each app has a small workflow that passes its image name, build context, Dockerfile and build arguments. A workflow runs when its app's files change (or by hand), so one app's change does not rebuild the others. Docker Hub credentials are repository secrets passed by name, `NEXT_PUBLIC_*` values are repository variables, and layers are cached per image (`type=gha`).
+- **CI:** `.github/workflows/_lint.node.yml` runs ESLint for one Next.js app. In each app's workflow the image build waits for it (`needs: lint`), and pull requests are linted but never publish an image.
+- **marketing:** ESLint and a `lint` script, like the other Next.js apps.
+
 ### Changed
 - **Next.js apps:** one name per value across all apps, so the same variable always holds the same thing. `NEXT_PUBLIC_API_URL` is the API's public GraphQL endpoint (the backoffice called it `NEXT_PUBLIC_PUBLIC_API_URL`), `NEXT_PUBLIC_AUTH_URL` is the auth app without a trailing slash (auth called its own address `NEXT_PUBLIC_PRODUCTION_URL`, and the backoffice needed a trailing slash), `NEXT_PUBLIC_MARKETING_URL` is the marketing site (the storefront called it `NEXT_PUBLIC_PLATFORM_URL`), and the storefront's `NEXT_PUBLIC_PUBLIC_KEY` is now `NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY`. The store endpoint `/graphql/` in the storefront and backoffice is no longer a variable: it has to be a relative path to reach the right store, so it is written in the code. Local `.env.local` files need the same renames.
+- **api:** the image drops the test suites that packages ship with (about 35 MB).
+- Workflows are named after their app (`api`, `auth`, ...).
+
+### Fixed
+- **auth, storefront, backoffice, marketing:** all ESLint errors (298 across the four apps). Most were `any` types, hooks called under a non-hook name, and state copied from props inside an effect. In the backoffice, `react-hooks/set-state-in-effect` warns instead of failing for 14 places that keep an editable copy of fetched data. These changes were checked by lint, type-check and build, not yet by hand in a browser.
+
+### Removed
+- **marketing:** an unused 10 MB image in `public/`.
 
 ## [2026.11.07] - 2026-11-07
 
@@ -105,6 +122,7 @@ The project is brought back from the 2022 Bitbucket repositories into a single m
 - The old git history was **not** imported. It contains a committed Twilio credential (2022) and personal details of former contributors.
 
 [Unreleased]: #unreleased
+[2026.11.10]: #20261110---2026-11-10
 [2026.11.07]: #20261107---2026-11-07
 [2026.11.05.1]: #2026110501---2026-11-05
 [2026.11.05]: #20261105---2026-11-05

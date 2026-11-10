@@ -4,7 +4,7 @@
 
 SellHustle let a merchant sign up, create a store on their own subdomain, list products, take orders and get paid through local payment rails (Flutterwave card, mobile money and USSD, with Naira as the default currency). The startup did not succeed. This repository brings the code back as an open learning project for DevOps, Kubernetes and, later, microservices, with every change documented in the [changelog](CHANGELOG.md).
 
-> **Status:** being revived. Every app runs from its own Docker image with Docker Compose (release `2026.11.07`); CI is next. It is not production-ready yet.
+> **Status:** being revived. Every app runs from its own Docker image with Docker Compose (release `2026.11.07`), and GitHub Actions lints the Next.js apps and builds every image on push (release `2026.11.10`). It is not production-ready yet.
 
 ---
 
@@ -58,7 +58,7 @@ SellHustle let a merchant sign up, create a store on their own subdomain, list p
 └── README.md
 ```
 
-Coming as the DevOps work progresses: `infra/` (Kubernetes, Terraform), `.github/workflows/` and `docs/`.
+Coming as the DevOps work progresses: `infra/` (Kubernetes, Terraform) and `docs/`.
 
 ---
 
@@ -69,7 +69,7 @@ The revival follows the [Twelve-Factor App](https://12factor.net) methodology. E
 - [x] **Version control.** Monorepo, clean import, role-based app names *(I. Codebase)*
 - [x] **Upgrade runtimes.** Python 3.15, Django 6.1, Next.js 16, React 19, uv, pnpm workspace *(II. Dependencies)*
 - [x] **Containerise.** One image per app, plus Docker Compose with Postgres and Redis *(II, VII, X)*
-- [ ] **CI.** Build, lint and test each app on change; versioned images *(V. Build, release, run · XI. Logs)*
+- [ ] **CI.** Build, lint and test each app on change; versioned images *(V. Build, release, run · XI. Logs)*. Build and lint are done; API tests in CI are still to come.
 - [ ] **Stateless services.** Media uploads moved to object storage; runtime config for the frontends *(III, IV, VI)*
 - [ ] **Kubernetes.** Deployments for the web and worker processes, a migrations Job, wildcard ingress for tenant subdomains *(VI, VIII, IX, XII)*
 - [ ] **Observability.** Structured logs, metrics, tracing
@@ -109,7 +109,7 @@ docker compose ps                     # migrate shows "Exited (0)"; the others a
 
 A store page travels: browser → `api` (Django picks the store from the hostname) → `storefront` (renders it, calling `api` server to server) → for `/store/*`, `backoffice`.
 
-The API image is not built here. Compose pulls `API_IMAGE:API_TAG` from the root `.env`, so to deploy a new version or roll back, you change `API_TAG`. Tags are `<commit date YYYYMMDD>-<short hash>`. To build and push one (amd64 + arm64, e.g. a VPS and a Raspberry Pi):
+Images are built and pushed by GitHub Actions on every push to `main` (`.github/workflows/`); the commands below do the same by hand. The API image is not built here. Compose pulls `API_IMAGE:API_TAG` from the root `.env`, so to deploy a new version or roll back, you change `API_TAG`. Tags are `<commit date YYYYMMDD>-<short hash>`. To build and push one (amd64 + arm64, e.g. a VPS and a Raspberry Pi):
 
 ```bash
 TAG=$(git log -1 --format=%cd --date=format:%Y%m%d)-$(git rev-parse --short HEAD)
