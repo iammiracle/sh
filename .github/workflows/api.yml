@@ -1,4 +1,4 @@
-name: api - image
+name: api
 on:
   push:
     branches: [main]

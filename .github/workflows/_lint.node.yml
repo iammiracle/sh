@@ -1,0 +1,35 @@
+name: lint node app
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: pnpm workspace package e.g @sh/auth
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    env:
+      PACKAGE: ${{ inputs.package }}
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install pnpm and node
+        uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          cache: true
+          install: false
+
+      - name: install dependencies
+        run: pnpm install --frozen-lockfile --filter "${PACKAGE}..."
+
+      - name: lint
+        run: pnpm --filter "${PACKAGE}" lint

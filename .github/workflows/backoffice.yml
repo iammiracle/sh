@@ -1,17 +1,34 @@
 name: backoffice - image
 on:
+  pull_request:
+    paths:
+      - apps/backoffice/**
+      - .github/workflows/backoffice.yml
+      - .github/workflows/_lint.node.yml
+      - .github/workflows/_build.image.yml
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+
   push:
     branches: [main]
     paths:
       - apps/backoffice/**
       - .github/workflows/backoffice.yml
+      - .github/workflows/_lint.node.yml
       - .github/workflows/_build.image.yml
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
   workflow_dispatch:
 
 jobs:
+  lint:
+    uses: ./.github/workflows/_lint.node.yml
+    with:
+      package: "@sh/backoffice"
+
   build:
+    needs: lint
+    if: github.event_name != 'pull_request'
     uses: ./.github/workflows/_build.image.yml
     with:
       image: iammiracle/sh-backoffice

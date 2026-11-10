@@ -1,17 +1,33 @@
 name: storefront - image
 on:
+  pull_request:
+    paths:
+      - apps/storefront/**
+      - .github/workflows/storefront.yml
+      - .github/workflows/_lint.node.yml
+      - .github/workflows/_build.image.yml
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+
   push:
     branches: [main]
     paths:
       - apps/storefront/**
       - .github/workflows/storefront.yml
+      - .github/workflows/_lint.node.yml
       - .github/workflows/_build.image.yml
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
   workflow_dispatch:
 
 jobs:
+  lint:
+    uses: ./.github/workflows/_lint.node.yml
+    with:
+      package: "@sh/storefront"
   build:
+    needs: lint
+    if: github.event_name != 'pull_request'
     uses: ./.github/workflows/_build.image.yml
     with:
       image: iammiracle/sh-storefront
