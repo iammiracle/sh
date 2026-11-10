@@ -125,7 +125,7 @@ docker buildx build --builder buildx-multi-arch \
   --platform linux/amd64,linux/arm64 \
   -f apps/auth/Dockerfile \
   --build-arg NEXT_PUBLIC_API_URL=http://localhost:8000/graphql/ \
-  --build-arg NEXT_PUBLIC_PRODUCTION_URL=http://localhost:3001 \
+  --build-arg NEXT_PUBLIC_AUTH_URL=http://localhost:3001 \
   --build-arg NEXT_PUBLIC_MARKETING_URL=http://localhost:3000 \
   -t iammiracle/sh-auth:$TAG --push .
 
@@ -139,19 +139,17 @@ docker buildx build --builder buildx-multi-arch \
 docker buildx build --builder buildx-multi-arch \
   --platform linux/amd64,linux/arm64 \
   -f apps/storefront/Dockerfile \
-  --build-arg NEXT_PUBLIC_API_URL=/graphql/ \
-  --build-arg NEXT_PUBLIC_PUBLIC_KEY=FLWPUBK_TEST-xxxxxxxx \
+  --build-arg NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY=FLWPUBK_TEST-xxxxxxxx \
   --build-arg NEXT_PUBLIC_JWT_KEY=local-dev-only \
-  --build-arg NEXT_PUBLIC_PLATFORM_URL=http://localhost:3000 \
+  --build-arg NEXT_PUBLIC_MARKETING_URL=http://localhost:3000 \
   --build-arg BACKOFFICE_URL=http://backoffice:3000 \
   -t iammiracle/sh-storefront:$TAG --push .
 
 docker buildx build --builder buildx-multi-arch \
   --platform linux/amd64,linux/arm64 \
   -f apps/backoffice/Dockerfile \
-  --build-arg NEXT_PUBLIC_API_URL=/graphql/ \
-  --build-arg NEXT_PUBLIC_PUBLIC_API_URL=http://localhost:8000/graphql/ \
-  --build-arg NEXT_PUBLIC_AUTH_URL=http://localhost:3001/ \
+  --build-arg NEXT_PUBLIC_API_URL=http://localhost:8000/graphql/ \
+  --build-arg NEXT_PUBLIC_AUTH_URL=http://localhost:3001 \
   -t iammiracle/sh-backoffice:$TAG --push .
 ```
 

@@ -111,7 +111,7 @@ const BusinessData = ({ children }: { children: React.ReactNode }) => {
           )
         } else {
           Message.error('An error occurred. Check your network and try again')
-          location.href = (process.env.NEXT_PUBLIC_AUTH_URL as string) + 'login'
+          location.href = (process.env.NEXT_PUBLIC_AUTH_URL as string) + '/login'
         }
       })
     }

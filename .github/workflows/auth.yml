@@ -1,0 +1,26 @@
+name: auth - deployment
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/auth/**
+      - .github/workflows/auth.yml
+      - .github/workflows/_build.image.yml
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: ./.github/workflows/_build.image.yml
+    with:
+      image: iammiracle/sh-auth
+      context: .
+      dockerfile: apps/auth/Dockerfile
+      build-args: |
+        NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
+        NEXT_PUBLIC_AUTH_URL=${{ vars.NEXT_PUBLIC_AUTH_URL }}
+        NEXT_PUBLIC_MARKETING_URL=${{ vars.NEXT_PUBLIC_MARKETING_URL }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

@@ -53,11 +53,13 @@ const authLink = new ApolloLink((operation, forward) => {
  * These are all apollo URIs needed.
  */
 const publicUploadLink = createUploadLink({
-  uri: process.env.NEXT_PUBLIC_PUBLIC_API_URL,
+  uri: process.env.NEXT_PUBLIC_API_URL,
   credentials: 'include'
 })
+// Relative on purpose: the backoffice is served on each store's own host,
+// and the API picks the store from that host. Not configurable for that reason.
 const businessUploadLink = createUploadLink({
-  uri: process.env.NEXT_PUBLIC_API_URL,
+  uri: '/graphql/',
   credentials: 'include'
 })
 
@@ -100,7 +102,7 @@ const errorLink = onError(
                   const accessToken = await getnewToken()
 
                   if (!accessToken) {
-                    location.href = process.env.NEXT_PUBLIC_AUTH_URL + 'login'
+                    location.href = process.env.NEXT_PUBLIC_AUTH_URL + '/login'
                   }
 
                   // Retry the failed request
@@ -136,7 +138,7 @@ const errorLink = onError(
           err.message === 'Invalid refresh token' ||
           err.message === 'Refresh token is expired'
         ) {
-          location.href = process.env.NEXT_PUBLIC_AUTH_URL + 'login'
+          location.href = process.env.NEXT_PUBLIC_AUTH_URL + '/login'
         }
       }
     }

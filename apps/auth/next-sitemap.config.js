@@ -1,4 +1,4 @@
-const siteUrl = process.env.NEXT_PUBLIC_PRODUCTION_URL;
+const siteUrl = process.env.NEXT_PUBLIC_AUTH_URL;
 
 module.exports = {
   siteUrl,

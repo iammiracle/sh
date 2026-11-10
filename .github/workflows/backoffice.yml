@@ -1,0 +1,26 @@
+name: backoffice - deployment
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/backoffice/**
+      - .github/workflows/backoffice.yml
+      - .github/workflows/_build.image.yml
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: ./.github/workflows/_build.image.yml
+    with:
+      image: iammiracle/sh-backoffice
+      context: .
+      dockerfile: apps/backoffice/Dockerfile
+      build-args: |
+        NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
+        NEXT_PUBLIC_AUTH_URL=${{ vars.NEXT_PUBLIC_AUTH_URL }}
+        NEXT_PUBLIC_GOOGLE_PLACES_API=${{ vars.NEXT_PUBLIC_GOOGLE_PLACES_API }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

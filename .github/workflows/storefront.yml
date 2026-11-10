@@ -1,0 +1,27 @@
+name: storefront - deployment
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/storefront/**
+      - .github/workflows/storefront.yml
+      - .github/workflows/_build.image.yml
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: ./.github/workflows/_build.image.yml
+    with:
+      image: iammiracle/sh-storefront
+      context: .
+      dockerfile: apps/storefront/Dockerfile
+      build-args: |
+        NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY=${{ vars.NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY }}
+        NEXT_PUBLIC_JWT_KEY=${{ vars.NEXT_PUBLIC_JWT_KEY }}
+        NEXT_PUBLIC_MARKETING_URL=${{ vars.NEXT_PUBLIC_MARKETING_URL }}
+        BACKOFFICE_URL=${{ vars.BACKOFFICE_URL }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

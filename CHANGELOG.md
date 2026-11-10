@@ -8,6 +8,9 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 
 ## [Unreleased]
 
+### Changed
+- **Next.js apps:** one name per value across all apps, so the same variable always holds the same thing. `NEXT_PUBLIC_API_URL` is the API's public GraphQL endpoint (the backoffice called it `NEXT_PUBLIC_PUBLIC_API_URL`), `NEXT_PUBLIC_AUTH_URL` is the auth app without a trailing slash (auth called its own address `NEXT_PUBLIC_PRODUCTION_URL`, and the backoffice needed a trailing slash), `NEXT_PUBLIC_MARKETING_URL` is the marketing site (the storefront called it `NEXT_PUBLIC_PLATFORM_URL`), and the storefront's `NEXT_PUBLIC_PUBLIC_KEY` is now `NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY`. The store endpoint `/graphql/` in the storefront and backoffice is no longer a variable: it has to be a relative path to reach the right store, so it is written in the code. Local `.env.local` files need the same renames.
+
 ## [2026.11.07] - 2026-11-07
 
 Containerised: every app has its own image (multi-arch, amd64 + arm64, tagged `<YYYYMMDD>-<short hash>`), and `docker compose up` runs the whole stack from the registry: marketing, auth, API, Celery worker, migrations, storefront, backoffice, PostgreSQL and Redis. Verified locally on images `20261107-b93abfa` and `20261107-11c6db6`.

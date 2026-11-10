@@ -1,0 +1,25 @@
+name: marketing - deployment
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/marketing/**
+      - .github/workflows/marketing.yml
+      - .github/workflows/_build.image.yml
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: ./.github/workflows/_build.image.yml
+    with:
+      image: iammiracle/sh-marketing
+      context: .
+      dockerfile: apps/marketing/Dockerfile
+      build-args: |
+        NEXT_PUBLIC_ASSETS_URL=${{ vars.NEXT_PUBLIC_ASSETS_URL }}
+        NEXT_PUBLIC_AUTH_URL=${{ vars.NEXT_PUBLIC_AUTH_URL }}
+    secrets:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

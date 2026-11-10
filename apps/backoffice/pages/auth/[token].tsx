@@ -16,7 +16,7 @@ const Auth = () => {
   const dispatch = useAppDispatch()
   const [getMe] = useGetmeLazyQuery({
     onError: () => {
-      location.href = (process.env.NEXT_PUBLIC_AUTH_URL as string) + 'login'
+      location.href = (process.env.NEXT_PUBLIC_AUTH_URL as string) + '/login'
     },
     onCompleted: (data) => {
       setLoading(false)
@@ -43,7 +43,7 @@ const Auth = () => {
     onError: () => {
       setLoading(false)
 
-      window.location.href = process.env.NEXT_PUBLIC_AUTH_URL + 'login'
+      window.location.href = process.env.NEXT_PUBLIC_AUTH_URL + '/login'
     },
     onCompleted: (data) => {
       if (data.refreshToken) {
@@ -59,7 +59,7 @@ const Auth = () => {
         )
         getMe()
       } else {
-        window.location.href = process.env.NEXT_PUBLIC_AUTH_URL + 'login'
+        window.location.href = process.env.NEXT_PUBLIC_AUTH_URL + '/login'
       }
     }
   })
@@ -71,7 +71,7 @@ const Auth = () => {
         refreshToken({ variables: { input: sessionToken } })
         setLoading(true)
       } else {
-        window.location.href = process.env.NEXT_PUBLIC_AUTH_URL + 'login'
+        window.location.href = process.env.NEXT_PUBLIC_AUTH_URL + '/login'
       }
     }
     return () => {
