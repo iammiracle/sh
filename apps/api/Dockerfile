@@ -23,6 +23,9 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --no-dev
 
+# packages ship their own tests, they never run in prod
+RUN find /venv -type d -name tests -prune -exec rm -rf {} +
+
 
 ### RUNTIME IMAGE ###
 FROM python:3.15-slim AS runtime

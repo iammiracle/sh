@@ -1,4 +1,4 @@
-name: backoffice - deployment
+name: backoffice - image
 on:
   push:
     branches: [main]

@@ -1,4 +1,4 @@
-name: marketing - deployment
+name: marketing - image
 on:
   push:
     branches: [main]

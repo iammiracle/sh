@@ -1,4 +1,4 @@
-name: api - deployment
+name: api - image
 on:
   push:
     branches: [main]

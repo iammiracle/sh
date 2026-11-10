@@ -1,4 +1,4 @@
-name: storefront - deployment
+name: storefront - image
 on:
   push:
     branches: [main]
