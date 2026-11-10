@@ -35,7 +35,7 @@ export const useUpdateCollection = () => {
     refetchQueries: ['GETALLCOLLECTIONS']
   })
 
-  const handleUpdateCollectionFunc = async (): Promise<Boolean> => {
+  const handleUpdateCollectionFunc = async (): Promise<boolean> => {
     const { data } = await updateCollection({
       variables: {
         uuid: values.uuid as string,

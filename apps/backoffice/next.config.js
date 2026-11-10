@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- CommonJS config file loaded by Next, require is the module system here
 const path = require('path')
 
 /** @type {import('next').NextConfig} */

@@ -5,7 +5,7 @@ export const getImages = async (images: Image[] | undefined) => {
   if (!images) {
     return []
   }
-  const files: any = []
+  const files: File[] = []
 
   let index = 0
   while (images?.length > index) {

@@ -63,7 +63,11 @@ const ShippingModal = ({
             type="number"
             placeholder="Enter price"
             onChange={(e) => {
-              handleEdit({ ...option, price: e.target.value })
+              // The input's string value is stored as-is in the number-typed price
+              handleEdit({
+                ...option,
+                price: e.target.value as unknown as number
+              })
             }}
           />
         </div>

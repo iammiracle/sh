@@ -1,7 +1,7 @@
 import { Select } from 'antd'
 import React from 'react'
 interface VariantAttrProps {
-  handleOptionSelect: (e: any) => void
+  handleOptionSelect: (e: string) => void
   options: { label: string; value: string }[]
   loading: boolean
   value:
@@ -21,8 +21,10 @@ const VariantAttr = ({
   return (
     <div className="w-full    text-primary-blue_dark_1 ">
       <Select
-        onSelect={(e: any) => {
-          handleOptionSelect(e)
+        // antd reports the raw option value (a string) here, although its
+        // types infer the labelled object from `value`
+        onSelect={(e) => {
+          handleOptionSelect(e as unknown as string)
         }}
         value={value ? [value] : []}
         options={options}

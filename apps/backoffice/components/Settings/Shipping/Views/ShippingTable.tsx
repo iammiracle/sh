@@ -1,6 +1,6 @@
 import Table, { ColumnsType } from 'antd/lib/table'
 import Image from 'next/image'
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
 import TableRender from '@/components/Common/Tables/TableRender'
 import { IShippingOption } from '@/redux/types/shipping'
 
@@ -11,10 +11,7 @@ interface ShippingProps {
 }
 
 const Shipping = ({ handleDelete, options, handleEdit }: ShippingProps) => {
-  const [dataSource, setDataSource] = useState<any[]>([])
-  useEffect(() => {
-    setDataSource(options || [])
-  }, [options])
+  const dataSource = useMemo(() => options || [], [options])
 
   return (
     <div>
@@ -23,7 +20,7 @@ const Shipping = ({ handleDelete, options, handleEdit }: ShippingProps) => {
         showSort={false}
         title="All Shipping"
         render={({ rowSelection }) => {
-          const columns: ColumnsType<any[]> = [
+          const columns: ColumnsType<IShippingOption> = [
             {
               title: 'Name',
               dataIndex: 'name',
@@ -65,7 +62,7 @@ const Shipping = ({ handleDelete, options, handleEdit }: ShippingProps) => {
               key: 'operation',
               width: 98,
               className: 'cm__table__action',
-              render: (_, record: any) => {
+              render: (_, record) => {
                 return (
                   <div className="text-center   ">
                     <div className="    shipping__table__action__icons  ">
@@ -123,7 +120,7 @@ const Shipping = ({ handleDelete, options, handleEdit }: ShippingProps) => {
                 pageSize: 10,
                 position: ['bottomLeft'],
                 className: 'cm__table__pagination cm-border h-20',
-                itemRender: (_: any, type: string, originalElement: any) => {
+                itemRender: (_, type, originalElement) => {
                   if (type === 'prev') {
                     return (
                       <button className=" cm__table__pagination__prev">

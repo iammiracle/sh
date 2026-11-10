@@ -1,6 +1,6 @@
-import Table from 'antd/lib/table'
+import Table, { ColumnsType } from 'antd/lib/table'
 import Router from 'next/router'
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
 import { Dropdown } from 'antd'
 import Image from 'next/image'
 import TableRender from '@/components/Common/Tables/TableRender'
@@ -23,25 +23,19 @@ const CategoriesTable = ({
   categories,
   handleDelete
 }: CategoriesTableProps) => {
-  const [dataSource, setDataSource] = useState<DataType[]>([])
-
-  useEffect(() => {
-    if (categories) {
-      setDataSource(categories)
-    }
-  }, [categories])
+  const dataSource = useMemo(() => categories || [], [categories])
 
   return (
     <div className="bg-white">
       <TableRender
         title="All Categories"
         render={({ rowSelection }) => {
-          const columns: any = [
+          const columns: ColumnsType<DataType> = [
             {
               title: <span className="relative -left-5">Name</span>,
               dataIndex: 'name',
               width: 180,
-              render: (name: string, record: any) => {
+              render: (name: string, record) => {
                 return (
                   <div className="flex items-center relative -left-[22px] pl-3">
                     {record.image && (
@@ -110,7 +104,7 @@ const CategoriesTable = ({
               key: 'operation',
               width: 50,
               className: 'cm__table__action',
-              render: (_: any, record: any) => {
+              render: (_, record) => {
                 return (
                   <div className="text-center">
                     <Dropdown
@@ -180,7 +174,7 @@ const CategoriesTable = ({
 
                 position: ['bottomLeft'],
                 className: 'cm__table__pagination pl-2 py-5 pt-1',
-                itemRender: (_: any, type: string, originalElement: any) => {
+                itemRender: (_, type, originalElement) => {
                   if (type === 'prev') {
                     return (
                       <button className=" cm__table__pagination__prev">

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import { Table } from 'antd'
 import type { ColumnsType } from 'antd/lib/table'
 import Image from 'next/image'
@@ -15,7 +15,7 @@ const columns: ColumnsType<DataTypes> = [
   {
     title: 'Product',
     dataIndex: 'name',
-    render: (name, record: any) => {
+    render: (name, record) => {
       return (
         <>
           <button
@@ -34,7 +34,6 @@ const columns: ColumnsType<DataTypes> = [
 
 const ProductTable = () => {
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
-  const [dataSource, setDataSource] = useState<any[]>([])
 
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
     setSelectedRowKeys(newSelectedRowKeys)
@@ -53,15 +52,15 @@ const ProductTable = () => {
     (state) => state.collections.collectionProducts
   )
 
-  useEffect(() => {
-    setDataSource(
+  const dataSource = useMemo<DataTypes[]>(
+    () =>
       collectionProducts.map((prod) => ({
         id: '',
         name: 'name',
         uuid: prod.uuid
-      }))
-    )
-  }, [collectionProducts])
+      })),
+    [collectionProducts]
+  )
 
   return (
     <div className="collections__product__table">

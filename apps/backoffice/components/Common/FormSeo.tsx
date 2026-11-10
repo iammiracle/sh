@@ -1,18 +1,12 @@
 import TextInput from '@/components/Common/TextInput'
 import CustomCollapse from '@/components/Common/CustomCollapse'
 import { useAppDispatch } from '@/redux/hooks/hooks'
-import { ActionCreatorWithPayload } from '@reduxjs/toolkit'
+import { UnknownAction } from '@reduxjs/toolkit'
 
 interface FormSeoProps {
   pageTitle: string
   metaDescription: string
-  action: ActionCreatorWithPayload<
-    {
-      value: any
-      fieldName: string
-    },
-    string
-  >
+  action: (payload: { value: string; fieldName: string }) => UnknownAction
 }
 
 const FormSeo = ({ action, pageTitle, metaDescription }: FormSeoProps) => {

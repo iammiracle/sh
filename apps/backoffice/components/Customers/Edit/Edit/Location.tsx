@@ -102,7 +102,7 @@ const Location = () => {
         <TextInput
           labelTitle="Zip / Postal Code"
           name="postalCode"
-          onChange={(e: any) => {
+          onChange={(e) => {
             dispatch(
               updateCustomerEditableAddress({
                 ...editAddress,
@@ -117,7 +117,7 @@ const Location = () => {
           labelTitle="City"
           value={editAddress?.city}
           name="city"
-          onChange={(e: any) => {
+          onChange={(e) => {
             dispatch(
               updateCustomerEditableAddress({
                 ...editAddress,

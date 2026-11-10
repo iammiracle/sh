@@ -14,10 +14,9 @@ import {
 } from '@/redux/shipping/shipping.reducer'
 import { ILocalShippingOption, IShippingOptions } from '@/redux/types/shipping'
 import { useEffect } from 'react'
-import { number } from 'yup'
 
 // This Hook create a shipping option and sets the option in state
-export const usecreateShippingOption = () => {
+export const useCreateShippingOption = () => {
   const dispatch = useAppDispatch()
   const [createShipping, { loading }] = useCreateshippingoptionMutation({
     onError: (error) => {
@@ -55,7 +54,10 @@ export const usecreateShippingOption = () => {
     })
 
     if (data?.createShipping?.ok) {
-      const { localOption, ...newOption } = option
+      const newOption: Omit<ILocalShippingOption, 'localOption'> & {
+        localOption?: boolean
+      } = { ...option }
+      delete newOption.localOption
       dispatch(
         updateShippingOption({
           option: {
@@ -86,7 +88,7 @@ export const usecreateShippingOption = () => {
 }
 
 // This Hook updates a shipping option and updates the option in state
-export const useupdateShippingOption = () => {
+export const useUpdateShippingOption = () => {
   const dispatch = useAppDispatch()
   const [updateShipping, { loading }] = useUpdateshippingoptionMutation({
     onError: (error) => {
@@ -124,7 +126,10 @@ export const useupdateShippingOption = () => {
     })
 
     if (data?.updateShipping?.ok) {
-      const { localOption, ...newOption } = option
+      const newOption: Omit<ILocalShippingOption, 'localOption'> & {
+        localOption?: boolean
+      } = { ...option }
+      delete newOption.localOption
       dispatch(
         updateShippingOption({
           option: {
@@ -155,7 +160,7 @@ export const useupdateShippingOption = () => {
 }
 
 // This Hook deletes a shipping option and deletes the option in state
-export const usedeleteShippingOption = () => {
+export const useDeleteShippingOption = () => {
   const dispatch = useAppDispatch()
   const [deleteShipping, { loading }] = useDeleteshippingoptionMutation({
     onError: (error) => {

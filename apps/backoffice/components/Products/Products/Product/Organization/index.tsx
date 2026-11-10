@@ -51,7 +51,7 @@ const OrganizationContainer = () => {
    * Handle select
    */
 
-  const handleSelect = (e: any) => {
+  const handleSelect = (e: string) => {
     createCollectionProduct({
       variables: {
         input: {
@@ -72,7 +72,7 @@ const OrganizationContainer = () => {
         Message.error(error.message as string)
       }
     })
-  const HandleDeselect = (e: any) => {
+  const HandleDeselect = (e: string) => {
     const collection = collections?.filter(
       (collection) => collection.collection.id === e
     )[0]

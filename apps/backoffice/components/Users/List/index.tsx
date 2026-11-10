@@ -22,14 +22,14 @@ const UserListContainer = () => {
         data?.getUsers
           ? data.getUsers.map((user) => ({
               date: '',
-              email: user?.email!,
-              firstName: user?.firstName!,
-              lastName: user?.lastName!,
-              fullName: user?.firstName! + ' ' + user?.lastName!,
-              id: user?.id!,
-              verified: user?.phoneVerified!,
+              email: user?.email as string,
+              firstName: user?.firstName as string,
+              lastName: user?.lastName as string,
+              fullName: user?.firstName + ' ' + user?.lastName,
+              id: user?.id as string,
+              verified: user?.phoneVerified as boolean,
               status: 'active',
-              phone: user?.phoneNumber!,
+              phone: user?.phoneNumber as string,
               image: '',
               lastLogin: user?.lastLogin || "unknown"
             }))

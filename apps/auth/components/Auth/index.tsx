@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import React, { ReactNode, useEffect, useState } from "react";
+import React, { ReactNode, useEffect } from "react";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks/hooks";
 import { LOGIN } from "@/redux/auth/auth.reducer";
 
@@ -8,8 +8,6 @@ interface AuthComponentProps {
 }
 
 const AuthComponent = ({ children }: AuthComponentProps) => {
-  const [error, setError] = useState(false);
-
   const router = useRouter();
 
   const refreshToken = useAppSelector((state) => state.auth.refreshToken);
@@ -45,14 +43,11 @@ const AuthComponent = ({ children }: AuthComponentProps) => {
           })
         );
       } else {
-        setError(true);
+        // No saved session: send the visitor to sign up.
+        router.replace("/register");
       }
     }
-
-    if (error) {
-      router.replace("/register");
-    }
-  }, [refreshToken, error]);
+  }, [refreshToken]);
 
   if (refreshToken) {
     return <>{children}</>;

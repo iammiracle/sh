@@ -1,5 +1,4 @@
 import Router from 'next/router'
-import { useEffect, useState } from 'react'
 import Table, { ColumnsType } from 'antd/lib/table'
 import TableRender from '@/components/Common/Tables/TableRender'
 import { Dropdown } from 'antd'
@@ -20,16 +19,13 @@ interface TableListProps {
 }
 
 const TableList = ({ data, handleDelete }: TableListProps) => {
-  const [dataSource, setDataSource] = useState<any[]>(data)
-  useEffect(() => {
-    setDataSource(data)
-  }, [data])
+  const dataSource = data
 
-  const columns: ColumnsType<any> = [
+  const columns: ColumnsType<DataTypes> = [
     {
       title: <span className="relative -left-3">Collection Name </span>,
       dataIndex: 'collectionName',
-      render: (name: string, record: any) => {
+      render: (name: string, record) => {
         return (
           <>
             <button
@@ -94,7 +90,7 @@ const TableList = ({ data, handleDelete }: TableListProps) => {
       key: 'operation',
       width: 98,
       className: 'cm__table__action',
-      render: (_, record: any) => {
+      render: (_, record) => {
         return (
           <div className="text-center">
             <Dropdown
@@ -168,7 +164,7 @@ const TableList = ({ data, handleDelete }: TableListProps) => {
                 pageSize: 10,
                 position: ['bottomLeft'],
                 className: 'cm__table__pagination pl-2 py-5 pt-1',
-                itemRender: (_: any, type: string, originalElement: any) => {
+                itemRender: (_, type, originalElement) => {
                   if (type === 'prev') {
                     return (
                       <button className=" cm__table__pagination__prev">

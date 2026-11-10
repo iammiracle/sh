@@ -5,7 +5,6 @@ import Message from "../common/Message";
 import Register, { RegisterFormikValues } from "./Register";
 
 const RegisterContainer = () => {
-  const [messages, setMessages] = useState<string[]>([]);
   // Login user
   const login = useLogin();
 
@@ -13,18 +12,15 @@ const RegisterContainer = () => {
   const { error, loading, registerFunc, data } = useRegisterUser();
   const [success, setSuccess] = useState<boolean>(false);
 
-  // register errors
-  useEffect(() => {
-    error?.message && setMessages([error?.message as string]);
-    if (data?.createUser?.errors) {
-      setMessages(
-        data.createUser?.errors?.map((error) => error?.messages as string)
-      );
-    }
-  }, [error, data]);
+  // register errors, taken straight from the mutation result. Apollo clears
+  // both when a new attempt starts, so old messages go away on resubmit.
+  const messages = data?.createUser?.errors
+    ? data.createUser.errors.map((error) => error?.messages as string)
+    : error?.message
+    ? [error.message]
+    : [];
 
   const handleRegister = async (values: RegisterFormikValues) => {
-    setMessages([]);
     // Step 1. Register user
     let success = await registerFunc({
       email: values.email,

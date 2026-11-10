@@ -27,7 +27,7 @@ const initialState: ProductState = {
     id: '',
     uuid: ''
   },
-  editProduct: <any>{},
+  editProduct: {},
   productVariantModal: {
     open: false,
     optionId: ''

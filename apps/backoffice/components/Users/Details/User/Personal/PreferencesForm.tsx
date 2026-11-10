@@ -25,24 +25,15 @@ const PreferencesForm = ({
   timezones,
   dateFormats
 }: PreferencesFormProps) => {
-  const [options, setOptions] = useState<{
+  const options: {
     timezones?: SelectProps[]
     languages?: SelectProps[]
     dateFormats?: SelectProps[]
-  }>({
-    timezones: [],
-    languages: [],
-    dateFormats: []
-  })
-
-  useEffect(() => {
-    setOptions((prev) => ({
-      ...prev,
-      timezones,
-      languages,
-      dateFormats
-    }))
-  }, [timezones, languages, dateFormats])
+  } = {
+    timezones,
+    languages,
+    dateFormats
+  }
 
   /**
    * Default values
@@ -71,7 +62,7 @@ const PreferencesForm = ({
           labelTitle="Language"
           placeholder="Select your language"
           name="language"
-          onChange={(e: any) => {
+          onChange={(e) => {
             dispatch(
               updateUserField({
                 fieldName: 'language',

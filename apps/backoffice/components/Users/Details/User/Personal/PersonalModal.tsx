@@ -121,7 +121,7 @@ export const AddressForm = ({
           labelTitle="Country"
           placeholder="Select your country"
           name="country"
-          onChange={(e: any) => {
+          onChange={(e) => {
             dispatch(
               updateUserField({
                 fieldName: 'country',
@@ -135,7 +135,7 @@ export const AddressForm = ({
           labelTitle="State"
           placeholder="Select your state  "
           name="state"
-          onChange={(e: any) => {
+          onChange={(e) => {
             dispatch(
               updateUserField({
                 fieldName: 'state',

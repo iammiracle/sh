@@ -1,13 +1,13 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Table } from 'antd'
 import type { ColumnsType } from 'antd/lib/table'
 import Link from 'next/link'
 
-const columns: ColumnsType<any[]> = [
+const columns: ColumnsType<SubCategory> = [
   {
     title: 'Category Name',
     dataIndex: 'categoryName',
-    render: (value, record: any) => {
+    render: (value, record) => {
       return (
         <Link passHref href={'/products/categories/edit?id=' + record.id}>
           <button type="button">{value}</button>
@@ -23,7 +23,7 @@ const columns: ColumnsType<any[]> = [
     title: 'No. of Products',
     dataIndex: 'noOfProducts',
     sortDirections: ['descend'],
-    sorter: (a: any, b: any) => a.noOfProducts - b.noOfProducts,
+    sorter: (a, b) => a.noOfProducts - b.noOfProducts,
     render: (value) => {
       return (
         <>
@@ -34,22 +34,20 @@ const columns: ColumnsType<any[]> = [
   }
 ]
 
+interface SubCategory {
+  id: string
+  categoryName: string
+  subCategory: number
+  noOfProducts: number
+}
+
 interface SubCategoriesTableProps {
-  subcategories: {
-    id: string
-    categoryName: string
-    subCategory: number
-    noOfProducts: number
-  }[]
+  subcategories: SubCategory[]
 }
 
 const SubCategoriesTable = ({ subcategories }: SubCategoriesTableProps) => {
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
-  const [dataSource, setDataSource] = useState<any[]>(subcategories)
-
-  useEffect(() => {
-    setDataSource(subcategories)
-  }, [subcategories])
+  const dataSource = subcategories
 
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
     setSelectedRowKeys(newSelectedRowKeys)

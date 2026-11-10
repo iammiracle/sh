@@ -1,7 +1,7 @@
 import Select from 'react-select'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks/hooks'
 import { updateCategoryField } from '@/redux/categories/categories.reducer'
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
 
 interface OrganizationProps {
   data: { name: string; uuid: string; id: string }[]
@@ -12,26 +12,24 @@ const Organization = ({ data }: OrganizationProps) => {
   const { uuid, parentCategory } = useAppSelector(
     (state) => state.categories.category
   )
-  const [options, setOptions] = useState<{ label: string; value: string }[]>([])
-  useEffect(() => {
+  const options = useMemo<{ label: string; value: string }[]>(() => {
     if (uuid as string) {
       if (data) {
         const list = data.filter(
           (category) => category.uuid !== (uuid as string)
         )
 
-        setOptions(
-          list.map((category) => ({
-            label: category.name,
-            value: category.id
-          }))
-        )
+        return list.map((category) => ({
+          label: category.name,
+          value: category.id
+        }))
       }
-    } else {
-      setOptions(
-        data.map((category) => ({ label: category.name, value: category.id }))
-      )
+      return []
     }
+    return data.map((category) => ({
+      label: category.name,
+      value: category.id
+    }))
   }, [uuid, data])
 
   return (
@@ -62,7 +60,9 @@ const Organization = ({ data }: OrganizationProps) => {
               options.filter((cat) => cat.value === parentCategory)[0]
             }
             name="category"
-            onChange={(e: any) => {
+            onChange={(e) => {
+              // Single, non-clearable select: only a chosen option is reported
+              if (!e) return
               dispatch(
                 updateCategoryField({
                   fieldName: 'parentCategory',

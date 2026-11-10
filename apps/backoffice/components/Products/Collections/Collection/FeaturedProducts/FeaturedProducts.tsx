@@ -1,6 +1,6 @@
 import TableRender from '@/components/Common/Tables/TableRender'
 import Table from 'antd/lib/table' //  { ColumnsType }
-import React, { useEffect, useState } from 'react'
+import React, { useMemo } from 'react'
 
 export interface ProductProps {
   key: React.Key
@@ -25,11 +25,11 @@ const FeaturedProducts = ({
   handleSave,
   handleSelect
 }: FeaturedProductsProps) => {
-  const [dataSource, setDataSource] = useState<any[]>([])
-
-  useEffect(() => {
-    setDataSource(products || [])
-  }, [products])
+  // Rows are handed back to handleSelect, which is typed for full ProductProps
+  const dataSource = useMemo(
+    () => (products || []) as ProductProps[],
+    [products]
+  )
   return (
     <div className="">
       {/* <div className="collections__featured__modal__form">
@@ -102,11 +102,7 @@ const FeaturedProducts = ({
                     pageSize: 8,
                     position: ['bottomLeft'],
                     className: 'cm__table__pagination pl-2 py-5 pt-1',
-                    itemRender: (
-                      _: any,
-                      type: string,
-                      originalElement: any
-                    ) => {
+                    itemRender: (_, type, originalElement) => {
                       if (type === 'prev') {
                         return (
                           <button className=" cm__table__pagination__prev">

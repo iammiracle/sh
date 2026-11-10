@@ -7,7 +7,6 @@ import {
   removeProductImage,
   updateProductField
 } from '@/redux/products/products.reducer'
-import { useEffect, useState } from 'react'
 import ImageViewContainer from '../../Common/Images/View'
 import Router from 'next/router'
 import { ICategory } from '@/redux/types/product'
@@ -21,8 +20,8 @@ interface OrganizationProps {
   collections: SelectProps[]
   productTypes: SelectProps[]
   measurementUnits: SelectProps[]
-  handleSelect: (e: any) => void
-  handleDeSelect: (e: any) => void
+  handleSelect: (value: string) => void
+  handleDeSelect: (value: string) => void
   collectionDisabled: boolean
   collectionValues: SelectProps[]
 }
@@ -41,27 +40,17 @@ const Organization = ({
    * Set category and collections and types
    */
 
-  const [options, setOptions] = useState<{
+  const options: {
     categories?: SelectProps[]
     collections?: SelectProps[]
     types?: SelectProps[]
     measurementUnits?: SelectProps[]
-  }>({
-    categories: [],
-    collections: [],
-    types: [],
-    measurementUnits: []
-  })
-
-  useEffect(() => {
-    setOptions((prev) => ({
-      ...prev,
-      categories,
-      collections,
-      types: productTypes,
-      measurementUnits
-    }))
-  }, [categories, collections, productTypes, measurementUnits])
+  } = {
+    categories,
+    collections,
+    types: productTypes,
+    measurementUnits
+  }
   /**
    *
    */
@@ -79,7 +68,9 @@ const Organization = ({
           <Select
             options={options.categories}
             name="category"
-            onChange={(e: any) => {
+            onChange={(e) => {
+              // Single, non-clearable select: only a chosen option is reported
+              if (!e) return
               dispatch(
                 updateProductField({
                   fieldName: 'category',
@@ -109,8 +100,10 @@ const Organization = ({
               mode="multiple"
               style={{ width: '100%' }}
               placeholder="Select collections "
-              onSelect={handleSelect}
-              onDeselect={handleDeSelect}
+              // antd reports the raw option value (a string) to these two,
+              // although its types infer the labelled object from `value`
+              onSelect={(value) => handleSelect(value as unknown as string)}
+              onDeselect={(value) => handleDeSelect(value as unknown as string)}
               options={options.collections}
               className="product__edit__organization__collection"
             />

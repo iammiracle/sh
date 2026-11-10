@@ -3,7 +3,7 @@ import ShippingTable from '../Views/ShippingTable'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks/hooks'
 import { openShippingModal } from '@/redux/shipping/shipping.reducer'
 import { IShippingOption } from '@/redux/types/shipping'
-import { usedeleteShippingOption } from '@/hooks/shipping'
+import { useDeleteShippingOption } from '@/hooks/shipping'
 
 const ShippingTableContainer = () => {
   // Read values from redux
@@ -15,7 +15,7 @@ const ShippingTableContainer = () => {
   }
 
   // Delete option
-  const deleteShipping = usedeleteShippingOption()
+  const deleteShipping = useDeleteShippingOption()
   const handleDelete = (uuid: string) => {
     deleteShipping.deleteShippingOptionFunc(uuid)
   }

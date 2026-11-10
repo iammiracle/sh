@@ -1,4 +1,4 @@
-const handleStreetValidation = (street: string): Boolean => {
+const handleStreetValidation = (street: string): boolean => {
   if (
     /^[0-9]{1,4}(([\-\/][0-9]{1,4})|(\/[ABCDFGHJKLMNPRSTV]{1,2}))*$/.test(
       street

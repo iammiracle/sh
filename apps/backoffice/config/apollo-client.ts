@@ -17,8 +17,8 @@ store.subscribe(listener)
 
 //REFRESH AND ACCESSTOKEN LISTENER
 function listener(): { accessToken: string; refreshToken: string } {
-  let accessToken = store.getState().auth.accessToken
-  let refreshToken = store.getState().auth.refreshToken
+  const accessToken = store.getState().auth.accessToken
+  const refreshToken = store.getState().auth.refreshToken
 
   return { accessToken, refreshToken }
 }
@@ -75,7 +75,7 @@ const uploadLink = ApolloLink.split(
 const errorLink = onError(
   ({ graphQLErrors, networkError, operation, forward }) => {
     if (graphQLErrors) {
-      for (let err of graphQLErrors) {
+      for (const err of graphQLErrors) {
         /**
          * Runs when there is no accessToken or it has expired.
          *
@@ -95,38 +95,36 @@ const errorLink = onError(
           ) {
             return
           }
-          const observable = new Observable<FetchResult<Record<string, any>>>(
-            (observer) => {
-              ;(async () => {
-                try {
-                  const accessToken = await getnewToken()
+          const observable = new Observable<FetchResult>((observer) => {
+            ;(async () => {
+              try {
+                const accessToken = await getnewToken()
 
-                  if (!accessToken) {
-                    location.href = process.env.NEXT_PUBLIC_AUTH_URL + '/login'
-                  }
-
-                  // Retry the failed request
-                  const subscriber = {
-                    next: observer.next.bind(observer),
-                    error: observer.error.bind(observer),
-                    complete: observer.complete.bind(observer)
-                  }
-
-                  const oldHeaders = operation.getContext().headers
-                  operation.setContext({
-                    headers: {
-                      ...oldHeaders,
-                      authorization: `JWT ${accessToken}`
-                    }
-                  })
-
-                  forward(operation).subscribe(subscriber)
-                } catch (err) {
-                  observer.error(err)
+                if (!accessToken) {
+                  location.href = process.env.NEXT_PUBLIC_AUTH_URL + '/login'
                 }
-              })()
-            }
-          )
+
+                // Retry the failed request
+                const subscriber = {
+                  next: observer.next.bind(observer),
+                  error: observer.error.bind(observer),
+                  complete: observer.complete.bind(observer)
+                }
+
+                const oldHeaders = operation.getContext().headers
+                operation.setContext({
+                  headers: {
+                    ...oldHeaders,
+                    authorization: `JWT ${accessToken}`
+                  }
+                })
+
+                forward(operation).subscribe(subscriber)
+              } catch (err) {
+                observer.error(err)
+              }
+            })()
+          })
 
           return observable
         }

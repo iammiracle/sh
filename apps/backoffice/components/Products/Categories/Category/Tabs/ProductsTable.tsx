@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Table } from 'antd'
 import type { ColumnsType } from 'antd/lib/table'
 
@@ -13,7 +13,7 @@ interface ProductTableProps {
   products: ProductProps[]
 }
 
-const columns: ColumnsType<any> = [
+const columns: ColumnsType<ProductProps> = [
   {
     title: 'Product Name',
     dataIndex: 'name',
@@ -34,7 +34,7 @@ const columns: ColumnsType<any> = [
     dataIndex: 'noOfProducts',
     sortDirections: ['descend'],
     className: 'text-center',
-    sorter: (a: any, b: any) => a.noOfProducts - b.noOfProducts,
+    sorter: (a, b) => a.noOfProducts - b.noOfProducts,
     render: (value) => {
       return (
         <>
@@ -47,11 +47,7 @@ const columns: ColumnsType<any> = [
 
 const ProductTable = ({ products }: ProductTableProps) => {
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([])
-  const [dataSource, setDataSource] = useState<ProductProps[]>([])
-
-  useEffect(() => {
-    setDataSource(products)
-  }, [products])
+  const dataSource = products
 
   const onSelectChange = (newSelectedRowKeys: React.Key[]) => {
     setSelectedRowKeys(newSelectedRowKeys)

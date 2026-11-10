@@ -1,16 +1,21 @@
-import React from 'react'
+import React, { FocusEventHandler } from 'react'
 import Select, { StylesConfig } from 'react-select'
 
+interface SelectOption {
+  label: string
+  value: string
+}
+
 type SelectInputProps = {
-  onChange: (event: any) => void
-  onBlur?: (event: any) => void
+  onChange: (option: SelectOption) => void
+  onBlur?: FocusEventHandler<HTMLInputElement>
   name: string
   labelTitle: string
   placeholder?: string
   isOptional?: boolean
-  style?: StylesConfig<string, false, any> | undefined
+  style?: StylesConfig<SelectOption, false> | undefined
   value: string
-  options: any[] | undefined
+  options: SelectOption[] | undefined
   loading?: boolean
 }
 
@@ -26,12 +31,16 @@ const SelectInput = ({
   return (
     <div className="common__select__field">
       <label htmlFor="currency">{labelTitle}</label>
-      <Select
+      <Select<SelectOption, false>
         options={options}
-        value={value}
+        // The current value arrives as its display string, not as an option
+        value={value as unknown as SelectOption}
         classNamePrefix="select__inner"
         placeholder={value || placeholder}
-        onChange={onChange}
+        onChange={(option) => {
+          // Single, non-clearable select: only a chosen option is reported
+          if (option) onChange(option)
+        }}
         isLoading={loading}
         styles={style}
       />

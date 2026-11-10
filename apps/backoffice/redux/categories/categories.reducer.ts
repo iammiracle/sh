@@ -66,6 +66,7 @@ const CategorysSlice = createSlice({
       state.editCategory.imageList = payload.payload
       state.category.imageList = payload.payload
     },
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- payload is unused but its type keeps removeCategoryImage(name) a string-payload action creator
     removeCategoryImage: (state, payload: { payload: string }) => {
       state.editCategory['id'] = state.category.id
       state.editCategory['uuid'] = state.category.uuid

@@ -2,7 +2,7 @@ import { Table } from 'antd'
 import type { ColumnsType } from 'antd/lib/table'
 import Image from 'next/image'
 
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
 
 interface DataType {
   id: string
@@ -82,12 +82,7 @@ interface ItemsProps {
 }
 
 const Items = ({ products, shippingCost, taxFee, totalPrice }: ItemsProps) => {
-  const [dataSource, setDataSource] = useState<any>([])
-  useEffect(() => {
-    if (products) {
-      setDataSource(products)
-    }
-  }, [products])
+  const dataSource = useMemo(() => products || [], [products])
   return (
     <div className="details__item cm-border rounded-md">
       <h4 className="details__item__title mb-8">Order Items</h4>

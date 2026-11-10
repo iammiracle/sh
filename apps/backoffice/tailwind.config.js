@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- CommonJS config file loaded by Tailwind, require is the module system here
 const defaultTheme = require('tailwindcss/defaultTheme')
 
 /** @type {import('tailwindcss').Config} */
@@ -76,5 +77,6 @@ module.exports = {
       }
     }
   },
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- CommonJS config file loaded by Tailwind, require is the module system here
   plugins: [require('tailwind-scrollbar')]
 }

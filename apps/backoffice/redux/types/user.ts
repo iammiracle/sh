@@ -20,7 +20,7 @@ export type User = {
   image?: Image
   addressUUID?: string
   uuid?: string
-} & { [key: string | number]: any }
+} & { [key: string | number]: unknown }
 
 export interface UserState {
   editUser: User

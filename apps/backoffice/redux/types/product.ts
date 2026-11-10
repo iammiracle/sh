@@ -89,7 +89,8 @@ export type Product = {
   images?: Image[]
   measurementValue?: number
   measurementUnit?: string
-} & { [key: string | number]: any }
+  currencyCode?: string
+} & { [key: string | number]: unknown }
 
 export interface IVariants {
   id?: string

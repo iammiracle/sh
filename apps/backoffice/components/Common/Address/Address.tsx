@@ -28,7 +28,7 @@ const Address = ({
     }
   }, [streetAddress, streetValue])
 
-  const handleSelect = async (address: any) => {
+  const handleSelect = async (address: string) => {
     try {
       const results = await geocodeByAddress(address)
       const add = getAddressFromComponents(results[0].address_components)
@@ -40,12 +40,12 @@ const Address = ({
         zip: add.postalCode,
         type: type
       })
-    } catch (error) {
+    } catch {
       Message.error('An error occurred. Try again!')
     }
   }
 
-  const handleError = (_: any, clearSuggestions: any) => {
+  const handleError = (_: string, clearSuggestions: () => void) => {
     clearSuggestions()
     Message.error('Address not found!')
   }
@@ -121,30 +121,35 @@ const Address = ({
 
 export default Address
 
-const getAddressFromComponents = (geo: any[]) => {
-  const streetNumber = geo.find((g: { types: any[] }) =>
+interface AddressComponent {
+  long_name: string
+  types: string[]
+}
+
+const getAddressFromComponents = (geo: AddressComponent[]) => {
+  const streetNumber = geo.find((g) =>
     g.types.find((t) => t === 'street_number')
   )?.long_name
-  const streetName = geo.find((g: any) =>
-    g.types.find((t: any) => t === 'route')
+  const streetName = geo.find((g) =>
+    g.types.find((t) => t === 'route')
   )?.long_name
   const cityName = geo.find(
-    (g: any) =>
-      g.types.find((t: any) => t === 'locality') &&
-      g.types.find((t: any) => t === 'political')
+    (g) =>
+      g.types.find((t) => t === 'locality') &&
+      g.types.find((t) => t === 'political')
   )?.long_name
   const stateName = geo.find(
-    (g: any) =>
-      g.types.find((t: any) => t === 'administrative_area_level_1') &&
-      g.types.find((t: any) => t === 'political')
+    (g) =>
+      g.types.find((t) => t === 'administrative_area_level_1') &&
+      g.types.find((t) => t === 'political')
   )?.long_name
   const countryName = geo.find(
-    (g: any) =>
-      g.types.find((t: any) => t === 'country') &&
-      g.types.find((t: any) => t === 'political')
+    (g) =>
+      g.types.find((t) => t === 'country') &&
+      g.types.find((t) => t === 'political')
   )?.long_name
-  const zip = geo.find((g: any) =>
-    g.types.find((t: any) => t === 'postal_code')
+  const zip = geo.find((g) =>
+    g.types.find((t) => t === 'postal_code')
   )?.long_name
 
   /**

@@ -3,7 +3,7 @@ import ReactApexChart from 'react-apexcharts'
 
 const options = {
   height: '100%',
-  type: 'area' as any,
+  type: 'area' as const,
   options: {
     chart: {
       sparkline: {

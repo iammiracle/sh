@@ -2,9 +2,9 @@ import { Select } from 'antd'
 import React from 'react'
 
 interface VariantAttrValueProps {
-  handleSelect: (e: any) => void
+  handleSelect: (e: string) => void
   options: { value: string; label: string }[]
-  handleDeselect: (e: any) => void
+  handleDeselect: (e: string) => void
   disabled: boolean
   values: { value: string; label: string }[]
 }
@@ -18,11 +18,13 @@ const VariantAttrValue = ({
 }: VariantAttrValueProps) => {
   return (
     <Select
-      onDeselect={(e: any) => {
-        handleDeselect(e)
+      // antd reports the raw option value (a string) to these two, although
+      // its types infer the labelled object from `value`
+      onDeselect={(e) => {
+        handleDeselect(e as unknown as string)
       }}
-      onSelect={(e: any) => {
-        handleSelect(e)
+      onSelect={(e) => {
+        handleSelect(e as unknown as string)
       }}
       disabled={disabled}
       options={options}

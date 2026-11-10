@@ -1,6 +1,6 @@
 import {
-  usecreateShippingOption,
-  useupdateShippingOption
+  useCreateShippingOption,
+  useUpdateShippingOption
 } from '@/hooks/shipping'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks/hooks'
 import {
@@ -26,8 +26,8 @@ const ShippingModalContainer = () => {
   }
 
   //   Handle save
-  const createShipping = usecreateShippingOption()
-  const updateShipping = useupdateShippingOption()
+  const createShipping = useCreateShippingOption()
+  const updateShipping = useUpdateShippingOption()
 
   const handleSave = async () => {
     if (editOption.localOption) {

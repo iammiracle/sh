@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router'
-import React, { ReactNode, useEffect, useState } from 'react'
+import React, { ReactNode, useEffect } from 'react'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks/hooks'
 import { SETTOKENS, SETUSER } from '@/redux/auth/auth.reducer'
 import BusinessData from './BusinessData'
@@ -13,7 +13,6 @@ const AuthComponent = ({
   unauthenticatedPaths,
   children
 }: AuthComponentProps) => {
-  const [error, setError] = useState(false)
 
   const router = useRouter()
 
@@ -65,15 +64,13 @@ const AuthComponent = ({
             })
           )
         } else {
-          setError(true)
+          // No saved session: send the merchant to log in.
+          location.href =
+            (process.env.NEXT_PUBLIC_AUTH_URL as string) + '/login'
         }
       }
     }
-
-    if (requireAuth && error) {
-      location.href = (process.env.NEXT_PUBLIC_AUTH_URL as string) + '/login'
-    }
-  }, [requireAuth, refreshToken, error])
+  }, [requireAuth, refreshToken])
 
   if (!requireAuth) {
     return <>{children}</>

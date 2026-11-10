@@ -7,7 +7,7 @@ import { HexColorPicker } from 'react-colorful'
 
 interface Props {
   siteSettings: ISiteSettings
-  handleUpdate: (fieldName: string, value: any) => void
+  handleUpdate: (fieldName: string, value: Image | string) => void
 
   handleRemoveImage: (fieldName: 'banner' | 'favicon' | 'logo') => void
   loading: boolean

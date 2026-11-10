@@ -2,6 +2,7 @@ import { useUpdateStore } from '@/hooks/settings/updateStore'
 import { updateBusinessMiniState } from '@/redux/business/business.reducer'
 import { useAppSelector } from '@/redux/hooks/hooks'
 import { ISiteSettings } from '@/redux/types/business'
+import { Image } from '@/redux/types/common'
 import React, { useState } from 'react'
 import { useDispatch } from 'react-redux'
 import SiteSettings from '../Views/SiteSettings'
@@ -18,7 +19,7 @@ const SiteSettingsContainer = () => {
     })
 
   // Update values
-  const handleUpdate = (fieldName: string, value: any) => {
+  const handleUpdate = (fieldName: string, value: Image | string) => {
     setSitesettings((prev) => ({ ...prev, [fieldName]: value, edited: true }))
   }
 

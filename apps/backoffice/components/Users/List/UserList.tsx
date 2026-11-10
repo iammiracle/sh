@@ -1,6 +1,6 @@
 import TableRender from '@/components/Common/Tables/TableRender'
 import { Dropdown } from 'antd'
-import Table from 'antd/lib/table'
+import Table, { ColumnsType } from 'antd/lib/table'
 import Image from 'next/image'
 import Router from 'next/router'
 import { useEffect, useState } from 'react'
@@ -16,6 +16,7 @@ interface DataType {
   lastLogin: string
   verified: boolean
   status: string
+  orderID?: string
 }
 
 interface UserListProps {
@@ -23,7 +24,7 @@ interface UserListProps {
 }
 
 const UserList = ({ users }: UserListProps) => {
-  const [dataSource, setDataSource] = useState<any[]>([])
+  const [dataSource, setDataSource] = useState<DataType[]>([])
   useEffect(() => {
     setDataSource(users)
   }, [users])
@@ -35,12 +36,12 @@ const UserList = ({ users }: UserListProps) => {
         <TableRender
           title="All Users"
           render={({ rowSelection, selectedRowKeys, setSelectedRowKeys }) => {
-            const columns = [
+            const columns: ColumnsType<DataType> = [
               {
                 title: <span className="relative -left-2">User Name </span>,
                 dataIndex: 'fullName',
                 width: 220,
-                render: (fullName: string, record: any) => {
+                render: (fullName: string, record) => {
                   return (
                     <>
                       <div className="cm__table__info relative -left-4">
@@ -203,8 +204,8 @@ const UserList = ({ users }: UserListProps) => {
                             onClick={() => {
                               if (selectedRowKeys.length > 0) {
                                 const newData = dataSource.filter(
-                                  (item: any) =>
-                                    selectedRowKeys.includes(item.orderID) ===
+                                  (item) =>
+                                    selectedRowKeys.includes(item.orderID as string) ===
                                     false
                                 )
                                 setDataSource(newData)
@@ -238,7 +239,7 @@ const UserList = ({ users }: UserListProps) => {
                 key: 'operation',
                 width: 98,
                 className: 'cm__table__action',
-                render: (_: any, record: any) => {
+                render: (_, record) => {
                   return (
                     <div className="text-center">
                       <Dropdown
@@ -251,7 +252,7 @@ const UserList = ({ users }: UserListProps) => {
                                 onClick={() =>
                                   Router.push(
                                     '/user/details?id= ' +
-                                      encodeURIComponent(record.orderID)
+                                      encodeURIComponent(record.orderID as string)
                                   )
                                 }
                               >
@@ -340,7 +341,7 @@ const UserList = ({ users }: UserListProps) => {
                   pageSize: 10,
                   position: ['bottomLeft'],
                   className: 'cm__table__pagination pl-2 py-5 pt-1',
-                  itemRender: (_: any, type: string, originalElement: any) => {
+                  itemRender: (_, type, originalElement) => {
                     if (type === 'prev') {
                       return (
                         <button className=" cm__table__pagination__prev">

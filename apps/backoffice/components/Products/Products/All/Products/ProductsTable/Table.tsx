@@ -1,7 +1,7 @@
 import Router from 'next/router'
 import Image from 'next/image'
 import Table, { ColumnsType } from 'antd/lib/table'
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
 import { Dropdown } from 'antd'
 
 import TableRender from '@/components/Common/Tables/TableRender'
@@ -14,6 +14,7 @@ interface ProductProps {
   stock: number
   name: string
   price: number | undefined | null
+  image?: string
 }
 interface TableProductsProps {
   products: ProductProps[]
@@ -21,22 +22,18 @@ interface TableProductsProps {
 }
 
 const TableProducts = ({ products, handleDelete }: TableProductsProps) => {
-  const [dataSource, setDataSource] = useState<any[]>([])
-
-  useEffect(() => {
-    setDataSource(products || [])
-  }, [products])
+  const dataSource = useMemo(() => products || [], [products])
 
   return (
     <div className="bg-white">
       <TableRender
         title="All Products"
         render={({ rowSelection }) => {
-          const columns: ColumnsType<any[]> = [
+          const columns: ColumnsType<ProductProps> = [
             {
               title: <span className="relative -left-1">Name</span>,
               dataIndex: 'name',
-              render: (name: string, record: any) => {
+              render: (name: string, record) => {
                 return (
                   <div className="flex items-center relative -left-[22px] pl-3">
                     {record.image && (
@@ -124,7 +121,7 @@ const TableProducts = ({ products, handleDelete }: TableProductsProps) => {
               key: 'operation',
               width: 98,
               className: 'cm__table__action',
-              render: (_, record: any) => {
+              render: (_, record) => {
                 return (
                   <div className="text-center">
                     <Dropdown
@@ -196,7 +193,7 @@ const TableProducts = ({ products, handleDelete }: TableProductsProps) => {
                 pageSize: 10,
                 position: ['bottomLeft'],
                 className: 'cm__table__pagination pl-2 py-5 pt-1',
-                itemRender: (_: any, type: string, originalElement: any) => {
+                itemRender: (_, type, originalElement) => {
                   if (type === 'prev') {
                     return (
                       <button className=" cm__table__pagination__prev">

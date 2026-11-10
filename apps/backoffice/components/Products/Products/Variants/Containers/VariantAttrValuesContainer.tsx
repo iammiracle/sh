@@ -77,7 +77,7 @@ const VariantAttrValuesContainer = ({
    * Onselect
    */
 
-  const handleSelect = (e: any) => {
+  const handleSelect = (e: string) => {
     const index = options.findIndex((opt) => opt.value === e)
     if (index === -1) {
       createAttributeValue({
@@ -104,7 +104,7 @@ const VariantAttrValuesContainer = ({
    * OnDeselect
    */
 
-  const handleDeselect = (e: any) => {
+  const handleDeselect = (e: string) => {
     dispatch(removeProductAttrValue({ attrValId: e }))
   }
 

@@ -2,7 +2,10 @@ import { Dispatch, FC, Key, ReactNode, useState } from 'react'
 import TableHeader from './TableHeader'
 
 type RenderProps = {
-  rowSelection: any
+  rowSelection: {
+    selectedRowKeys: Key[]
+    onChange: (newSelectedRowKeys: Key[]) => void
+  }
   selectedRowKeys: Key[]
   setSelectedRowKeys: Dispatch<Key[]>
 }

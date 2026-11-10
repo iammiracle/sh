@@ -32,8 +32,8 @@ const PreferencesContainer = ({
       languages={
         languages
           ? languages.map((lang) => ({
-              label: lang?.label!,
-              value: lang?.value!
+              label: lang?.label,
+              value: lang?.value
             }))
           : []
       }
@@ -43,8 +43,8 @@ const PreferencesContainer = ({
       timezones={
         timezones
           ? timezones.map((timezone) => ({
-              label: timezone?.label!,
-              value: timezone?.value!
+              label: timezone?.label,
+              value: timezone?.value
             }))
           : []
       }

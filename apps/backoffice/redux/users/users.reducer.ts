@@ -3,7 +3,7 @@ import { IAddress } from '../constants'
 import { User, UserState } from '../types/user'
 
 const initialState: UserState = {
-  editUser: <any>{},
+  editUser: {},
   user: {
     firstName: '',
     lastName: '',

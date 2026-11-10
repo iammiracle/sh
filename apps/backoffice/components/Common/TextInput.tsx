@@ -1,8 +1,14 @@
-import { CSSProperties, FC, HTMLInputTypeAttribute } from 'react'
+import {
+  ChangeEventHandler,
+  CSSProperties,
+  FC,
+  FocusEventHandler,
+  HTMLInputTypeAttribute
+} from 'react'
 
 type TextInputProps = {
-  onChange: (event: any) => void
-  onBlur?: (event: any) => void
+  onChange: ChangeEventHandler<HTMLInputElement>
+  onBlur?: FocusEventHandler<HTMLInputElement>
   name: string
   labelTitle?: string
   placeholder?: string

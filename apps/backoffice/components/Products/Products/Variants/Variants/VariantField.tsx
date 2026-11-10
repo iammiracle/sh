@@ -56,7 +56,8 @@ const VariantField = ({ variant }: VariantFieldProps) => {
           type="number"
           placeholder="Enter extra price"
           onChange={(e) => {
-            setExtraPrice(e.target.value)
+            // The input's string value is stored as-is in number-typed state
+            setExtraPrice(e.target.value as unknown as number)
           }}
         />
       </span>

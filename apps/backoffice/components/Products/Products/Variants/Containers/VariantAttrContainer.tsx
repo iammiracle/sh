@@ -58,7 +58,7 @@ const VariantAttrContainer = ({
     refetchQueries: ['GETALLATTRIBUTES']
   })
 
-  const handleOptionSelect = (e: any) => {
+  const handleOptionSelect = (e: string) => {
     /**
      * Check if the option exists
      */

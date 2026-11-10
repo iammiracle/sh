@@ -23,7 +23,7 @@ type Collection = {
   name?: string
   description?: string
   image?: Image
-} & { [key: string | number]: any }
+} & { [key: string | number]: unknown }
 
 interface CollectionState {
   collectionProducts: CollectionProducts

@@ -30,7 +30,7 @@ interface CustomersListProps {
 }
 
 const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
-  const [dataSource, setDataSource] = useState<any[]>([])
+  const [dataSource, setDataSource] = useState<DataType[]>([])
   useEffect(() => {
     setDataSource(customers || [])
   }, [customers])
@@ -41,12 +41,12 @@ const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
       <TableRender
         title="All Customers"
         render={({ rowSelection, selectedRowKeys, setSelectedRowKeys }) => {
-          const columns: ColumnsType<any[]> = [
+          const columns: ColumnsType<DataType> = [
             {
               title: 'Customer Name',
               dataIndex: 'fullName',
               width: 200,
-              render: (fullName, record: any) => {
+              render: (fullName, record) => {
                 return (
                   <>
                     <div className="cm__table__info">
@@ -166,7 +166,7 @@ const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
                           onClick={() => {
                             if (selectedRowKeys.length > 0) {
                               const newData = dataSource.filter(
-                                (item: any) =>
+                                (item) =>
                                   selectedRowKeys.includes(item.id) === false
                               )
                               setDataSource(newData)
@@ -200,7 +200,7 @@ const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
               key: 'operation',
               width: 98,
               className: 'cm__table__action',
-              render: (_, record: any) => {
+              render: (_, record) => {
                 return (
                   <div className="text-center ">
                     <Dropdown
@@ -278,7 +278,7 @@ const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
                 pageSize: 10,
                 position: ['bottomLeft'],
                 className: 'cm__table__pagination cm-border h-20',
-                itemRender: (_: any, type: string, originalElement: any) => {
+                itemRender: (_, type, originalElement) => {
                   if (type === 'prev') {
                     return (
                       <button className=" cm__table__pagination__prev">

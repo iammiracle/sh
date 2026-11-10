@@ -3,12 +3,13 @@ import Table, { ColumnsType } from 'antd/lib/table'
 import { useEffect, useState } from 'react'
 import TableRender from '@/components/Common/Tables/TableRender'
 import { useAppSelector } from '@/redux/hooks/hooks'
+import { Order } from '@/redux/customers/customers.reducer'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 
 dayjs.extend(relativeTime)
 
-const columns: ColumnsType<any[]> = [
+const columns: ColumnsType<Order> = [
   {
     title: <span className="relative -left-5">Order ID</span>,
     dataIndex: 'id',
@@ -122,7 +123,7 @@ const columns: ColumnsType<any[]> = [
 ]
 
 const OrderTable = () => {
-  const [dataSource, setDatasource] = useState<any[]>([])
+  const [dataSource, setDatasource] = useState<Order[]>([])
   const { orders } = useAppSelector((state) => state.customers.customer)
   useEffect(() => {
     if (orders) {
@@ -150,7 +151,7 @@ const OrderTable = () => {
                 pageSize: 10,
                 position: ['bottomLeft'],
                 className: 'cm__table__pagination pl-2',
-                itemRender: (_: any, type: string, originalElement: any) => {
+                itemRender: (_, type, originalElement) => {
                   if (type === 'prev') {
                     return (
                       <button className=" cm__table__pagination__prev">

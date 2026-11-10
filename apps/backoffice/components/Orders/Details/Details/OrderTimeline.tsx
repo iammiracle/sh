@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { Timeline } from 'antd'
 
@@ -26,10 +25,7 @@ interface OrderTimeLine {
 }
 
 const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
-  const [status, setStatus] = useState<number>(Status.DRAFT)
-  useEffect(() => {
-    setStatus(Status[orderStatus])
-  }, [orderStatus])
+  const status: number = Status[orderStatus]
 
   return (
     <div className="order__timeline px-8 py-12 pb-8">

@@ -41,8 +41,8 @@ const About: NextPage = () => {
             </p>
             <p className="text-base md:text-lg mb-6 !leading-relaxed">
               Every businesses which we call hustlers needs an online presence.
-              So whether you're starting an online business from scratch, or you
-              have started but don't have a professional online presence, then
+              So whether you&apos;re starting an online business from scratch, or you
+              have started but don&apos;t have a professional online presence, then
               SellHustle is for you. Entrepreneurs can build websites that
               customers love to visit and shop. Our powerful tools make it easy
               to build a professional, mobile-optimized site and grow your

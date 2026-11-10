@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { IAddress } from '../constants'
 
-interface Order {
+export interface Order {
   id: string
   items: number
   orderDate: string
@@ -27,7 +27,7 @@ type Customer = {
   dateJoined?: string
   orders?: Order[]
   editAddress?: IAddress
-} & { [key: string | number]: any }
+} & { [key: string | number]: unknown }
 
 interface CustomerState {
   editCustomer: Customer
@@ -36,7 +36,7 @@ interface CustomerState {
 }
 
 const initialState: CustomerState = {
-  editCustomer: <any>{},
+  editCustomer: {},
   customer: {
     firstName: '',
     lastName: '',

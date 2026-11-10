@@ -1,6 +1,7 @@
 import React from 'react'
 import TextInput from '@/components/Common/TextInput'
 import Address from '@/components/Common/Address/Address'
+import { IAddress } from '@/redux/constants'
 
 interface Props {
   street: string
@@ -11,7 +12,7 @@ interface Props {
   handleUpdate: (fieldName: string, value: string) => void
   loading: boolean
   handleSave: () => void
-  handleSaveGoogleAddress: (address: any) => void
+  handleSaveGoogleAddress: (address: IAddress) => void
 }
 
 const StoreAddress = ({

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
 import Header from './Header'
 import TableList, { DataTypes } from './TableList'
 
@@ -7,10 +7,7 @@ interface CollectionsListProps {
   data: DataTypes[]
 }
 const CollectionsList = ({ handleDelete, data }: CollectionsListProps) => {
-  const [collections, setCollections] = useState<any[]>([])
-  useEffect(() => {
-    setCollections(data || [])
-  }, [data])
+  const collections = useMemo(() => data || [], [data])
   return (
     <div className="collections__list">
       <div className="pt-6">

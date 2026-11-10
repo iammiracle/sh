@@ -5,6 +5,7 @@ import AuthHeader from "../common/AuthHeader";
 import FormHeader from "../common/FormHeader";
 import SubmitButton from "../common/SubmitButton";
 import { Statistic } from "antd";
+import { useEffect, useState } from "react";
 
 interface FormikValues {
   otp: string;
@@ -42,6 +43,19 @@ const EmailVerification = ({
   });
 
   const handleChange = (otp: string) => formik.setFieldValue("otp", otp);
+
+  // "timer" is the time when a new code may be requested. Reading the clock
+  // during render is not allowed, so keep the current time in state and
+  // refresh it once, when the wait is over.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setTimeout(
+      () => setNow(Date.now()),
+      Math.max(timer - Date.now(), 0)
+    );
+    return () => clearTimeout(id);
+  }, [timer]);
+  const waiting = timer > now;
 
   return (
     <div className="phone__verification">
@@ -92,12 +106,12 @@ const EmailVerification = ({
             handleResendOtp();
           }}
           className="ml-1 text-primary-blue_dark_2"
-          disabled={resendVericationLoading || timer > Date.now()}
+          disabled={resendVericationLoading || waiting}
         >
           Resend now
         </button>
       </p>
-      {timer > Date.now() && (
+      {waiting && (
         <div className="text-secondary my-3 opacity-75 text-center font-xs">
           <Statistic.Timer type="countdown" title=" Retry after" value={timer} format="mm:ss" />
         </div>

@@ -3,7 +3,7 @@ import React from 'react'
 
 interface Props {
   twitterUrl: string
-  facebookUrl: String
+  facebookUrl: string
   instagramUrl: string
   youtubeUrl: string
   tiktokUrl: string

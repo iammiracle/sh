@@ -1,6 +1,7 @@
 import { Popover } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import type { NextPage } from "next";
+import Link from "next/link";
 import { Fragment } from "react";
 import { navigation } from "./constants";
 import MenuDropdown from "./menuDropdown";
@@ -26,14 +27,14 @@ const Header: NextPage = () => {
           <div className="container flex flex-wrap justify-between items-center mx-auto md:my-1 lg:py-1">
             <div className="flex flex-shrink-0 flex-grow items-center lg:flex-grow-0">
               <div className="flex w-full items-center justify-between md:w-auto h-max">
-                <a href="/#">
+                <Link href="/#">
                   <span className="sr-only">SellHustle</span>
                   <img
                     alt="Sell House"
                     className="h-16 w-auto lg:h-14"
                     src="/logo.png"
                   />
-                </a>
+                </Link>
 
                 <div className="-mr-2 flex items-center md:hidden">
                   <Popover.Button className="inline-flex items-center justify-center rounded-md p-2 bg-white text-gray-400 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-inset">

@@ -7,7 +7,7 @@ export const dateFormatter = (duration: number) =>
 
 const options = {
   height: '100%',
-  type: 'line' as any,
+  type: 'line' as const,
   options: {
     chart: {
       toolbar: {
@@ -62,7 +62,7 @@ const options = {
           colors: 'rgba(11, 25, 45, 0.5)',
           fontSize: '10px'
         },
-        formatter: function (value: any) {
+        formatter: function (value: string) {
           return dayjs(value).format('DD/MMM')
         }
       }

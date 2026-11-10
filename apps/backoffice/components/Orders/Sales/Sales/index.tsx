@@ -3,7 +3,7 @@ import Table, { ColumnsType } from 'antd/lib/table'
 import Image from 'next/image'
 
 import Router from 'next/router'
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import TableRender from '@/components/Common/Tables/TableRender'
 
 import Header from './Header'
@@ -38,11 +38,7 @@ const SalesOrder = ({
   /**
    * Set orders data
    */
-  const [dataSource, setDataSource] = useState<any[]>([])
-
-  useEffect(() => {
-    setDataSource(orders)
-  }, [orders])
+  const dataSource = orders
 
   return (
     <div className=" pt-6 px-7 overflow-hidden">
@@ -50,12 +46,12 @@ const SalesOrder = ({
       <TableRender
         title="All Orders"
         render={({ rowSelection }) => {
-          const columns: ColumnsType<any[]> = [
+          const columns: ColumnsType<DataType> = [
             {
               title: <span className="relative -left-2">Order ID</span>,
               dataIndex: 'uuid',
               width: 99,
-              render: (uuid: string, record: any) => {
+              render: (uuid: string, record) => {
                 return (
                   <button
                     type="button"
@@ -75,7 +71,7 @@ const SalesOrder = ({
               title: 'Customer',
               dataIndex: 'fullName',
               width: 200,
-              render: (fullName, record: any) => {
+              render: (fullName, record) => {
                 return (
                   <>
                     <div className="cm__table__info relative -left-2">
@@ -192,7 +188,7 @@ const SalesOrder = ({
               key: 'operation',
               width: 98,
               className: 'cm__table__action',
-              render: (_, record: any) => {
+              render: (_, record) => {
                 return (
                   <div className="text-center">
                     <Dropdown
@@ -327,7 +323,7 @@ const SalesOrder = ({
                 pageSize: 10,
                 position: ['bottomLeft'],
                 className: 'cm__table__pagination cm-border h-20',
-                itemRender: (_: any, type: string, originalElement: any) => {
+                itemRender: (_, type, originalElement) => {
                   if (type === 'prev') {
                     return (
                       <button className=" cm__table__pagination__prev">

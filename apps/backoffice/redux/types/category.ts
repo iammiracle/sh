@@ -19,7 +19,7 @@ export type ICategory = {
   metaDescription?: string
   metaDataList?: MetaData[]
   imageList?: IImage
-} & { [key: string | number]: any }
+} & { [key: string | number]: unknown }
 
 export interface ICategoriesCategory {
   id: string
