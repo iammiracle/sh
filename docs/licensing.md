@@ -44,7 +44,8 @@ The repository should contain no Evara or theme assets:
 
 ```bash
 git grep -niE 'evara|alithemes|fontawesome|uicons|flaticon' -- \
-  ':!CHANGELOG.md' ':!docs/licensing.md' ':!README.md'
+  ':!CHANGELOG.md' ':!docs/licensing.md' ':!README.md' \
+  ':!apps/storefront/README.md'
 find apps/storefront/public -type f
 ```
 
