@@ -36,7 +36,7 @@ const Footer: NextPage = () => {
             </div>
             <div className="flex md:justify-end md:m-0 mt-4 mb-3 items-center sm:col-span-3 flex-wrap gap-5">
               <a
-                href="http://twitter.com/sellhustle"
+                href="https://twitter.com/sellhustle"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -50,7 +50,7 @@ const Footer: NextPage = () => {
                 </svg>
               </a>
               <a
-                href="http://facebook.com/sellhustle"
+                href="https://facebook.com/sellhustle"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -64,7 +64,7 @@ const Footer: NextPage = () => {
                 </svg>
               </a>
               <a
-                href="http://instagram.com/sellhustle"
+                href="https://instagram.com/sellhustle"
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -78,7 +78,7 @@ const Footer: NextPage = () => {
                 </svg>
               </a>
               <a
-                href="http://youtube.com/sellhustle"
+                href="https://youtube.com/sellhustle"
                 target="_blank"
                 rel="noopener noreferrer"
               >

@@ -46,23 +46,23 @@ export default class MyDocument extends Document {
           />
           {/* preload images end */}
           {/* og meta */}
-          <meta property="og:url" content="https://sellhouse.com" />
-          <link rel="canonical" href="https://sellhouse.com" />
+          <meta property="og:url" content="https://sellhustle.com" />
+          <link rel="canonical" href="https://sellhustle.com" />
           <meta property="og:type" content="website" />
           <meta name="twitter:card" content="summary" />
-          <meta property="twitter:domain" content="https://sellhouse.com" />
-          <meta property="twitter:url" content="https://sellhouse.com" />
-          <meta name="twitter:creator" content="@sellhouse" />
+          <meta property="twitter:domain" content="https://sellhustle.com" />
+          <meta property="twitter:url" content="https://sellhustle.com" />
+          <meta name="twitter:creator" content="@sellhustle" />
           {/* pwa tags */}
           <meta name="apple-mobile-web-app-capable" content="yes" />
           <meta
             name="apple-mobile-web-app-status-bar-style"
             content="default"
           />
-          <meta name="apple-mobile-web-app-title" content="Sell House" />
+          <meta name="apple-mobile-web-app-title" content="SellHustle" />
 
           <meta name="mobile-web-app-capable" content="yes" />
-          <meta name="application-name" content="Sell House" />
+          <meta name="application-name" content="SellHustle" />
           <meta name="format-detection" content="telephone=no" />
           <meta name="msapplication-TileColor" content="#ffffff" />
           <meta name="msapplication-tap-highlight" content="no" />

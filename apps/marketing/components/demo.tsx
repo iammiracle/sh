@@ -112,15 +112,17 @@ const Demo: NextPage = () => {
               <img
                 className="rounded-2xl drop-shadow-lg w-full"
                 src="/demo-dashboard.jpg"
-              ></img>
+                alt="SellHustle merchant dashboard preview"
+              />
             </div>
           </div>
           <div className="top-0 absolute my-rotate-y-180 backface-hidden w-full h-auto overflow-hidden">
             <div className="image-wrapper">
               <img
                 className="rounded-2xl drop-shadow-lg w-full"
-                src="https://via.placeholder.com/1280x960/FFFFFF"
-              ></img>
+                src="/demo-img.png"
+                alt="SellHustle storefront preview"
+              />
             </div>
           </div>
         </div>

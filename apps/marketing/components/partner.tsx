@@ -30,7 +30,7 @@ const Partner: NextPage = () => {
                     <img
                       alt="SellHustle"
                       className="h-5 w-auto sm:h-7"
-                      src="https://tailwindui.com/img/logos/mark.svg?color=blue&shade=600"
+                      src="/logo.png"
                     />
                   </div>
 
