@@ -18,7 +18,6 @@ export const useUpdateStore = () => {
   )
 
   const [updateStore, { loading }] = useUpdatestoreMutation({
-    context: { clientName: 'public' },
     onError: (error) => {
       Message.error(error.message)
     },

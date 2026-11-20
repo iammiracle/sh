@@ -45,6 +45,17 @@ Commit `pyproject.toml` and `uv.lock` together. The Docker image installs exactl
 
 OS libraries can't go in `pyproject.toml`. Add them to the `Brewfile` (macOS) and the `apt-get install` lines in the `Dockerfile`.
 
+## Browser authentication
+
+The GraphQL view is wrapped with `graphql_jwt.decorators.jwt_cookie`. Browser
+clients receive host-only, HttpOnly `sh_access` / `sh_refresh` cookies; tokens
+are not returned in JSON. Cookie-authenticated mutations must send an allowed
+`Origin`: the API's own origin, or one listed in `COOKIE_AUTH_TRUSTED_ORIGINS`
+(which defaults to `DEFAULT_AUTH_URL`, the onboarding app). Requests from any
+other origin get `403`. This list is deliberately separate from CORS because
+store subdomains are tenant-controlled. The onboarding-to-store handoff uses
+the 60-second single-use auth code, so no parent-domain cookie is needed.
+
 ## GraphQL schema
 
 `apps/api/schema.graphql` is the committed SDL snapshot used by the frontend codegen and by the

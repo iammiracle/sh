@@ -1,14 +1,10 @@
-mutation REFRESHTOKEN($input: String!) {
-  refreshToken(refreshToken: $input) {
-    token
-    refreshToken
-  }
-}
-
 mutation EXCHANGEAUTHCODE($code: String!) {
   exchangeAuthCode(code: $code) {
-    token
-    refreshToken
+    user {
+      id
+      uuid
+      email
+    }
   }
 }
 

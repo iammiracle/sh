@@ -35,7 +35,6 @@ jobs:
       context: .
       dockerfile: apps/backoffice/Dockerfile
       build-args: |
-        NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
         NEXT_PUBLIC_AUTH_URL=${{ vars.NEXT_PUBLIC_AUTH_URL }}
         NEXT_PUBLIC_GOOGLE_PLACES_API=${{ vars.NEXT_PUBLIC_GOOGLE_PLACES_API }}
     secrets:

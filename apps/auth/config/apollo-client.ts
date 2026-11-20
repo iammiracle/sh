@@ -1,6 +1,5 @@
 import {
   ApolloClient,
-  ApolloLink,
   FetchResult,
   from,
   gql,
@@ -11,50 +10,13 @@ import {
 import { onError } from "@apollo/client/link/error";
 
 /**
- * Apollo client for the SellHustle API (NEXT_PUBLIC_API_URL).
+ * Apollo client for the onboarding app.
+ *
+ * Tokens are HttpOnly cookies set by the API. JavaScript never reads or
+ * persists them; every request sends the cookies because credentials are
+ * included. A cookie-authenticated mutation is protected by the API's Origin
+ * check.
  */
-
-//REFRESH AND ACCESSTOKEN LISTENER FOR SHBACKEND AUTH
-// store
-import store from "@/redux/store";
-import { LOGIN } from "@/redux/auth/auth.reducer";
-
-store.subscribe(listener);
-
-function listener(): { accessToken: string; refreshToken: string } {
-  let accessToken = store.getState().auth.accessToken;
-  let refreshToken = store.getState().auth.refreshToken;
-
-  return { accessToken, refreshToken };
-}
-const refreshToken = () => {
-  return listener().refreshToken;
-};
-
-const getToken = () => {
-  return listener().accessToken;
-};
-
-/**
- * Attach the JWT to every request except sign-up and login.
- */
-const authLink = new ApolloLink((operation, forward) => {
-  if (
-    operation.operationName === "CREATE_USER" ||
-    operation.operationName === "LOGIN"
-  ) {
-  } else {
-    const oldHeaders = operation.getContext().headers;
-    operation.setContext({
-      headers: {
-        ...oldHeaders,
-        authorization: `JWT ${getToken()}`,
-      },
-    });
-  }
-  return forward(operation);
-});
-
 const httpLink = new HttpLink({
   uri: process.env.NEXT_PUBLIC_API_URL,
   credentials: "include",
@@ -63,50 +25,44 @@ const httpLink = new HttpLink({
 const errorLink = onError(
   ({ graphQLErrors, networkError, operation, forward }) => {
     if (graphQLErrors) {
-      for (let err of graphQLErrors) {
-        /**
-         * Runs when there is no accessToken or it has expired.
-         *
-         */
+      for (const err of graphQLErrors) {
         if (
           err.message === "You do not have permission to perform this action" ||
-          err.message === "Signature has expired"
+          err.message === "Signature has expired" ||
+          err.message === "Use the new token"
         ) {
-          const observable = new Observable<FetchResult<Record<string, any>>>(
-            (observer) => {
-              (async () => {
-                try {
-                  const accessToken = await getnewToken();
+          if (
+            operation.operationName === "CREATE_USER" ||
+            operation.operationName === "LOGIN" ||
+            operation.operationName === "REFRESHTOKEN"
+          ) {
+            return;
+          }
 
-                  if (!accessToken) {
-                    location.href = "/login";
-                  }
-
-                  // Retry the failed request
-                  const subscriber = {
-                    next: observer.next.bind(observer),
-                    error: observer.error.bind(observer),
-                    complete: observer.complete.bind(observer),
-                  };
-
-                  const oldHeaders = operation.getContext().headers;
-                  operation.setContext({
-                    headers: {
-                      ...oldHeaders,
-                      authorization: `JWT ${accessToken}`,
-                    },
-                  });
-
-                  forward(operation).subscribe(subscriber);
-                } catch (err) {
-                  observer.error(err);
+          const observable = new Observable<FetchResult>((observer) => {
+            (async () => {
+              try {
+                const renewed = await getnewToken();
+                if (!renewed) {
+                  location.href = "/login";
+                  return;
                 }
-              })();
-            }
-          );
+
+                const subscriber = {
+                  next: observer.next.bind(observer),
+                  error: observer.error.bind(observer),
+                  complete: observer.complete.bind(observer),
+                };
+                forward(operation).subscribe(subscriber);
+              } catch (error) {
+                observer.error(error);
+              }
+            })();
+          });
 
           return observable;
         }
+
         if (err.message === "Invalid refresh token") {
           location.href = "/login";
         }
@@ -121,40 +77,20 @@ const errorLink = onError(
 
 const client = new ApolloClient({
   cache: new InMemoryCache(),
-  link: from([authLink, errorLink, httpLink]),
+  link: from([errorLink, httpLink]),
 });
 
-const getnewToken = async (): Promise<string | null> => {
+const getnewToken = async (): Promise<boolean> => {
   const { data, errors } = await client.mutate({
     mutation: REFRESHTOKEN,
-    variables: {
-      refreshToken: refreshToken(),
-    },
   });
-
-  if (data.refreshToken) {
-    store.dispatch(
-      LOGIN({
-        accessToken: data.refreshToken.token,
-        refreshToken: data.refreshToken.refreshToken,
-      })
-    );
-
-    localStorage.setItem("refreshToken", data.refreshToken.refreshToken);
-    return data.refreshToken.token;
-  }
-  if (errors) {
-    return null;
-  }
-  return null;
+  return Boolean(data?.refreshToken) && !errors;
 };
 
 const REFRESHTOKEN = gql`
-  mutation REFRESHTOKEN($refreshToken: String!) {
-    refreshToken(refreshToken: $refreshToken) {
-      token
+  mutation REFRESHTOKEN {
+    refreshToken {
       payload
-      refreshToken
       refreshExpiresIn
     }
   }

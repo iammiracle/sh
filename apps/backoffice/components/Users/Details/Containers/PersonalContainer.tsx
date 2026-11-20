@@ -21,7 +21,6 @@ const PersonalContainer = () => {
       Message.error(error.message)
     },
     refetchQueries: ['GETUSER'],
-    context: { clientName: 'public' }
   })
   /**
    * Update Address

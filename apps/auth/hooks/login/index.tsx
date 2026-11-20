@@ -17,8 +17,6 @@ export const useLogin = () => {
       if (data.tokenAuth) {
         dispatch(
           LOGIN({
-            accessToken: data.tokenAuth.token,
-            refreshToken: data.tokenAuth.refreshToken,
             tenants:
               data.tokenAuth.user?.stores?.map((store) => ({
                 id: store?.id || "",
@@ -32,8 +30,9 @@ export const useLogin = () => {
           })
         );
 
-        //SET USER IN LOCALSTORAGE
-        localStorage.setItem("refreshToken", data.tokenAuth.refreshToken);
+        // Tokens live in HttpOnly cookies; only non-sensitive display data is
+        // kept locally.
+        localStorage.removeItem("refreshToken");
         localStorage.setItem(
           "user",
           JSON.stringify({
@@ -73,6 +72,12 @@ export const useLogin = () => {
     password: string,
     clearLocalStorageAFterWards: boolean
   ): Promise<boolean> => {
+    if (clearLocalStorageAFterWards) {
+      // Drop stale guest/onboarding state before the response handler stores
+      // the non-sensitive profile for this session.
+      localStorage.clear();
+    }
+
     const { data } = await login({
       variables: {
         email,
@@ -80,13 +85,7 @@ export const useLogin = () => {
       },
     });
 
-    if (data?.tokenAuth?.token) {
-      if (clearLocalStorageAFterWards) {
-        localStorage.clear();
-      }
-      return true;
-    }
-    return false;
+    return Boolean(data?.tokenAuth?.user);
   };
 
   return { handleLoginFunc, loading };

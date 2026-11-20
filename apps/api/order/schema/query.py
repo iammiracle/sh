@@ -49,8 +49,7 @@ class OrderQuery(graphene.ObjectType):
     get_guest_customer_order = graphene.Field(
         OrderType,
         uuid=graphene.UUID(required=True),
-        email=graphene.String(description=_("Customer email for verification")),
-        description=_("Get draft guest order by UUID"),
+        description=_("Get a draft guest order by its unguessable UUID"),
     )
     dashboard_report = graphene.Field(OrderReportType)
 
@@ -116,16 +115,23 @@ class OrderQuery(graphene.ObjectType):
             ],
         }
 
-    def resolve_get_guest_customer_order(self, info, uuid, email=None):
+    def resolve_get_guest_customer_order(self, info, uuid):
         user = info.context.user
-        qs = Order.objects.filter(status=OrderStatus.DRAFT, uuid=uuid)
+        order = Order.objects.filter(
+            status=OrderStatus.DRAFT, uuid=uuid
+        ).first()
+        if order is None:
+            return None
         if is_store_merchant(user, getattr(info.context, "tenant", None)):
-            return qs.order_by("-created_at").first()
+            return order
         if user and user.is_authenticated:
-            return qs.filter(user=user).order_by("-created_at").first()
-        if email:
-            return qs.filter(customer__email__iexact=email).order_by("-created_at").first()
-        raise PermissionError("Authentication or matching customer email is required")
+            if order.user_id == user.id:
+                return order
+            raise PermissionError("This order does not belong to the user")
+        # A guest order has no user; its UUID is the guest session capability.
+        if order.user_id is None:
+            return order
+        raise PermissionError("This order does not belong to the user")
 
     @merchant_required
     @login_required

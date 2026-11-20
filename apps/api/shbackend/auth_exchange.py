@@ -32,9 +32,19 @@ def consume_auth_code(code: str) -> int | None:
     """
     if not code:
         return None
+
     key = f"{AUTH_CODE_PREFIX}{code}"
-    payload = cache.get(key)
-    if payload is None:
+    lock_key = f"{key}:consume-lock"
+
+    # cache.add() is atomic. Only one concurrent exchange can take the lock;
+    # the others see the code as already consumed instead of both reading it.
+    if not cache.add(lock_key, "1", timeout=5):
         return None
-    cache.delete(key)
-    return payload.get("user_id")
+    try:
+        payload = cache.get(key)
+        if payload is None:
+            return None
+        cache.delete(key)
+        return payload.get("user_id")
+    finally:
+        cache.delete(lock_key)

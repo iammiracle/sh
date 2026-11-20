@@ -1,6 +1,5 @@
 import {
   ApolloClient,
-  ApolloLink,
   FetchResult,
   from,
   gql,
@@ -10,67 +9,13 @@ import {
 import { onError } from '@apollo/client/link/error'
 import { createUploadLink } from 'apollo-upload-client'
 
-// store
-import store from '@/redux/store'
-import { SETTOKENS } from '@/redux/auth/auth.reducer'
-store.subscribe(listener)
-
-//REFRESH AND ACCESSTOKEN LISTENER
-function listener(): { accessToken: string; refreshToken: string } {
-  const accessToken = store.getState().auth.accessToken
-  const refreshToken = store.getState().auth.refreshToken
-
-  return { accessToken, refreshToken }
-}
-const refreshToken = () => {
-  return listener().refreshToken
-}
-
-const getToken = () => {
-  return listener().accessToken
-}
-
-const authLink = new ApolloLink((operation, forward) => {
-  if (
-    operation.operationName === 'CREATE_USER' ||
-    operation.operationName === 'LOGIN' ||
-    operation.operationName === 'REFRESHTOKEN'
-  ) {
-  } else {
-    const oldHeaders = operation.getContext().headers
-    operation.setContext({
-      headers: {
-        ...oldHeaders,
-        authorization: `JWT ${getToken()}`
-      }
-    })
-  }
-
-  return forward(operation)
-})
-
-/**
- * These are all apollo URIs needed.
- */
-const publicUploadLink = createUploadLink({
-  uri: process.env.NEXT_PUBLIC_API_URL,
-  credentials: 'include'
-})
-// Relative on purpose: the backoffice is served on each store's own host,
-// and the API picks the store from that host. Not configurable for that reason.
-const businessUploadLink = createUploadLink({
+// Relative on purpose: the backoffice is served on each store's own host and
+// the API picks the store from that host. Account tables are shared in the
+// public schema, which is also on the tenant search_path.
+const uploadLink = createUploadLink({
   uri: '/graphql/',
   credentials: 'include'
 })
-
-/**
- * Check the clientName from the operation context to determine which endpoint to use.
- */
-const uploadLink = ApolloLink.split(
-  (operation) => operation.getContext().clientName === 'public',
-  publicUploadLink,
-  businessUploadLink
-)
 
 const errorLink = onError(
   ({ graphQLErrors, networkError, operation, forward }) => {
@@ -98,26 +43,20 @@ const errorLink = onError(
           const observable = new Observable<FetchResult>((observer) => {
             ;(async () => {
               try {
-                const accessToken = await getnewToken()
+                const renewed = await getnewToken()
 
-                if (!accessToken) {
+                if (!renewed) {
                   location.href = process.env.NEXT_PUBLIC_AUTH_URL + '/login'
+                  return
                 }
 
-                // Retry the failed request
+                // Retry the failed request; the refreshed HttpOnly cookies
+                // are sent automatically.
                 const subscriber = {
                   next: observer.next.bind(observer),
                   error: observer.error.bind(observer),
                   complete: observer.complete.bind(observer)
                 }
-
-                const oldHeaders = operation.getContext().headers
-                operation.setContext({
-                  headers: {
-                    ...oldHeaders,
-                    authorization: `JWT ${accessToken}`
-                  }
-                })
 
                 forward(operation).subscribe(subscriber)
               } catch (err) {
@@ -149,43 +88,20 @@ const errorLink = onError(
 
 const client = new ApolloClient({
   cache: new InMemoryCache(),
-  link: from([authLink, errorLink, uploadLink])
+  link: from([errorLink, uploadLink])
 })
 
 export default client
 
-const getnewToken = async (): Promise<string | null> => {
-  const { data, errors } = await client.mutate({
-    mutation: REFRESHTOKEN,
-    variables: {
-      refreshToken: refreshToken()
-    }
-  })
-
-  if (data.refreshToken) {
-    store.dispatch(
-      SETTOKENS({
-        accessToken: data.refreshToken.token,
-        refreshToken: data.refreshToken.refreshToken
-      })
-    )
-
-    localStorage.setItem('store:refreshToken', data.refreshToken.refreshToken)
-    return data.refreshToken.token
-  }
-  if (errors) {
-    console.log(errors)
-    return null
-  }
-  return null
+const getnewToken = async (): Promise<boolean> => {
+  const { data, errors } = await client.mutate({ mutation: REFRESHTOKEN })
+  return Boolean(data?.refreshToken) && !errors
 }
 
 const REFRESHTOKEN = gql`
-  mutation REFRESHTOKEN($refreshToken: String!) {
-    refreshToken(refreshToken: $refreshToken) {
-      token
+  mutation REFRESHTOKEN {
+    refreshToken {
       payload
-      refreshToken
       refreshExpiresIn
     }
   }

@@ -9,6 +9,11 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 ## [Unreleased]
 
 ### Security
+- **web:** browser authentication now uses host-only HttpOnly cookies for both access and refresh tokens. Tokens are never returned in GraphQL JSON or stored in browser storage; the onboarding, backoffice and storefront clients authenticate with `credentials: include`. The auth-code handoff remains for moving between the onboarding origin and each store origin.
+- **api:** cookie-authenticated GraphQL mutations require an allowed `Origin` (the API's own origin, or `COOKIE_AUTH_TRUSTED_ORIGINS`, which defaults to the onboarding app); missing/foreign origins get `403`. A request header cannot bypass the check, and logout clears both cookies.
+- **storefront:** removed the unused Font Awesome 5 Pro stylesheet and webfonts (commercial, redistribution-restricted) and switched the two icon usages to the existing Uicons set. Added `docs/licensing.md` for the remaining Evara asset/code licence audit.
+- **storefront:** removed the browser-signed guest-order JWT and the public `NEXT_PUBLIC_JWT_KEY`. Guest checkout now stores only the draft order's unguessable UUID, which the API treats as the guest capability; `getGuestCustomerOrder` no longer requires an email lookup.
+- **api:** auth exchange codes are consumed under a cache lock, so two concurrent exchanges cannot both succeed. Added a concurrency regression test.
 - **api:** server-owned order currency and pricing. The store currency is used regardless of the client `currency`; a product with no price or a different currency is rejected; shipping is included in `Order.total_price`.
 - **api:** Flutterwave webhooks resolve the tenant from `meta.store_uuid` and switch schemas before querying orders/payments. The storefront sends `store_uuid`, `order_uuid` and the Flutterwave `transaction_id`.
 - **api:** `DeleteStore` requires the merchant to repeat the store name and drops its schema, preventing an orphaned schema from being reused by a later store with the same subdomain.
@@ -23,7 +28,7 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **api:** order creation set the required `OrderLine.currency` (checkout previously failed with an integrity error); order-line deletion now uses the correct `super()` and recalculates the order.
 - **api:** restored the GraphQL fields the storefront and backoffice already query (customer/address/orders, category products, product images and attributes) with explicit allowlists.
 - **api:** removed a circular schema import and duplicate `CollectionProductInput`; full Ruff check now passes.
-- **frontend:** regenerated GraphQL types from the API schema; storefront payment verification sends the required Flutterwave transaction ID; removed dead `products: []` inputs.
+- **frontend:** regenerated GraphQL types from the API schema; storefront payment verification sends the required Flutterwave transaction ID; removed dead `products: []` inputs and unused dependencies (`jose`, `twilio`, `net`, `@react-native-async-storage/async-storage`, `rc-drawer`, unused `sharp`). Added a `pnpm smoke` health-check script and frontend type checks in CI.
 - **ci:** API workflow runs Ruff over `apps/api` and the full Django test suite, including tenant-schema order/payment tests and a frontend `.gql` contract test.
 
 ## [2026.11.10] - 2026-11-10

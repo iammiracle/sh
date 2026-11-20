@@ -1,7 +1,7 @@
 import { useRouter } from 'next/router'
-import React, { ReactNode, useEffect } from 'react'
-import { useAppDispatch, useAppSelector } from '@/redux/hooks/hooks'
-import { SETTOKENS, SETUSER } from '@/redux/auth/auth.reducer'
+import React, { ReactNode, useEffect, useState } from 'react'
+import { useAppDispatch } from '@/redux/hooks/hooks'
+import { SETUSER } from '@/redux/auth/auth.reducer'
 import BusinessData from './BusinessData'
 
 interface AuthComponentProps {
@@ -13,78 +13,37 @@ const AuthComponent = ({
   unauthenticatedPaths,
   children
 }: AuthComponentProps) => {
-
   const router = useRouter()
-
-  const refreshToken = useAppSelector((state) => state.auth.refreshToken)
   const dispatch = useAppDispatch()
+  const [allowed, setAllowed] = useState(false)
 
   //  If route is present the list, it doesn't require auth
-  const requireAuth: boolean = !(
-    unauthenticatedPaths.indexOf(router.pathname) >= 0
-  )
-
-  //  Get tokens from localstorage
-  const getUser = (): {
-    refreshToken: string
-    user: {
-      email: string
-      phoneNumber: string
-      lastName: string
-      firstName: string
-      id: string
-      uuid:string
-    }
-  } | null => {
-    const refreshToken = localStorage.getItem('store:refreshToken')
-    const user = localStorage.getItem('store:user')
-    if (refreshToken as string) {
-      return {
-        refreshToken: refreshToken as string,
-        user: JSON.parse(user as string)
-      }
-    }
-    return null
-  }
+  const requireAuth = !(unauthenticatedPaths.indexOf(router.pathname) >= 0)
 
   useEffect(() => {
-    if (requireAuth) {
-      if (!refreshToken || refreshToken === '') {
-        const getUserData = getUser()
-        if (getUserData) {
-          dispatch(
-            SETTOKENS({
-              accessToken: '',
-              refreshToken: getUserData.refreshToken
-            })
-          )
-          dispatch(
-            SETUSER({
-              userDetails: getUserData.user
-            })
-          )
-        } else {
-          // No saved session: send the merchant to log in.
-          location.href =
-            (process.env.NEXT_PUBLIC_AUTH_URL as string) + '/login'
-        }
-      }
+    if (!requireAuth) return
+
+    const rawUser = localStorage.getItem('store:user')
+    if (!rawUser) {
+      // The API session is an HttpOnly cookie; without the local profile we
+      // cannot know which store UI to render, so go back to onboarding.
+      window.location.href =
+        (process.env.NEXT_PUBLIC_AUTH_URL as string) + '/login'
+      return
     }
-  }, [requireAuth, refreshToken])
 
-  if (!requireAuth) {
-    return <>{children}</>
-  }
+    try {
+      dispatch(SETUSER({ userDetails: JSON.parse(rawUser) }))
+      setAllowed(true)
+    } catch {
+      localStorage.removeItem('store:user')
+      window.location.href =
+        (process.env.NEXT_PUBLIC_AUTH_URL as string) + '/login'
+    }
+  }, [dispatch, requireAuth])
 
-  if (requireAuth && refreshToken) {
-    return (
-      <>
-        <BusinessData>{children}</BusinessData>
-      </>
-    )
-  }
-
-  return <></>
+  if (!requireAuth) return <>{children}</>
+  return allowed ? <BusinessData>{children}</BusinessData> : null
 }
 
 export default AuthComponent

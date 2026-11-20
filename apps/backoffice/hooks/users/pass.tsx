@@ -7,7 +7,6 @@ export const useUpdatePassword = () => {
     onError: (error) => {
       Message.error(error.message)
     },
-    context: { clientName: 'public' }
   })
 
   /**

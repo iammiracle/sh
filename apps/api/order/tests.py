@@ -7,10 +7,13 @@ exercise the server-owned pricing rules that the GraphQL API relies on.
 from decimal import Decimal
 from types import SimpleNamespace
 
+from django.contrib.auth.models import AnonymousUser
 from django_tenants.test.cases import TenantTestCase
 from rest_framework import serializers as drf_serializers
 
+from account.models import User
 from order.models import Order
+from order.schema.query import OrderQuery
 from order.serializers import OrderSerializer
 from product.constants import ProductType
 from product.models import Product
@@ -82,3 +85,38 @@ class OrderCreationTests(TenantTestCase):
         with self.assertRaises(drf_serializers.ValidationError):
             serializer.save()
         self.assertFalse(Order.objects.exists())
+
+
+class GuestOrderQueryTests(TenantTestCase):
+    def setUp(self):
+        self.guest_order = Order.objects.create(
+            currency="NGN",
+            status="draft",
+        )
+        self.user = User.objects.create_user(
+            email="guest-query-user@example.com",
+            password="Password!123",
+        )
+        self.authenticated_order = Order.objects.create(
+            currency="NGN",
+            status="draft",
+            user=self.user,
+        )
+        self.query = OrderQuery()
+
+    def _info(self, user):
+        return SimpleNamespace(
+            context=SimpleNamespace(user=user, tenant=self.tenant)
+        )
+
+    def test_guest_order_uuid_is_the_guest_capability(self):
+        order = self.query.resolve_get_guest_customer_order(
+            self._info(AnonymousUser()), uuid=self.guest_order.uuid
+        )
+        self.assertEqual(order, self.guest_order)
+
+    def test_guest_cannot_read_another_users_order(self):
+        with self.assertRaises(PermissionError):
+            self.query.resolve_get_guest_customer_order(
+                self._info(AnonymousUser()), uuid=self.authenticated_order.uuid
+            )

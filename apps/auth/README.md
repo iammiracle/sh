@@ -7,14 +7,15 @@ backend.
 
 Identity is owned by [`apps/api`](../api) (`account` app, shared `public`
 schema): users, JWTs, refresh tokens, password reset and phone/email
-verification all live there. This app never issues or validates a token.
+verification all live there. This app never issues, validates or stores a token;
+the API sets host-only HttpOnly access/refresh cookies.
 
 ## Flow
 
 ```
 marketing → /register → /phone-verification → /business
           → short-lived auth code → <store>.DOMAIN/store/auth#<code>
-          → backoffice exchanges the code for its own JWTs
+          → backoffice exchanges the code for host-only HttpOnly cookies
 ```
 
 The exchange code is single-use, expires after 60 seconds, and is carried in the

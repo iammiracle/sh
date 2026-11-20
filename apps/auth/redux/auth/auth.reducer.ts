@@ -6,8 +6,6 @@ interface authSliceState {
       }[]
     | [];
   domains: string;
-  accessToken: string;
-  refreshToken: string;
   userDetails: {
     email: string;
     phoneNumber: string;
@@ -20,8 +18,6 @@ const initialState: authSliceState = {
   userDetails: null,
   tenants: [],
   domains: "",
-  accessToken: "",
-  refreshToken: "",
 };
 const authSlice = createSlice({
   name: "auth",
@@ -31,10 +27,8 @@ const authSlice = createSlice({
       state,
       payload: { payload: Partial<authSliceState>; type: string }
     ) => {
-      state.accessToken = payload.payload.accessToken as string;
       state.tenants = payload.payload.tenants as [];
       state.domains = payload.payload.domains as string;
-      state.refreshToken = payload.payload.refreshToken as string;
       state.userDetails = {
         ...state.userDetails,
         ...payload.payload.userDetails!,

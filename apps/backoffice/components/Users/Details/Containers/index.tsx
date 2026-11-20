@@ -13,7 +13,6 @@ const UserContainer = () => {
    */
 
   const { loading } = useGetuserQuery({
-    context: { clientName: 'public' },
 
     onError: (error) => {
       Message.error(error.message)

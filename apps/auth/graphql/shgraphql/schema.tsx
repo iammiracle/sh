@@ -429,6 +429,8 @@ export type CreateStockNotification = {
 
 export type CreateStore = {
   __typename?: 'CreateStore';
+  /** Short-lived, single-use exchange code for cross-subdomain SSO. */
+  authCode?: Maybe<Scalars['String']>;
   /** May contain more than one error for same field. */
   errors?: Maybe<Array<Maybe<CustomErrorType>>>;
   /** Mutation was successfully */
@@ -494,10 +496,10 @@ export type CustomErrorType = {
 
 export type CustomJsonWebToken = {
   __typename?: 'CustomJSONWebToken';
+  /** Short-lived, single-use exchange code for cross-subdomain SSO. */
+  authCode?: Maybe<Scalars['String']>;
   payload: Scalars['GenericScalar'];
   refreshExpiresIn: Scalars['Int'];
-  refreshToken: Scalars['String'];
-  token: Scalars['String'];
   user?: Maybe<UserType>;
 };
 
@@ -505,8 +507,6 @@ export type CustomRefresh = {
   __typename?: 'CustomRefresh';
   payload: Scalars['GenericScalar'];
   refreshExpiresIn: Scalars['Int'];
-  refreshToken: Scalars['String'];
-  token: Scalars['String'];
 };
 
 export type CustomerAccountInput = {
@@ -777,9 +777,24 @@ export type EmailSubscribersType = {
   name?: Maybe<Scalars['String']>;
 };
 
+/**
+ * Exchange a short-lived, single-use authCode for HttpOnly browser cookies.
+ * No token is returned in the JSON response.
+ */
+export type ExchangeAuthCode = {
+  __typename?: 'ExchangeAuthCode';
+  user?: Maybe<UserType>;
+};
+
 export type ListCreateCollectionProductMutation = {
   __typename?: 'ListCreateCollectionProductMutation';
   listCollectionProduct?: Maybe<Array<Maybe<CollectionProductType>>>;
+};
+
+/** Clear both HttpOnly auth cookies. */
+export type Logout = {
+  __typename?: 'Logout';
+  ok: Scalars['Boolean'];
 };
 
 /** Measurement input */
@@ -863,6 +878,13 @@ export type Mutation = {
   deleteStore?: Maybe<DeleteStore>;
   /** Confirm email */
   emailConfirmation?: Maybe<EmailConfirmation>;
+  /**
+   * Exchange a short-lived, single-use authCode for HttpOnly browser cookies.
+   * No token is returned in the JSON response.
+   */
+  exchangeAuthCode?: Maybe<ExchangeAuthCode>;
+  /** Clear both HttpOnly auth cookies. */
+  logout?: Maybe<Logout>;
   refreshToken?: Maybe<CustomRefresh>;
   /** Request reset password */
   requestResetPassword?: Maybe<RequestResetPassword>;
@@ -1140,6 +1162,11 @@ export type MutationDeleteStoreArgs = {
 export type MutationEmailConfirmationArgs = {
   token: Scalars['String'];
   uid: Scalars['String'];
+};
+
+
+export type MutationExchangeAuthCodeArgs = {
+  code: Scalars['String'];
 };
 
 
@@ -2492,7 +2519,7 @@ export type Query = {
   /** Get store customer accounts */
   getCustomersAccounts?: Maybe<Array<Maybe<UserType>>>;
   getEmailSubscribers?: Maybe<Array<Maybe<EmailSubscribersType>>>;
-  /** Get draft guest order by UUID */
+  /** Get a draft guest order by its unguessable UUID */
   getGuestCustomerOrder?: Maybe<OrderType>;
   getLanguages?: Maybe<Array<Maybe<OptionType>>>;
   /** Get my addresses */
@@ -2574,7 +2601,6 @@ export type QueryGetCustomerByEmailArgs = {
 
 
 export type QueryGetGuestCustomerOrderArgs = {
-  email?: InputMaybe<Scalars['String']>;
   uuid: Scalars['UUID'];
 };
 
@@ -3184,7 +3210,7 @@ export type LoginMutationVariables = Exact<{
 }>;
 
 
-export type LoginMutation = { __typename?: 'Mutation', tokenAuth?: { __typename?: 'CustomJSONWebToken', token: string, refreshToken: string, refreshExpiresIn: number, authCode?: string | null, payload: any, user?: { __typename?: 'UserType', id: string, firstName: string, lastName: string, dateJoined: any, email: string, phoneVerified: boolean, phoneNumber?: string | null, stores?: Array<{ __typename?: 'StoreType', id: string, name?: string | null, domains?: Array<{ __typename?: 'DomainType', id: string, domain: string, isPrimary: boolean, url?: string | null } | null> | null } | null> | null } | null } | null };
+export type LoginMutation = { __typename?: 'Mutation', tokenAuth?: { __typename?: 'CustomJSONWebToken', refreshExpiresIn: number, authCode?: string | null, payload: any, user?: { __typename?: 'UserType', id: string, firstName: string, lastName: string, dateJoined: any, email: string, phoneVerified: boolean, phoneNumber?: string | null, stores?: Array<{ __typename?: 'StoreType', id: string, name?: string | null, domains?: Array<{ __typename?: 'DomainType', id: string, domain: string, isPrimary: boolean, url?: string | null } | null> | null } | null> | null } | null } | null };
 
 export type Create_UserMutationVariables = Exact<{
   input: CreateUserInput;
@@ -3353,8 +3379,6 @@ export type RequestresetpasswordMutationOptions = Apollo.BaseMutationOptions<Req
 export const LoginDocument = gql`
     mutation LOGIN($email: String!, $password: String!) {
   tokenAuth(email: $email, password: $password) {
-    token
-    refreshToken
     refreshExpiresIn
     authCode
     payload

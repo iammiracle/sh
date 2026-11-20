@@ -66,7 +66,6 @@ class CustomJSONWebToken(graphql_jwt.JSONWebTokenMutation):
     @classmethod
     def mutate(cls, root, info, **kwargs):
         result = super().mutate(root, info, **kwargs)
-        result.refresh_token = str(result.refresh_token)
         update_last_jwt_iat(
             result.user,
             datetime.datetime.fromtimestamp(
@@ -80,7 +79,6 @@ class CustomRefresh(graphql_jwt.Refresh):
     @classmethod
     def mutate(cls, *args, **kwargs):
         result = super().mutate(*args, **kwargs)
-        result.refresh_token = str(result.refresh_token)
         user = User.objects.get(email=result.payload["email"])
         update_last_jwt_iat(
             user,
@@ -93,15 +91,13 @@ class CustomRefresh(graphql_jwt.Refresh):
 
 class ExchangeAuthCode(graphene.Mutation):
     """
-    Exchange a short-lived, single-use authCode (issued by tokenAuth or
-    createStore) for a fresh JWT access token and refresh token.
+    Exchange a short-lived, single-use authCode for HttpOnly browser cookies.
+    No token is returned in the JSON response.
     """
 
     class Arguments:
         code = graphene.String(required=True)
 
-    token = graphene.String(required=True)
-    refresh_token = graphene.String(required=True)
     user = graphene.Field(UserType)
 
     @classmethod
@@ -116,19 +112,28 @@ class ExchangeAuthCode(graphene.Mutation):
             raise PermissionDenied("Invalid or expired exchange code") from exc
 
         payload = jwt_payload(user, info.context)
-        token = get_token(user, info.context)
-        refresh = create_refresh_token(user)
+        info.context.jwt_token = get_token(user, info.context)
+        info.context.jwt_refresh_token = create_refresh_token(user)
         update_last_jwt_iat(
             user,
             datetime.datetime.fromtimestamp(
                 payload["origIat"], tz=datetime.timezone.utc
             ),
         )
-        return cls(
-            token=token,
-            refresh_token=str(refresh),
-            user=user,
-        )
+        return cls(user=user)
+
+
+class Logout(graphene.Mutation):
+    """Clear both HttpOnly auth cookies."""
+
+    ok = graphene.Boolean(required=True)
+
+    @classmethod
+    def mutate(cls, root, info):
+        context = info.context
+        context.delete_jwt_cookie = True
+        context.delete_refresh_token_cookie = True
+        return cls(ok=True)
 
 
 class Mutation(
@@ -146,6 +151,7 @@ class Mutation(
     verify_token = graphql_jwt.Verify.Field()
     refresh_token = CustomRefresh.Field()
     exchange_auth_code = ExchangeAuthCode.Field()
+    logout = Logout.Field()
 
 
 schema = graphene.Schema(

@@ -1,58 +1,54 @@
 import { useRouter } from "next/router";
-import React, { ReactNode, useEffect } from "react";
-import { useAppDispatch, useAppSelector } from "@/redux/hooks/hooks";
+import React, { ReactNode, useEffect, useState } from "react";
+import { useAppDispatch } from "@/redux/hooks/hooks";
 import { LOGIN } from "@/redux/auth/auth.reducer";
 
 interface AuthComponentProps {
   children: ReactNode;
 }
 
+/**
+ * Client-side guard for onboarding steps that require a session.
+ *
+ * The session itself is an HttpOnly cookie held by the API; this only checks
+ * that the visitor completed the login step (the non-sensitive display
+ * profile is kept locally so the UI can render without decoding a token).
+ */
 const AuthComponent = ({ children }: AuthComponentProps) => {
   const router = useRouter();
-
-  const refreshToken = useAppSelector((state) => state.auth.refreshToken);
   const dispatch = useAppDispatch();
+  const [allowed, setAllowed] = useState(false);
 
-  //Get tokens from localstorage
-  const getUser = (): {
-    refreshToken: string;
-    user: { email: string; phoneNumber: string };
-  } | null => {
-    const refreshToken = localStorage.getItem("refreshToken");
-    const user = localStorage.getItem("user");
-    if (refreshToken as string) {
-      return {
-        refreshToken: refreshToken as string,
-        user: user ? JSON.parse(user) : null,
-      };
-    }
-
-    return null;
-  };
   useEffect(() => {
-    if (!refreshToken || refreshToken === "") {
-      const getUserData = getUser();
-      if (getUserData) {
-        dispatch(
-          LOGIN({
-            accessToken: "",
-            refreshToken: getUserData.refreshToken,
-            domains: "",
-            tenants: [],
-            userDetails: getUserData?.user,
-          })
-        );
-      } else {
-        // No saved session: send the visitor to sign up.
-        router.replace("/register");
-      }
+    const rawUser = localStorage.getItem("user");
+    if (!rawUser) {
+      router.replace("/register");
+      return;
     }
-  }, [refreshToken]);
 
-  if (refreshToken) {
-    return <>{children}</>;
-  }
-  return <></>;
+    try {
+      const user = JSON.parse(rawUser);
+      dispatch(
+        LOGIN({
+          domains: "",
+          tenants: [],
+          userDetails: {
+            email: user.email,
+            phoneNumber: user.phoneNumber,
+          },
+        })
+      );
+      // Browser-only guard: the initial paint is intentionally empty until
+      // the local profile is checked.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setAllowed(true);
+    } catch {
+      localStorage.removeItem("user");
+      router.replace("/register");
+    }
+  }, [dispatch, router]);
+
+  return allowed ? <>{children}</> : null;
 };
 
 export default AuthComponent;

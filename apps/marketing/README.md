@@ -1,27 +1,31 @@
-# Next.js + Tailwind CSS Example
+# SellHustle marketing
 
-This example shows how to use [Tailwind CSS](https://tailwindcss.com/) [(v3.0)](https://tailwindcss.com/blog/tailwindcss-v3) with Next.js. It follows the steps outlined in the official [Tailwind docs](https://tailwindcss.com/docs/guides/nextjs).
+Public marketing site and the top of the merchant funnel. Static export served
+by nginx; no Node runtime.
 
-## Deploy your own
-
-Deploy the example using [Vercel](https://vercel.com?utm_source=github&utm_medium=readme&utm_campaign=next-example) or preview live with [StackBlitz](https://stackblitz.com/github/vercel/next.js/tree/canary/examples/with-tailwindcss)
-
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/git/external?repository-url=https://github.com/vercel/next.js/tree/canary/examples/with-tailwindcss&project-name=with-tailwindcss&repository-name=with-tailwindcss)
-
-## How to use
-
-Execute [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app) with [npm](https://docs.npmjs.com/cli/init), [Yarn](https://yarnpkg.com/lang/en/docs/cli/create/), or [pnpm](https://pnpm.io) to bootstrap the example:
+## Development
 
 ```bash
-npx create-next-app --example with-tailwindcss with-tailwindcss-app
+cp .env.example .env.local
+pnpm install
+pnpm dev:marketing        # http://localhost:3000
 ```
+
+## Environment
+
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_ASSETS_URL` | ImageKit base URL for hero/logo assets |
+| `NEXT_PUBLIC_AUTH_URL` | Onboarding app; all “Get started”/login links point here |
+| `NEXT_PUBLIC_MARKETING_URL` | Canonical site URL used for `og:url`, Twitter tags and `canonical` |
+
+`NEXT_PUBLIC_*` values are baked into the static export at build time.
+
+## Build
 
 ```bash
-yarn create next-app --example with-tailwindcss with-tailwindcss-app
+docker build -f apps/marketing/Dockerfile -t sh-marketing .
 ```
 
-```bash
-pnpm create next-app --example with-tailwindcss with-tailwindcss-app
-```
-
-Deploy it to the cloud with [Vercel](https://vercel.com/new?utm_source=github&utm_medium=readme&utm_campaign=next-example) ([Documentation](https://nextjs.org/docs/deployment)).
+The nginx image serves `/healthz`, sets security headers and caches the
+fingerprinted `/_next/static/` bundles immutably.

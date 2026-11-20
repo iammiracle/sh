@@ -131,6 +131,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
     "corsheaders.middleware.CorsMiddleware",
+    "shbackend.middleware.CookieAuthCSRFMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -255,6 +256,17 @@ GRAPHQL_JWT = {
     "JWT_LONG_RUNNING_REFRESH_TOKEN": True,
     "JWT_EXPIRATION_DELTA": timedelta(minutes=500),
     "JWT_REFRESH_EXPIRATION_DELTA": timedelta(days=7),
+    # Browser clients never receive tokens in JSON. The GraphQL view is
+    # wrapped with graphql_jwt.decorators.jwt_cookie, which sets both cookies
+    # HttpOnly. Host-only cookies are deliberate: cross-store SSO goes through
+    # the single-use authCode handoff, not a shared parent-domain cookie.
+    "JWT_HIDE_TOKEN_FIELDS": True,
+    "JWT_COOKIE_NAME": "sh_access",
+    "JWT_REFRESH_TOKEN_COOKIE_NAME": "sh_refresh",
+    "JWT_COOKIE_SECURE": not DEBUG,
+    "JWT_COOKIE_SAMESITE": "Lax",
+    "JWT_COOKIE_PATH": "/graphql/",
+    "JWT_COOKIE_DOMAIN": env("JWT_COOKIE_DOMAIN", default="") or None,
 }
 
 # ------------------------------------------------------------------------------
@@ -263,6 +275,13 @@ GRAPHQL_JWT = {
 PROTOCOL = env("PROTOCOL")
 DOMAIN = env("DOMAIN")
 DEFAULT_AUTH_URL = env("DEFAULT_AUTH_URL")
+
+# Origins allowed to send cookie-authenticated GraphQL mutations. This is
+# deliberately narrower than CORS: any store subdomain is a tenant-controlled
+# origin, and the auth cookie is scoped to the API host.
+COOKIE_AUTH_TRUSTED_ORIGINS = env.list(
+    "COOKIE_AUTH_TRUSTED_ORIGINS", default=[]
+) or [DEFAULT_AUTH_URL]
 
 NEXTJS_SETTINGS = {
     "nextjs_server_url": env("NEXTJS_URL"),

@@ -4,6 +4,9 @@ import React from "react";
 export default class MyDocument extends Document {
   // eslint-disable-next-line class-methods-use-this
   render() {
+    const siteUrl =
+      process.env.NEXT_PUBLIC_MARKETING_URL || "https://sellhustle.com";
+
     return (
       <Html lang="en">
         <Head>
@@ -46,12 +49,12 @@ export default class MyDocument extends Document {
           />
           {/* preload images end */}
           {/* og meta */}
-          <meta property="og:url" content="https://sellhustle.com" />
-          <link rel="canonical" href="https://sellhustle.com" />
+          <meta property="og:url" content={siteUrl} />
+          <link rel="canonical" href={siteUrl} />
           <meta property="og:type" content="website" />
           <meta name="twitter:card" content="summary" />
-          <meta property="twitter:domain" content="https://sellhustle.com" />
-          <meta property="twitter:url" content="https://sellhustle.com" />
+          <meta property="twitter:domain" content={siteUrl} />
+          <meta property="twitter:url" content={siteUrl} />
           <meta name="twitter:creator" content="@sellhustle" />
           {/* pwa tags */}
           <meta name="apple-mobile-web-app-capable" content="yes" />

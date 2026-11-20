@@ -54,6 +54,7 @@ SellHustle let a merchant sign up, create a store on their own subdomain, list p
 .
 ├── apps/               # everything that gets deployed, one folder per service
 ├── docs/               # architecture notes and Architecture Decision Records (ADRs)
+├── scripts/            # smoke checks and operational helpers
 ├── docker-compose.yml  # the whole stack: every app, plus PostgreSQL and Redis
 ├── CHANGELOG.md        # dated releases (CalVer, Keep a Changelog)
 └── README.md
@@ -63,6 +64,7 @@ Architecture docs:
 - [ADR 001: Domain Model, Naming, and Multi-Tenant Identity](docs/adr/001-domain-model-and-tenancy.md)
 - [ADR 002: GraphQL Schema Exposure, Authorization, and Payment Integrity](docs/adr/002-graphql-security-and-payment-integrity.md)
 - [ADR 003: Authentication Is a Module, Not a Separate Service](docs/adr/003-auth-boundary.md)
+- [Storefront asset licence audit](docs/licensing.md)
 - [API Hardening & Production Readiness (Phase 1)](docs/architecture/api-hardening-phase-1.md)
 
 Coming as the DevOps work progresses: `infra/` (Kubernetes, Terraform).
@@ -147,7 +149,6 @@ docker buildx build --builder buildx-multi-arch \
   --platform linux/amd64,linux/arm64 \
   -f apps/storefront/Dockerfile \
   --build-arg NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY=FLWPUBK_TEST-xxxxxxxx \
-  --build-arg NEXT_PUBLIC_JWT_KEY=local-dev-only \
   --build-arg NEXT_PUBLIC_MARKETING_URL=http://localhost:3000 \
   --build-arg BACKOFFICE_URL=http://backoffice:3000 \
   -t iammiracle/sh-storefront:$TAG --push .
@@ -155,7 +156,6 @@ docker buildx build --builder buildx-multi-arch \
 docker buildx build --builder buildx-multi-arch \
   --platform linux/amd64,linux/arm64 \
   -f apps/backoffice/Dockerfile \
-  --build-arg NEXT_PUBLIC_API_URL=http://localhost:8000/graphql/ \
   --build-arg NEXT_PUBLIC_AUTH_URL=http://localhost:3001 \
   -t iammiracle/sh-backoffice:$TAG --push .
 ```
@@ -167,7 +167,13 @@ docker compose logs -f api worker     # follow the logs
 docker compose logs migrate           # what the last migration run did
 docker compose down                   # stop; data is kept
 docker compose down -v                # stop and delete the database (fresh start)
+pnpm smoke                            # health-check every running service
 ```
+
+If you already have a `sh-pg-data` volume from before the migration squash,
+`migrate` can fail with `InconsistentMigrationHistory`. Use a fresh volume
+(`docker compose down -v`) for local development, or restore the database into
+a new volume. This destroys local data; do not run it against a real deployment.
 
 Inside a container, `localhost` is the container itself, so containers reach each other by service name (`http://storefront:3000`). Stop `pnpm dev:marketing` and `pnpm dev:auth` first, or they compete for ports 3000 and 3001.
 
@@ -231,11 +237,28 @@ Port 5000 is avoided on purpose: on macOS 12+ it is taken by AirPlay Receiver.
 
 ---
 
+## CI/CD configuration
+
+Image builds read public frontend configuration from repository **variables**
+(Settings → Secrets and variables → Actions → Variables), not secrets:
+
+| Variable | Used by | Example |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | auth | `https://api.example.com/graphql/` |
+| `NEXT_PUBLIC_AUTH_URL` | marketing, storefront, backoffice | `https://accounts.example.com` |
+| `NEXT_PUBLIC_MARKETING_URL` | marketing, auth, storefront | `https://example.com` |
+| `NEXT_PUBLIC_ASSETS_URL` | marketing | `https://ik.imagekit.io/<id>/sh` |
+| `NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY` | storefront | `FLWPUBK_TEST-...` |
+| `NEXT_PUBLIC_GOOGLE_PLACES_API` | backoffice | browser key restricted by referrer |
+| `BACKOFFICE_URL` | storefront | `http://backoffice:3000` (service address, not public) |
+
+`DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` are repository secrets. `NEXT_PUBLIC_*`
+values are compiled into the browser bundle; never put a private key there.
+
 ## Known issues
 
-- The storefront is built on a purchased e-commerce template. Its assets must be replaced before the repository can be made public.
-- The storefront signs guest-order state in the browser with a public key (`apps/storefront/hooks/common/jwt.tsx`). It is obfuscation, not authentication; replace it with a server-issued token.
-- The onboarding and backoffice apps keep refresh tokens in browser storage. An XSS can steal them; moving to HttpOnly cookies needs an API/BFF that owns the cookie (see ADR 003).
+- The storefront is built on the Evara e-commerce template and its licence is **not cleared** for a public repository. Font Awesome Pro assets and demo images/copy must be removed or replaced; see [docs/licensing.md](docs/licensing.md).
+- Guest checkout uses the draft order's unguessable UUID as a bearer capability in the storefront's browser storage. It is not a signed token; a server-issued, scoped guest token would be stronger.
 - Automated tests cover the health checks, auth middleware, payment verification, schema contract and server-owned order pricing. Coverage of the remaining GraphQL mutations is still being expanded.
 
 ---

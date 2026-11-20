@@ -1922,13 +1922,8 @@ type Query {
   """Get order line by id or uuid"""
   getOrderLine(id: UUID, uuid: UUID): OrderLineType
 
-  """Get draft guest order by UUID"""
-  getGuestCustomerOrder(
-    uuid: UUID!
-
-    """Customer email for verification"""
-    email: String
-  ): OrderType
+  """Get a draft guest order by its unguessable UUID"""
+  getGuestCustomerOrder(uuid: UUID!): OrderType
   dashboardReport: OrderReportType
   myPayments: [PaymentType!]
 
@@ -2190,10 +2185,13 @@ type Mutation {
   refreshToken(refreshToken: String): CustomRefresh
 
   """
-  Exchange a short-lived, single-use authCode (issued by tokenAuth or
-  createStore) for a fresh JWT access token and refresh token.
+  Exchange a short-lived, single-use authCode for HttpOnly browser cookies.
+  No token is returned in the JSON response.
   """
   exchangeAuthCode(code: String!): ExchangeAuthCode
+
+  """Clear both HttpOnly auth cookies."""
+  logout: Logout
 }
 
 type CreateEmailSubscriber {
@@ -3204,8 +3202,6 @@ type CustomJSONWebToken {
 
   """Short-lived, single-use exchange code for cross-subdomain SSO."""
   authCode: String
-  token: String!
-  refreshToken: String!
 }
 
 """
@@ -3222,16 +3218,17 @@ type Verify {
 type CustomRefresh {
   payload: GenericScalar!
   refreshExpiresIn: Int!
-  token: String!
-  refreshToken: String!
 }
 
 """
-Exchange a short-lived, single-use authCode (issued by tokenAuth or
-createStore) for a fresh JWT access token and refresh token.
+Exchange a short-lived, single-use authCode for HttpOnly browser cookies.
+No token is returned in the JSON response.
 """
 type ExchangeAuthCode {
-  token: String!
-  refreshToken: String!
   user: UserType
+}
+
+"""Clear both HttpOnly auth cookies."""
+type Logout {
+  ok: Boolean!
 }

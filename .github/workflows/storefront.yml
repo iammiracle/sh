@@ -35,7 +35,6 @@ jobs:
       dockerfile: apps/storefront/Dockerfile
       build-args: |
         NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY=${{ vars.NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY }}
-        NEXT_PUBLIC_JWT_KEY=${{ vars.NEXT_PUBLIC_JWT_KEY }}
         NEXT_PUBLIC_MARKETING_URL=${{ vars.NEXT_PUBLIC_MARKETING_URL }}
         BACKOFFICE_URL=${{ vars.BACKOFFICE_URL }}
     secrets:

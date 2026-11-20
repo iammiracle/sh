@@ -429,6 +429,8 @@ export type CreateStockNotification = {
 
 export type CreateStore = {
   __typename?: 'CreateStore';
+  /** Short-lived, single-use exchange code for cross-subdomain SSO. */
+  authCode?: Maybe<Scalars['String']>;
   /** May contain more than one error for same field. */
   errors?: Maybe<Array<Maybe<CustomErrorType>>>;
   /** Mutation was successfully */
@@ -494,10 +496,10 @@ export type CustomErrorType = {
 
 export type CustomJsonWebToken = {
   __typename?: 'CustomJSONWebToken';
+  /** Short-lived, single-use exchange code for cross-subdomain SSO. */
+  authCode?: Maybe<Scalars['String']>;
   payload: Scalars['GenericScalar'];
   refreshExpiresIn: Scalars['Int'];
-  refreshToken: Scalars['String'];
-  token: Scalars['String'];
   user?: Maybe<UserType>;
 };
 
@@ -505,8 +507,6 @@ export type CustomRefresh = {
   __typename?: 'CustomRefresh';
   payload: Scalars['GenericScalar'];
   refreshExpiresIn: Scalars['Int'];
-  refreshToken: Scalars['String'];
-  token: Scalars['String'];
 };
 
 export type CustomerAccountInput = {
@@ -777,9 +777,24 @@ export type EmailSubscribersType = {
   name?: Maybe<Scalars['String']>;
 };
 
+/**
+ * Exchange a short-lived, single-use authCode for HttpOnly browser cookies.
+ * No token is returned in the JSON response.
+ */
+export type ExchangeAuthCode = {
+  __typename?: 'ExchangeAuthCode';
+  user?: Maybe<UserType>;
+};
+
 export type ListCreateCollectionProductMutation = {
   __typename?: 'ListCreateCollectionProductMutation';
   listCollectionProduct?: Maybe<Array<Maybe<CollectionProductType>>>;
+};
+
+/** Clear both HttpOnly auth cookies. */
+export type Logout = {
+  __typename?: 'Logout';
+  ok: Scalars['Boolean'];
 };
 
 /** Measurement input */
@@ -863,6 +878,13 @@ export type Mutation = {
   deleteStore?: Maybe<DeleteStore>;
   /** Confirm email */
   emailConfirmation?: Maybe<EmailConfirmation>;
+  /**
+   * Exchange a short-lived, single-use authCode for HttpOnly browser cookies.
+   * No token is returned in the JSON response.
+   */
+  exchangeAuthCode?: Maybe<ExchangeAuthCode>;
+  /** Clear both HttpOnly auth cookies. */
+  logout?: Maybe<Logout>;
   refreshToken?: Maybe<CustomRefresh>;
   /** Request reset password */
   requestResetPassword?: Maybe<RequestResetPassword>;
@@ -1140,6 +1162,11 @@ export type MutationDeleteStoreArgs = {
 export type MutationEmailConfirmationArgs = {
   token: Scalars['String'];
   uid: Scalars['String'];
+};
+
+
+export type MutationExchangeAuthCodeArgs = {
+  code: Scalars['String'];
 };
 
 
@@ -2492,7 +2519,7 @@ export type Query = {
   /** Get store customer accounts */
   getCustomersAccounts?: Maybe<Array<Maybe<UserType>>>;
   getEmailSubscribers?: Maybe<Array<Maybe<EmailSubscribersType>>>;
-  /** Get draft guest order by UUID */
+  /** Get a draft guest order by its unguessable UUID */
   getGuestCustomerOrder?: Maybe<OrderType>;
   getLanguages?: Maybe<Array<Maybe<OptionType>>>;
   /** Get my addresses */
@@ -2574,7 +2601,6 @@ export type QueryGetCustomerByEmailArgs = {
 
 
 export type QueryGetGuestCustomerOrderArgs = {
-  email?: InputMaybe<Scalars['String']>;
   uuid: Scalars['UUID'];
 };
 
@@ -3398,12 +3424,12 @@ export type GetallusersQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetallusersQuery = { __typename?: 'Query', getUsers?: Array<{ __typename?: 'UserType', id: string, firstName: string, lastName: string, dateJoined: any, email: string, phoneNumber?: string | null, phoneVerified: boolean, lastLogin?: any | null } | null> | null };
 
-export type RefreshtokenMutationVariables = Exact<{
-  input: Scalars['String'];
+export type ExchangeauthcodeMutationVariables = Exact<{
+  code: Scalars['String'];
 }>;
 
 
-export type RefreshtokenMutation = { __typename?: 'Mutation', refreshToken?: { __typename?: 'CustomRefresh', token: string, refreshToken: string } | null };
+export type ExchangeauthcodeMutation = { __typename?: 'Mutation', exchangeAuthCode?: { __typename?: 'ExchangeAuthCode', user?: { __typename?: 'UserType', id: string, uuid: any, email: string } | null } | null };
 
 export type GetmeQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -4583,57 +4609,36 @@ export function useGetallusersLazyQuery(baseOptions?: Apollo.LazyQueryHookOption
 export type GetallusersQueryHookResult = ReturnType<typeof useGetallusersQuery>;
 export type GetallusersLazyQueryHookResult = ReturnType<typeof useGetallusersLazyQuery>;
 export type GetallusersQueryResult = Apollo.QueryResult<GetallusersQuery, GetallusersQueryVariables>;
-export const RefreshtokenDocument = gql`
-    mutation REFRESHTOKEN($input: String!) {
-  refreshToken(refreshToken: $input) {
-    token
-    refreshToken
+export const ExchangeauthcodeDocument = gql`
+    mutation EXCHANGEAUTHCODE($code: String!) {
+  exchangeAuthCode(code: $code) {
+    user {
+      id
+      uuid
+      email
+    }
   }
 }
     `;
-export type RefreshtokenMutationFn = Apollo.MutationFunction<RefreshtokenMutation, RefreshtokenMutationVariables>;
+export type ExchangeauthcodeMutationFn = Apollo.MutationFunction<ExchangeauthcodeMutation, ExchangeauthcodeMutationVariables>;
 
 /**
- * __useRefreshtokenMutation__
+ * __useExchangeauthcodeMutation__
  *
- * To run a mutation, you first call `useRefreshtokenMutation` within a React component and pass it any options that fit your needs.
- * When your component renders, `useRefreshtokenMutation` returns a tuple that includes:
+ * To run a mutation, you first call `useExchangeauthcodeMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useExchangeauthcodeMutation` returns a tuple that includes:
  * - A mutate function that you can call at any time to execute the mutation
  * - An object with fields that represent the current status of the mutation's execution
  *
  * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
  *
  * @example
- * const [refreshtokenMutation, { data, loading, error }] = useRefreshtokenMutation({
+ * const [exchangeauthcodeMutation, { data, loading, error }] = useExchangeauthcodeMutation({
  *   variables: {
- *      input: // value for 'input'
+ *      code: // value for 'code'
  *   },
  * });
  */
-export function useRefreshtokenMutation(baseOptions?: Apollo.MutationHookOptions<RefreshtokenMutation, RefreshtokenMutationVariables>) {
-        const options = {...defaultOptions, ...baseOptions}
-        return Apollo.useMutation<RefreshtokenMutation, RefreshtokenMutationVariables>(RefreshtokenDocument, options);
-      }
-export type RefreshtokenMutationHookResult = ReturnType<typeof useRefreshtokenMutation>;
-export type RefreshtokenMutationResult = Apollo.MutationResult<RefreshtokenMutation>;
-export type RefreshtokenMutationOptions = Apollo.BaseMutationOptions<RefreshtokenMutation, RefreshtokenMutationVariables>;
-
-export type ExchangeauthcodeMutationVariables = Exact<{
-  code: Scalars['String'];
-}>;
-
-export type ExchangeauthcodeMutation = { __typename?: 'Mutation', exchangeAuthCode?: { __typename?: 'ExchangeAuthCode', token: string, refreshToken: string } | null };
-
-export const ExchangeauthcodeDocument = gql`
-    mutation EXCHANGEAUTHCODE($code: String!) {
-  exchangeAuthCode(code: $code) {
-    token
-    refreshToken
-  }
-}
-    `;
-export type ExchangeauthcodeMutationFn = Apollo.MutationFunction<ExchangeauthcodeMutation, ExchangeauthcodeMutationVariables>;
-
 export function useExchangeauthcodeMutation(baseOptions?: Apollo.MutationHookOptions<ExchangeauthcodeMutation, ExchangeauthcodeMutationVariables>) {
         const options = {...defaultOptions, ...baseOptions}
         return Apollo.useMutation<ExchangeauthcodeMutation, ExchangeauthcodeMutationVariables>(ExchangeauthcodeDocument, options);

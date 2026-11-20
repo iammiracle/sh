@@ -1,8 +1,9 @@
 import datetime
 import json
 
+from django.conf import settings
 from django.db import connection
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django_tenants.middleware.main import TenantMainMiddleware
 from graphql_jwt.exceptions import PermissionDenied
 from graphql_jwt.utils import get_http_authorization, jwt_decode
@@ -57,6 +58,50 @@ class HealthCheckMiddleware:
             content_type="application/json",
             status=200,
         )
+
+
+def _origin_allowed(request, origin: str) -> bool:
+    if not origin or origin == "null":
+        return False
+    if origin == f"{request.scheme}://{request.get_host()}":
+        return True
+    return origin in settings.COOKIE_AUTH_TRUSTED_ORIGINS
+
+
+class CookieAuthCSRFMiddleware:
+    """
+    Reject cookie-authenticated GraphQL mutations from unknown origins.
+
+    HttpOnly cookies are ambient credentials, so every unsafe GraphQL request
+    that carries one must present an allowed Origin. API clients that cannot
+    send an Origin should authenticate with the Authorization header instead.
+
+    The check does not look at Authorization: a cross-site request can add that
+    header to dodge a naive "header present" exemption, and cookies would still
+    ride along.
+    """
+
+    SAFE_METHODS = {"GET", "HEAD", "OPTIONS", "TRACE"}
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+        self.cookie_names = {
+            settings.GRAPHQL_JWT["JWT_COOKIE_NAME"],
+            settings.GRAPHQL_JWT["JWT_REFRESH_TOKEN_COOKIE_NAME"],
+        }
+
+    def __call__(self, request):
+        if (
+            request.method not in self.SAFE_METHODS
+            and request.path.startswith("/graphql/")
+            and any(name in request.COOKIES for name in self.cookie_names)
+            and not _origin_allowed(request, request.headers.get("Origin", ""))
+        ):
+            return JsonResponse(
+                {"detail": "CSRF verification failed: origin is not allowed."},
+                status=403,
+            )
+        return self.get_response(request)
 
 
 class TenantMiddleware(TenantMainMiddleware):

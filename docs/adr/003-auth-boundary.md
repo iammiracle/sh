@@ -58,9 +58,9 @@ Positive:
 Trade-offs:
 
 - `apps/auth` is one more image, workflow and set of public URLs to configure;
-- refresh tokens are currently kept in browser storage, so an XSS can steal
-  them. Moving to HttpOnly cookies requires an API/BFF that sets the cookie;
-  this is tracked as a security follow-up;
+- browser sessions use host-only HttpOnly cookies rather than tokens in
+  JavaScript. Cookie-authenticated GraphQL mutations are checked against an
+  allowlist of `Origin` values; any new frontend origin must be added there;
 - the customer login UI in the storefront and the merchant login UI in the
   onboarding app are intentionally separate and should share design tokens,
   not session code.

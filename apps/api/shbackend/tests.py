@@ -6,6 +6,7 @@ Core infrastructure tests for shbackend:
 """
 import datetime
 import json
+from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,10 +16,12 @@ from django.conf import settings
 from django.db import models
 from django.http import HttpResponse
 from django.test import RequestFactory, SimpleTestCase, override_settings
+from django_tenants.test.cases import TenantTestCase
 from graphql import parse, validate
 from graphql_jwt.exceptions import PermissionDenied
 
 from account.constants import UserType
+from account.models import User
 from payment.flutterwave import (
     PaymentVerificationError,
     verify_flutterwave_transaction,
@@ -158,6 +161,114 @@ class AuthCheckIatTests(SimpleTestCase):
 
         self.assertEqual(middleware.resolve(lambda *a, **kw: "ok", None, info), "ok")
         mock_decode.assert_not_called()
+
+
+class BrowserAuthCookieTests(TenantTestCase):
+    """The browser auth path uses HttpOnly cookies, not JSON tokens."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="browser-auth@example.com",
+            password="Password!123",
+        )
+        self.host = self.domain.domain
+        self.origin = f"http://{self.host}"
+
+    def _post(self, query, origin=None):
+        return self.client.post(
+            "/graphql/",
+            data=json.dumps({"query": query}),
+            content_type="application/json",
+            HTTP_HOST=self.host,
+            HTTP_ORIGIN=origin or self.origin,
+        )
+
+    def _login(self):
+        response = self._post(
+            """
+            mutation {
+              tokenAuth(email: "browser-auth@example.com", password: "Password!123") {
+                user { email }
+                authCode
+              }
+            }
+            """
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("sh_access", response.cookies)
+        self.assertIn("sh_refresh", response.cookies)
+        self.assertTrue(response.cookies["sh_access"]["httponly"])
+        self.assertTrue(response.cookies["sh_refresh"]["httponly"])
+        data = response.json()["data"]["tokenAuth"]
+        self.assertNotIn("token", data)
+        self.assertNotIn("refreshToken", data)
+        self.assertTrue(data["authCode"])
+        return response
+
+    def test_token_auth_sets_http_only_cookies_and_hides_tokens(self):
+        self._login()
+
+    def test_cookie_authenticates_a_graphql_query(self):
+        self._login()
+        response = self._post("{ myUserInfo { email } }")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.json()["data"]["myUserInfo"]["email"],
+            "browser-auth@example.com",
+        )
+
+    def test_exchange_code_sets_cookies_without_returning_tokens(self):
+        code = issue_auth_code(self.user.id)
+        response = self._post(
+            f'''
+            mutation {{
+              exchangeAuthCode(code: "{code}") {{
+                user {{ email }}
+              }}
+            }}
+            '''
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("sh_access", response.cookies)
+        self.assertIn("sh_refresh", response.cookies)
+        self.assertNotIn("token", response.json()["data"]["exchangeAuthCode"])
+        self.assertNotIn("refreshToken", response.json()["data"]["exchangeAuthCode"])
+
+        profile = self._post("{ myUserInfo { email } }")
+        self.assertEqual(profile.status_code, 200)
+        self.assertEqual(
+            profile.json()["data"]["myUserInfo"]["email"],
+            "browser-auth@example.com",
+        )
+
+    def test_cookie_mutation_from_foreign_origin_is_rejected(self):
+        self._login()
+        response = self._post(
+            "mutation { logout { ok } }", origin="https://evil.example"
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertIn("CSRF", response.json()["detail"])
+
+    def test_authorization_header_does_not_bypass_cookie_origin_check(self):
+        self._login()
+        response = self.client.post(
+            "/graphql/",
+            data=json.dumps({"query": "mutation { logout { ok } }"}),
+            content_type="application/json",
+            HTTP_HOST=self.host,
+            HTTP_ORIGIN="https://evil.example",
+            HTTP_AUTHORIZATION="JWT not-a-real-token",
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertIn("CSRF", response.json()["detail"])
+
+    def test_logout_clears_both_cookies(self):
+        self._login()
+        response = self._post("mutation { logout { ok } }")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["data"]["logout"]["ok"])
+        self.assertEqual(self.client.cookies["sh_access"].value, "")
+        self.assertEqual(self.client.cookies["sh_refresh"].value, "")
 
 
 class GraphQLSchemaSecurityTests(SimpleTestCase):
@@ -313,6 +424,14 @@ class AuthExchangeCodeTests(SimpleTestCase):
     def test_unknown_or_empty_code_returns_none(self):
         self.assertIsNone(consume_auth_code(""))
         self.assertIsNone(consume_auth_code("nonexistent-code"))
+
+    def test_concurrent_exchange_only_succeeds_once(self):
+        code = issue_auth_code(42)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda _: consume_auth_code(code), range(2)))
+
+        self.assertEqual(results.count(42), 1)
+        self.assertEqual(results.count(None), 1)
 
 
 class GraphQLDocumentContractTests(SimpleTestCase):

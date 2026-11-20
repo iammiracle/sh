@@ -3,7 +3,7 @@ import {
   useExchangeauthcodeMutation,
   useGetmeLazyQuery
 } from '@/graphql/generated/schema'
-import { SETTOKENS, SETUSER } from '@/redux/auth/auth.reducer'
+import { SETUSER } from '@/redux/auth/auth.reducer'
 import { useAppDispatch } from '@/redux/hooks/hooks'
 import { useRouter } from 'next/router'
 import { useEffect, useRef, useState } from 'react'
@@ -45,17 +45,9 @@ const Auth = () => {
       window.location.href = process.env.NEXT_PUBLIC_AUTH_URL + '/login'
     },
     onCompleted: (data) => {
-      if (data.exchangeAuthCode) {
-        dispatch(
-          SETTOKENS({
-            accessToken: data.exchangeAuthCode.token,
-            refreshToken: data.exchangeAuthCode.refreshToken
-          })
-        )
-        localStorage.setItem(
-          'store:refreshToken',
-          data.exchangeAuthCode.refreshToken
-        )
+      // The API set HttpOnly cookies on this response. Never store tokens in
+      // JavaScript; fetching the profile verifies the new session.
+      if (data.exchangeAuthCode?.user) {
         getMe()
       } else {
         window.location.href = process.env.NEXT_PUBLIC_AUTH_URL + '/login'
