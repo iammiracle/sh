@@ -42,7 +42,7 @@ SellHustle let a merchant sign up, create a store on their own subdomain, list p
 |---|---|---|
 | [`apps/api`](apps/api) | Core GraphQL API. Each merchant (tenant) gets its own PostgreSQL schema. Handles products, variants, collections, orders, payments, payouts, shipping and accounts. | Django, django-tenants, Graphene, Celery |
 | [`apps/backoffice`](apps/backoffice) | Merchant admin (the back office of each store): manage products, orders, customers and store settings | Next.js, Apollo, Redux, antd |
-| [`apps/storefront`](apps/storefront) | Customer shop: browse, cart, checkout and pay | Next.js, Apollo, Redux, Bootstrap |
+| [`apps/storefront`](apps/storefront) | Customer shop: browse, cart, checkout and pay | Next.js, Apollo, original CSS |
 | [`apps/auth`](apps/auth) | Merchant onboarding UI: sign-up, login, phone verification and store creation. Static client; identity lives in `apps/api`. | Next.js, Apollo, antd |
 | [`apps/marketing`](apps/marketing) | Public marketing website | Next.js, Tailwind |
 
@@ -257,7 +257,8 @@ values are compiled into the browser bundle; never put a private key there.
 
 ## Known issues
 
-- The storefront is built on the Evara e-commerce template and its licence is **not cleared** for a public repository. Font Awesome Pro assets and demo images/copy must be removed or replaced; see [docs/licensing.md](docs/licensing.md).
+- The storefront UI is an original clean-room implementation after removing the purchased Evara theme; see [docs/licensing.md](docs/licensing.md). No template assets or icon fonts are shipped.
+- Checkout has been exercised end to end against a local order and a Flutterwave test modal, but not against live Flutterwave keys in CI.
 - Guest checkout uses the draft order's unguessable UUID as a bearer capability in the storefront's browser storage. It is not a signed token; a server-issued, scoped guest token would be stronger.
 - Automated tests cover the health checks, auth middleware, payment verification, schema contract and server-owned order pricing. Coverage of the remaining GraphQL mutations is still being expanded.
 

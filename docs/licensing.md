@@ -1,43 +1,53 @@
-# Storefront asset licence audit
+# Storefront asset licensing
 
-**Status: NOT CLEARED for a public repository.**
+**Status: CLEARED for a public repository.**
 
-`apps/storefront` started as the **Evara** e-commerce template. The theme CSS
-header declares:
+`apps/storefront` started as a customised copy of the **Evara** Next.js theme
+sold on ThemeForest by alithemes.com. The Envato Regular License explicitly
+does not permit redistributing the item, its source files, or a modified
+version of it. The theme CSS also carried a GPLv2 header, but that notice did
+not cover the purchased source as a whole. Publishing the checkout as it stood
+would have been a licence breach.
 
-```text
-Theme Name: Evara
-Theme URI: https://evara-nextjs.vercel.app/
-Author: alithemes.com
-License: GNU General Public License v2 or later
+The storefront is now an **original clean-room implementation** written for this
+project. The theme code, design, demo content and bundled assets were removed,
+not merely hidden or renamed.
+
+## What was removed
+
+| Item | Resolution |
+|---|---|
+| Evara theme CSS, Sass, JavaScript, HTML and React components | Deleted with the old `components/`, `hooks/`, `redux/`, `util/` and `public/static-assets/` trees |
+| Evara demo copy and the fake Australian company/ABN | Replaced with original About, Contact, Privacy and Terms pages driven by the store's own details |
+| Evara demo images, banners, avatars and product photos | Deleted; product, logo, favicon and banner images now come from the merchant's own image host |
+| **Font Awesome 5 Pro** CSS and webfonts | Deleted earlier as part of the audit |
+| Uicons / Flaticon icon fonts | Deleted with the template assets; the new UI uses no icon font |
+| Bootstrap, Swiper, WOW.js and other template presentation dependencies | Removed from `package.json` and the lockfile |
+
+## What remains
+
+- The Next.js app shell, Apollo client, GraphQL operations and page components
+  in `apps/storefront` are project code, not theme code.
+- Flutterwave's checkout script is loaded from `checkout.flutterwave.com` only
+  when a shopper chooses to pay. It is not bundled; Flutterwave's own terms
+  apply to that hosted checkout.
+- Store and product images are uploaded by each merchant and are not part of
+  this repository.
+- The UI uses the operating system's fonts. No webfont files are shipped.
+- Django's generated admin static files contain Font Awesome Free icons. They
+  are build output (`apps/api/staticfiles/`), not tracked in git, and are
+  licensed under Font Awesome Free.
+
+## Verification
+
+The repository should contain no Evara or theme assets:
+
+```bash
+git grep -niE 'evara|alithemes|fontawesome|uicons|flaticon' -- \
+  ':!CHANGELOG.md' ':!docs/licensing.md' ':!README.md'
+find apps/storefront/public -type f
 ```
 
-That is a useful signal, but it is not enough to publish this checkout. A public
-repository must also account for the bundled third-party assets and the terms
-under which the code was purchased.
-
-## Findings
-
-| Item | Status / action |
-|---|---|
-| Evara theme CSS/JS | Header claims GPLv2+. Confirm the purchase invoice/licence permits source redistribution; keep the notice. |
-| **Font Awesome 5 Pro** | **Removed.** The unused `fontawesome-all.min.css` and `fonts/awesome` Pro files were deleted; the two `fas` usages in `CartSidebar.js` now use the existing `fi-rs-*` icons. |
-| Uicons / Flaticon fonts | Check the Uicons licence and attribution requirements for the included `uicons-regular-straight` files. Replace if the licence does not permit redistribution. |
-| Demo images and avatars | The banner, product, avatar and category images are demo content. Replace them with original or clearly licensed images; do not rely on the theme's demo asset licence. |
-| Demo copy | `about`, `privacy-policy`, `terms`, `contact` and several product descriptions still contain Evara placeholder copy and a fake Australian company/ABN. Replace before publishing. |
-| Template code | The React/Next.js structure may be derived from the purchased template. Replacing images does not automatically relicense the code. If the purchase licence does not allow source redistribution, do a clean-room storefront rewrite or keep the repository private. |
-
-## Release gate
-
-Do not flip the repository to public until all of the following are true:
-
-- [ ] The Evara purchase/licence explicitly allows redistribution of the source.
-- [x] Font Awesome Pro files and references are removed.
-- [ ] Uicons and every demo image have a recorded licence or are replaced.
-- [ ] Demo copy is replaced with original store copy.
-- [ ] The final tree is scanned for third-party licence files and unused vendor bundles.
-
-The safest path to a fully public portfolio repository is a clean-room
-storefront UI. It removes both the asset-licence question and the 27 MB of
-unused template files; the API, domain model, and deployment work remain
-unchanged.
+`apps/storefront/public` contains only the project's own favicon. If either
+check starts returning template files again, stop and repeat the audit before
+publishing.

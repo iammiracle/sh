@@ -11,7 +11,8 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 ### Security
 - **web:** browser authentication now uses host-only HttpOnly cookies for both access and refresh tokens. Tokens are never returned in GraphQL JSON or stored in browser storage; the onboarding, backoffice and storefront clients authenticate with `credentials: include`. The auth-code handoff remains for moving between the onboarding origin and each store origin.
 - **api:** cookie-authenticated GraphQL mutations require an allowed `Origin` (the API's own origin, or `COOKIE_AUTH_TRUSTED_ORIGINS`, which defaults to the onboarding app); missing/foreign origins get `403`. A request header cannot bypass the check, and logout clears both cookies.
-- **storefront:** removed the unused Font Awesome 5 Pro stylesheet and webfonts (commercial, redistribution-restricted) and switched the two icon usages to the existing Uicons set. Added `docs/licensing.md` for the remaining Evara asset/code licence audit.
+- **storefront:** replaced the purchased Evara theme with an original clean-room UI and removed every template asset, icon font and demo image/copy. The new app covers the catalog, product page, cart, guest/signed-in checkout, Flutterwave payment, customer account and store-specific information pages. This clears the repository for public release; see `docs/licensing.md`.
+- **storefront:** removed the unused Font Awesome 5 Pro stylesheet and webfonts (commercial, redistribution-restricted); no icon font is bundled now.
 - **storefront:** removed the browser-signed guest-order JWT and the public `NEXT_PUBLIC_JWT_KEY`. Guest checkout now stores only the draft order's unguessable UUID, which the API treats as the guest capability; `getGuestCustomerOrder` no longer requires an email lookup.
 - **api:** auth exchange codes are consumed under a cache lock, so two concurrent exchanges cannot both succeed. Added a concurrency regression test.
 - **api:** server-owned order currency and pricing. The store currency is used regardless of the client `currency`; a product with no price or a different currency is rejected; shipping is included in `Order.total_price`.
@@ -25,6 +26,7 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - ADR 003 records why identity stays a module in `apps/api` and why `apps/auth` is a static onboarding client, not a separate auth service. `apps/auth/README.md` now explains the boundary and the SSO handoff.
 
 ### Fixed
+- **api:** added the clean-room storefront's page routes (`/order`, `/about`, `/contact`, `/privacy`, `/terms`) to the Next.js proxy allowlist.
 - **api:** order creation set the required `OrderLine.currency` (checkout previously failed with an integrity error); order-line deletion now uses the correct `super()` and recalculates the order.
 - **api:** restored the GraphQL fields the storefront and backoffice already query (customer/address/orders, category products, product images and attributes) with explicit allowlists.
 - **api:** removed a circular schema import and duplicate `CollectionProductInput`; full Ruff check now passes.

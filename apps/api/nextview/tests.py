@@ -1,2 +1,36 @@
+from django.test import SimpleTestCase
+from django.urls import resolve
+from django_nextjs.proxy import NextJSProxyView
 
-# Create your tests here.
+from .views import routeall
+
+
+class StorefrontRouteTests(SimpleTestCase):
+    """Every storefront page must be proxied instead of hitting Django's 404."""
+
+    def test_storefront_pages_resolve_to_the_next_proxy(self):
+        for path in (
+            "/",
+            "/products",
+            "/products/example-product",
+            "/cart",
+            "/checkout",
+            "/account",
+            "/login-register",
+            "/verify-payment",
+            "/order",
+            "/about",
+            "/contact",
+            "/privacy",
+            "/terms",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(resolve(path).func, routeall)
+
+    def test_public_favicon_is_proxied(self):
+        self.assertEqual(resolve("/favicon.svg").func.view_class, NextJSProxyView)
+
+    def test_backoffice_pages_still_resolve_to_the_next_proxy(self):
+        for path in ("/store", "/store/dashboard", "/store/products"):
+            with self.subTest(path=path):
+                self.assertEqual(resolve(path).func, routeall)

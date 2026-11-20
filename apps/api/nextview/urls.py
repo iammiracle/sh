@@ -16,6 +16,11 @@ urlpatterns = [
     path("checkout", routeall, name="checkout"),
     path("account", routeall, name="account"),
     path("login-register", routeall, name="login-register"),
+    path("order", routeall, name="order"),
+    path("about", routeall, name="about"),
+    path("contact", routeall, name="contact"),
+    path("privacy", routeall, name="privacy"),
+    path("terms", routeall, name="terms"),
     path(
         "password/reset/<str:string>/<str:token>",
         routeall,
@@ -51,4 +56,5 @@ urlpatterns = [
         r"^(?:_next|__nextjs|next|store/_next|store/__next|static-assets).*$",
         NextJSProxyView.as_view(),
     ),
+    re_path(r"^favicon\.svg$", NextJSProxyView.as_view()),
 ]
