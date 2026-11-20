@@ -5,6 +5,13 @@ mutation REFRESHTOKEN($input: String!) {
   }
 }
 
+mutation EXCHANGEAUTHCODE($code: String!) {
+  exchangeAuthCode(code: $code) {
+    token
+    refreshToken
+  }
+}
+
 query GETME {
   myUserInfo {
     id

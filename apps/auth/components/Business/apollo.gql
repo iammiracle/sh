@@ -1,6 +1,7 @@
 mutation REGISTER_BUSINESS($input: CreateStoreInput!) {
    createStore(input: $input) {
     ok
+    authCode
     errors {
       messages
       field

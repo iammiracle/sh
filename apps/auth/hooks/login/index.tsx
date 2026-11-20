@@ -59,7 +59,7 @@ export const useLogin = () => {
 
         location.href = (data.tokenAuth.user?.stores?.[0]?.domains?.[0]?.url +
           "/store/auth/" +
-          data.tokenAuth.refreshToken) as string;
+          data.tokenAuth.authCode) as string;
       }
     },
   });

@@ -1,9 +1,7 @@
 import Message from "@/components/common/Message";
 import { useRegister_BusinessMutation } from "@/graphql/shgraphql/schema";
-import { useAppSelector } from "@/redux/hooks/hooks";
 
 export const useCreateStore = () => {
-  const refreshToken = useAppSelector((state) => state.auth.refreshToken);
   const [createStore, { loading, data }] = useRegister_BusinessMutation({
     onError: (error) => {
       Message.error(error.message);
@@ -17,7 +15,7 @@ export const useCreateStore = () => {
 
         location.href = (data.createStore.store?.domains![0]!.url +
           "/store/auth/" +
-          refreshToken) as string;
+          data.createStore.authCode) as string;
       }
     },
   });

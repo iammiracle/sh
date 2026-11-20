@@ -4617,6 +4617,30 @@ export function useRefreshtokenMutation(baseOptions?: Apollo.MutationHookOptions
 export type RefreshtokenMutationHookResult = ReturnType<typeof useRefreshtokenMutation>;
 export type RefreshtokenMutationResult = Apollo.MutationResult<RefreshtokenMutation>;
 export type RefreshtokenMutationOptions = Apollo.BaseMutationOptions<RefreshtokenMutation, RefreshtokenMutationVariables>;
+
+export type ExchangeauthcodeMutationVariables = Exact<{
+  code: Scalars['String'];
+}>;
+
+export type ExchangeauthcodeMutation = { __typename?: 'Mutation', exchangeAuthCode?: { __typename?: 'ExchangeAuthCode', token: string, refreshToken: string } | null };
+
+export const ExchangeauthcodeDocument = gql`
+    mutation EXCHANGEAUTHCODE($code: String!) {
+  exchangeAuthCode(code: $code) {
+    token
+    refreshToken
+  }
+}
+    `;
+export type ExchangeauthcodeMutationFn = Apollo.MutationFunction<ExchangeauthcodeMutation, ExchangeauthcodeMutationVariables>;
+
+export function useExchangeauthcodeMutation(baseOptions?: Apollo.MutationHookOptions<ExchangeauthcodeMutation, ExchangeauthcodeMutationVariables>) {
+        const options = {...defaultOptions, ...baseOptions}
+        return Apollo.useMutation<ExchangeauthcodeMutation, ExchangeauthcodeMutationVariables>(ExchangeauthcodeDocument, options);
+      }
+export type ExchangeauthcodeMutationHookResult = ReturnType<typeof useExchangeauthcodeMutation>;
+export type ExchangeauthcodeMutationResult = Apollo.MutationResult<ExchangeauthcodeMutation>;
+export type ExchangeauthcodeMutationOptions = Apollo.BaseMutationOptions<ExchangeauthcodeMutation, ExchangeauthcodeMutationVariables>;
 export const GetmeDocument = gql`
     query GETME {
   myUserInfo {

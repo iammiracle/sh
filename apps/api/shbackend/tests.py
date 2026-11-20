@@ -24,6 +24,7 @@ from payment.flutterwave import (
     verify_flutterwave_transaction,
 )
 from payment.views import flutterwave_webhook
+from shbackend.auth_exchange import consume_auth_code, issue_auth_code
 from shbackend.celery import app as celery_app
 from shbackend.middleware import AuthCheckIat, HealthCheckMiddleware
 from shbackend.schema import schema
@@ -299,6 +300,19 @@ class StoreDeletionProtectionTests(SimpleTestCase):
         owner_field = Store._meta.get_field("owner")
         self.assertIs(owner_field.remote_field.on_delete, models.PROTECT)
         self.assertFalse(Store.auto_drop_schema)
+
+
+class AuthExchangeCodeTests(SimpleTestCase):
+    def test_code_is_single_use_and_rejects_replay(self):
+        code = issue_auth_code(42)
+        self.assertIsNotNone(code)
+        self.assertEqual(consume_auth_code(code), 42)
+        # Replaying the same code must fail
+        self.assertIsNone(consume_auth_code(code))
+
+    def test_unknown_or_empty_code_returns_none(self):
+        self.assertIsNone(consume_auth_code(""))
+        self.assertIsNone(consume_auth_code("nonexistent-code"))
 
 
 class GraphQLDocumentContractTests(SimpleTestCase):

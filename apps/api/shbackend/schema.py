@@ -5,6 +5,10 @@ import datetime
 
 import graphene
 import graphql_jwt
+from graphql_jwt.exceptions import PermissionDenied
+from graphql_jwt.refresh_token.shortcuts import create_refresh_token
+from graphql_jwt.shortcuts import get_token
+from graphql_jwt.utils import jwt_payload
 
 from account.models import User
 from account.schema import AccountMutation, AccountQuery, UserType, account_types
@@ -19,6 +23,7 @@ from payment.schema import (
     payout_types,
 )
 from product.schema import ProductMutation, ProductQuery, product_types
+from shbackend.auth_exchange import consume_auth_code, issue_auth_code
 from shipping.schema import ShippingMutation, ShippingQuery, shipping_types
 from tenant.schema import StoreMutation, StoreQuery, tenant_types
 
@@ -47,10 +52,16 @@ def update_last_jwt_iat(user: User, last_jwt_iat: datetime.datetime) -> None:
 
 class CustomJSONWebToken(graphql_jwt.JSONWebTokenMutation):
     user = graphene.Field(UserType)
+    auth_code = graphene.String(
+        description="Short-lived, single-use exchange code for cross-subdomain SSO."
+    )
 
     @classmethod
     def resolve(cls, root, info, **kwargs):
-        return cls(user=info.context.user)
+        return cls(
+            user=info.context.user,
+            auth_code=issue_auth_code(info.context.user.id),
+        )
 
     @classmethod
     def mutate(cls, root, info, **kwargs):
@@ -80,6 +91,46 @@ class CustomRefresh(graphql_jwt.Refresh):
         return result
 
 
+class ExchangeAuthCode(graphene.Mutation):
+    """
+    Exchange a short-lived, single-use authCode (issued by tokenAuth or
+    createStore) for a fresh JWT access token and refresh token.
+    """
+
+    class Arguments:
+        code = graphene.String(required=True)
+
+    token = graphene.String(required=True)
+    refresh_token = graphene.String(required=True)
+    user = graphene.Field(UserType)
+
+    @classmethod
+    def mutate(cls, root, info, code: str):
+        user_id = consume_auth_code(code)
+        if user_id is None:
+            raise PermissionDenied("Invalid or expired exchange code")
+
+        try:
+            user = User.objects.get(id=user_id, is_active=True)
+        except User.DoesNotExist as exc:
+            raise PermissionDenied("Invalid or expired exchange code") from exc
+
+        payload = jwt_payload(user, info.context)
+        token = get_token(user, info.context)
+        refresh = create_refresh_token(user)
+        update_last_jwt_iat(
+            user,
+            datetime.datetime.fromtimestamp(
+                payload["origIat"], tz=datetime.timezone.utc
+            ),
+        )
+        return cls(
+            token=token,
+            refresh_token=str(refresh),
+            user=user,
+        )
+
+
 class Mutation(
     AccountMutation,
     OrderMutation,
@@ -94,6 +145,7 @@ class Mutation(
     token_auth = CustomJSONWebToken.Field()
     verify_token = graphql_jwt.Verify.Field()
     refresh_token = CustomRefresh.Field()
+    exchange_auth_code = ExchangeAuthCode.Field()
 
 
 schema = graphene.Schema(

@@ -3,6 +3,7 @@ mutation LOGIN($email: String!, $password: String!) {
     token
     refreshToken
     refreshExpiresIn
+    authCode
     payload
     user {
       id

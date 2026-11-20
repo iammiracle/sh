@@ -308,6 +308,25 @@ EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
 FROM_EMAIL = env("FROM_EMAIL", default="noreply@sellhustle.local")
 
 # ------------------------------------------------------------------------------
+# Cache (Redis in production for shared cross-worker auth exchange codes;
+# LocMemCache by default in local DEBUG mode)
+# ------------------------------------------------------------------------------
+REDIS_CACHE_URL = env("REDIS_CACHE_URL", default="")
+if REDIS_CACHE_URL or not DEBUG:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_CACHE_URL or env("CELERY_BROKER_URL"),
+        }
+    }
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        }
+    }
+
+# ------------------------------------------------------------------------------
 # Celery (read via namespace='CELERY' in shbackend/celery.py)
 # ------------------------------------------------------------------------------
 CELERY_BROKER_URL = env("CELERY_BROKER_URL")

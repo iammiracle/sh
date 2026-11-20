@@ -1,15 +1,14 @@
 import Message from '@/components/Common/Message'
 import {
-  useGetmeLazyQuery,
-  useRefreshtokenMutation
+  useExchangeauthcodeMutation,
+  useGetmeLazyQuery
 } from '@/graphql/generated/schema'
+import { SETTOKENS, SETUSER } from '@/redux/auth/auth.reducer'
 import { useAppDispatch } from '@/redux/hooks/hooks'
-import { useEffect, useRef, useState } from 'react'
-import { SETUSER, SETTOKENS } from '@/redux/auth/auth.reducer'
 import { useRouter } from 'next/router'
+import { useEffect, useRef, useState } from 'react'
 
 const Auth = () => {
-  //  Shared loading state for the two operations
   const [loading, setLoading] = useState<boolean>(false)
   const ref = useRef(false)
   const router = useRouter()
@@ -39,23 +38,23 @@ const Auth = () => {
       }
     }
   })
-  const [refreshToken] = useRefreshtokenMutation({
+
+  const [exchangeAuthCode] = useExchangeauthcodeMutation({
     onError: () => {
       setLoading(false)
-
       window.location.href = process.env.NEXT_PUBLIC_AUTH_URL + '/login'
     },
     onCompleted: (data) => {
-      if (data.refreshToken) {
+      if (data.exchangeAuthCode) {
         dispatch(
           SETTOKENS({
-            accessToken: data.refreshToken.token,
-            refreshToken: data.refreshToken.refreshToken
+            accessToken: data.exchangeAuthCode.token,
+            refreshToken: data.exchangeAuthCode.refreshToken
           })
         )
         localStorage.setItem(
           'store:refreshToken',
-          data.refreshToken.refreshToken
+          data.exchangeAuthCode.refreshToken
         )
         getMe()
       } else {
@@ -66,9 +65,11 @@ const Auth = () => {
 
   useEffect(() => {
     if (!ref.current) {
-      if (window.location.href.split('/auth/')[1]) {
-        const sessionToken = window.location.href.split('/auth/')[1]
-        refreshToken({ variables: { input: sessionToken } })
+      const code = window.location.pathname.split('/auth/')[1]
+      if (code) {
+        // Scrub the single-use code from the browser address bar immediately
+        window.history.replaceState({}, '', '/store/auth')
+        exchangeAuthCode({ variables: { code } })
         setLoading(true)
       } else {
         window.location.href = process.env.NEXT_PUBLIC_AUTH_URL + '/login'
@@ -81,7 +82,7 @@ const Auth = () => {
 
   useEffect(() => {
     if (loading) {
-      Message.loading('Login you in. Just a sec!', 'authenticationLoader')
+      Message.loading('Logging you in. Just a sec!', 'authenticationLoader')
     } else {
       Message.destroy('authenticationLoader')
     }

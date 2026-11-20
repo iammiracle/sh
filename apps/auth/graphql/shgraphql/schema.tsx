@@ -3157,7 +3157,7 @@ export type Register_BusinessMutationVariables = Exact<{
 }>;
 
 
-export type Register_BusinessMutation = { __typename?: 'Mutation', createStore?: { __typename?: 'CreateStore', ok?: boolean | null, errors?: Array<{ __typename?: 'CustomErrorType', messages: string, field: string } | null> | null, store?: { __typename?: 'StoreType', uuid: any, name?: string | null, domains?: Array<{ __typename?: 'DomainType', domain: string, url?: string | null } | null> | null } | null } | null };
+export type Register_BusinessMutation = { __typename?: 'Mutation', createStore?: { __typename?: 'CreateStore', ok?: boolean | null, authCode?: string | null, errors?: Array<{ __typename?: 'CustomErrorType', messages: string, field: string } | null> | null, store?: { __typename?: 'StoreType', uuid: any, name?: string | null, domains?: Array<{ __typename?: 'DomainType', domain: string, url?: string | null } | null> | null } | null } | null };
 
 export type PhonenumberverificationMutationVariables = Exact<{
   code: Scalars['String'];
@@ -3184,7 +3184,7 @@ export type LoginMutationVariables = Exact<{
 }>;
 
 
-export type LoginMutation = { __typename?: 'Mutation', tokenAuth?: { __typename?: 'CustomJSONWebToken', token: string, refreshToken: string, refreshExpiresIn: number, payload: any, user?: { __typename?: 'UserType', id: string, firstName: string, lastName: string, dateJoined: any, email: string, phoneVerified: boolean, phoneNumber?: string | null, stores?: Array<{ __typename?: 'StoreType', id: string, name?: string | null, domains?: Array<{ __typename?: 'DomainType', id: string, domain: string, isPrimary: boolean, url?: string | null } | null> | null } | null> | null } | null } | null };
+export type LoginMutation = { __typename?: 'Mutation', tokenAuth?: { __typename?: 'CustomJSONWebToken', token: string, refreshToken: string, refreshExpiresIn: number, authCode?: string | null, payload: any, user?: { __typename?: 'UserType', id: string, firstName: string, lastName: string, dateJoined: any, email: string, phoneVerified: boolean, phoneNumber?: string | null, stores?: Array<{ __typename?: 'StoreType', id: string, name?: string | null, domains?: Array<{ __typename?: 'DomainType', id: string, domain: string, isPrimary: boolean, url?: string | null } | null> | null } | null> | null } | null } | null };
 
 export type Create_UserMutationVariables = Exact<{
   input: CreateUserInput;
@@ -3198,6 +3198,7 @@ export const Register_BusinessDocument = gql`
     mutation REGISTER_BUSINESS($input: CreateStoreInput!) {
   createStore(input: $input) {
     ok
+    authCode
     errors {
       messages
       field
@@ -3355,6 +3356,7 @@ export const LoginDocument = gql`
     token
     refreshToken
     refreshExpiresIn
+    authCode
     payload
     user {
       id

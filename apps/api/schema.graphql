@@ -2188,6 +2188,12 @@ type Mutation {
   tokenAuth(email: String!, password: String!): CustomJSONWebToken
   verifyToken(token: String): Verify
   refreshToken(refreshToken: String): CustomRefresh
+
+  """
+  Exchange a short-lived, single-use authCode (issued by tokenAuth or
+  createStore) for a fresh JWT access token and refresh token.
+  """
+  exchangeAuthCode(code: String!): ExchangeAuthCode
 }
 
 type CreateEmailSubscriber {
@@ -2287,6 +2293,9 @@ type CreateStore {
   """May contain more than one error for same field."""
   errors: [CustomErrorType]
   store: StoreType
+
+  """Short-lived, single-use exchange code for cross-subdomain SSO."""
+  authCode: String
 }
 
 """Input for creating a new merchant store."""
@@ -3192,6 +3201,9 @@ type CustomJSONWebToken {
   payload: GenericScalar!
   refreshExpiresIn: Int!
   user: UserType
+
+  """Short-lived, single-use exchange code for cross-subdomain SSO."""
+  authCode: String
   token: String!
   refreshToken: String!
 }
@@ -3212,4 +3224,14 @@ type CustomRefresh {
   refreshExpiresIn: Int!
   token: String!
   refreshToken: String!
+}
+
+"""
+Exchange a short-lived, single-use authCode (issued by tokenAuth or
+createStore) for a fresh JWT access token and refresh token.
+"""
+type ExchangeAuthCode {
+  token: String!
+  refreshToken: String!
+  user: UserType
 }

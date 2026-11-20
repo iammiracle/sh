@@ -14,6 +14,7 @@ from account.tasks import send_email_confirmation
 from account.utils import create_confirm_email_link
 from common.mutation import BaseMutation
 from common.types import CustomErrorType
+from shbackend.auth_exchange import issue_auth_code
 from tenant.models import Store
 from tenant.schema.input import CreateStoreInput, UpdateStoreInput
 from tenant.schema.types import StoreType
@@ -25,6 +26,9 @@ class CreateStore(BaseMutation):
         input = CreateStoreInput(required=True)
 
     store = graphene.Field(StoreType)
+    auth_code = graphene.String(
+        description="Short-lived, single-use exchange code for cross-subdomain SSO."
+    )
 
     @classmethod
     @login_required
@@ -44,7 +48,7 @@ class CreateStore(BaseMutation):
                 user.get_full_name(),
                 create_confirm_email_link(user, info),
             )
-            return cls(ok=True, store=store)
+            return cls(ok=True, store=store, auth_code=issue_auth_code(user.id))
 
         errors = CustomErrorType.from_errors(serializer.errors)
         return cls(errors=errors)

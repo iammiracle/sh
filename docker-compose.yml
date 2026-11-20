@@ -114,6 +114,10 @@ services:
     build:
       context: .
       dockerfile: apps/auth/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000/graphql/}
+        NEXT_PUBLIC_AUTH_URL: ${NEXT_PUBLIC_AUTH_URL:-http://localhost:3001}
+        NEXT_PUBLIC_MARKETING_URL: ${NEXT_PUBLIC_MARKETING_URL:-http://localhost:3000}
     restart: unless-stopped
     ports:
       - "3001:8080"   # host:container (nginx-unprivileged listens on 8080)
