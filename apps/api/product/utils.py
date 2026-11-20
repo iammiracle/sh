@@ -3,7 +3,6 @@ Product utils
 """
 import itertools
 import re
-
 from typing import Type
 
 from django.db.models import Model, QuerySet

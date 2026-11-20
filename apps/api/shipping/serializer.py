@@ -1,12 +1,8 @@
 
-from functools import reduce
-from typing import List
 
-from django.db.models import Count, QuerySet
-from django.utils.html import escape
-from measurement.measures import Weight
-from shipping.models import Shipping
 from rest_framework import serializers
+
+from shipping.models import Shipping
 
 
 class ShippingSerializers(serializers.ModelSerializer):

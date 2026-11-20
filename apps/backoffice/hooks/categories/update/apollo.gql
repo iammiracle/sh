@@ -27,7 +27,6 @@ query GETCATEGORYBYUUID($uuid: UUID!) {
     slug
     imagekitUrl
     imageAlt
-    privateMetadata
     description
     seoDescription
     seoTitle

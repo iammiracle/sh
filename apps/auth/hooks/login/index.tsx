@@ -20,9 +20,9 @@ export const useLogin = () => {
             accessToken: data.tokenAuth.token,
             refreshToken: data.tokenAuth.refreshToken,
             tenants:
-              data.tokenAuth.user?.tenants.map((tenant) => ({
-                id: tenant.id,
-                businessName: tenant.businessName || "",
+              data.tokenAuth.user?.stores?.map((store) => ({
+                id: store?.id || "",
+                businessName: store?.name || "",
               })) || [],
             domains: "",
             userDetails: {
@@ -49,7 +49,7 @@ export const useLogin = () => {
           return;
         }
         if (
-          data.tokenAuth.user?.tenants.length === 0 &&
+          (data.tokenAuth.user?.stores?.length || 0) === 0 &&
           data.tokenAuth.user?.phoneVerified
         ) {
           router.replace("/business");
@@ -57,7 +57,7 @@ export const useLogin = () => {
         }
         Message({ value: "Login successful", type: "SUCCESS" });
 
-        location.href = (data.tokenAuth.user.tenants[0].domains[0].url +
+        location.href = (data.tokenAuth.user?.stores?.[0]?.domains?.[0]?.url +
           "/store/auth/" +
           data.tokenAuth.refreshToken) as string;
       }

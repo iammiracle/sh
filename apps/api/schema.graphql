@@ -1,0 +1,3215 @@
+"""
+Global User type with explicit allowlist: excludes password, nin, notes,
+last_jwt_iat, refresh_tokens, and cross-tenant reverse relations.
+"""
+type UserType {
+  id: ID!
+  lastLogin: DateTime
+  firstName: String!
+  lastName: String!
+  dateJoined: DateTime!
+  email: String!
+  phoneNumber: String
+  userType: String
+  phoneVerified: Boolean!
+  emailVerified: Boolean!
+  uuid: UUID!
+  timezone: String
+  dateFormat: String
+  language: String
+  stores: [StoreType]
+  customer: CustomerType
+  addressSet: [AddressType!]!
+  orders: [OrderType!]!
+}
+
+"""
+The `DateTime` scalar type represents a DateTime
+value as specified by
+[iso8601](https://en.wikipedia.org/wiki/ISO_8601).
+"""
+scalar DateTime
+
+"""
+Leverages the internal Python implementation of UUID (uuid.UUID) to provide native UUID objects
+in fields, resolvers and input.
+"""
+scalar UUID
+
+type AddressType {
+  id: ID!
+  uuid: UUID!
+  streetAddress: String!
+  city: String!
+  postalCode: String!
+  country: Country
+  countryArea: String!
+  phone: String!
+  state: String
+  addressType: String
+  addressLine: String
+  user: UserType
+}
+
+type Country {
+  """Country name"""
+  name: String
+
+  """ISO 3166-1 two character country code"""
+  code: String
+
+  """ISO 3166-1 three character country code"""
+  alpha3: String
+
+  """ISO 3166-1 numeric country code"""
+  numeric: Int
+
+  """International Olympic Committee country code"""
+  iocCode: String
+}
+
+type CustomerType {
+  id: ID!
+  uuid: UUID!
+  email: String!
+  firstName: String!
+  lastName: String!
+  phoneNumber: String
+  notes: String
+  createdAt: DateTime!
+  lastUnfulfilledOrder: OrderType
+  lastOrder: OrderType
+  lastTenOrders: [OrderType]
+  addressSet: [AddressType!]!
+}
+
+"""Order Type"""
+type OrderType {
+  id: ID!
+  uuid: UUID!
+  number: String!
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  status: OrderOrderStatusChoices!
+  user: UserType
+  customer: CustomerType
+  languageCode: OrderOrderLanguageCodeChoices
+  trackingId: String
+  billingAddress: AddressType
+  shippingAddress: AddressType
+  shipping: ShippingType
+  userEmail: String!
+  original: OrderType
+  currency: String!
+  displayGrossPrices: Boolean!
+  customerNote: String!
+  weight: MeasurementType
+  totalPrice: Decimal!
+  payments: [PaymentType!]!
+  orderSet: [OrderType!]!
+  lines: [OrderLineType!]!
+}
+
+"""An enumeration."""
+enum OrderOrderStatusChoices {
+  """Draft"""
+  DRAFT
+
+  """Confirmed"""
+  CONFIRMED
+
+  """Packed"""
+  PACKED
+
+  """Shipped"""
+  SHIPPED
+
+  """Delivered"""
+  DELIVERED
+
+  """Returned"""
+  RETURNED
+
+  """Canceled"""
+  CANCELED
+}
+
+"""An enumeration."""
+enum OrderOrderLanguageCodeChoices {
+  """Afrikaans"""
+  AF
+
+  """Arabic"""
+  AR
+
+  """Algerian Arabic"""
+  AR_DZ
+
+  """Asturian"""
+  AST
+
+  """Azerbaijani"""
+  AZ
+
+  """Bulgarian"""
+  BG
+
+  """Belarusian"""
+  BE
+
+  """Bengali"""
+  BN
+
+  """Breton"""
+  BR
+
+  """Bosnian"""
+  BS
+
+  """Catalan"""
+  CA
+
+  """Central Kurdish (Sorani)"""
+  CKB
+
+  """Czech"""
+  CS
+
+  """Welsh"""
+  CY
+
+  """Danish"""
+  DA
+
+  """German"""
+  DE
+
+  """Lower Sorbian"""
+  DSB
+
+  """Greek"""
+  EL
+
+  """English"""
+  EN
+
+  """Australian English"""
+  EN_AU
+
+  """British English"""
+  EN_GB
+
+  """Esperanto"""
+  EO
+
+  """Spanish"""
+  ES
+
+  """Argentinian Spanish"""
+  ES_AR
+
+  """Colombian Spanish"""
+  ES_CO
+
+  """Mexican Spanish"""
+  ES_MX
+
+  """Nicaraguan Spanish"""
+  ES_NI
+
+  """Venezuelan Spanish"""
+  ES_VE
+
+  """Estonian"""
+  ET
+
+  """Basque"""
+  EU
+
+  """Persian"""
+  FA
+
+  """Finnish"""
+  FI
+
+  """French"""
+  FR
+
+  """Frisian"""
+  FY
+
+  """Irish"""
+  GA
+
+  """Scottish Gaelic"""
+  GD
+
+  """Galician"""
+  GL
+
+  """Hebrew"""
+  HE
+
+  """Hindi"""
+  HI
+
+  """Croatian"""
+  HR
+
+  """Upper Sorbian"""
+  HSB
+
+  """Haitian Creole"""
+  HT
+
+  """Hungarian"""
+  HU
+
+  """Armenian"""
+  HY
+
+  """Interlingua"""
+  IA
+
+  """Indonesian"""
+  ID
+
+  """Igbo"""
+  IG
+
+  """Ido"""
+  IO
+
+  """Icelandic"""
+  IS
+
+  """Italian"""
+  IT
+
+  """Japanese"""
+  JA
+
+  """Georgian"""
+  KA
+
+  """Kabyle"""
+  KAB
+
+  """Kazakh"""
+  KK
+
+  """Khmer"""
+  KM
+
+  """Kannada"""
+  KN
+
+  """Korean"""
+  KO
+
+  """Kyrgyz"""
+  KY
+
+  """Luxembourgish"""
+  LB
+
+  """Lithuanian"""
+  LT
+
+  """Latvian"""
+  LV
+
+  """Macedonian"""
+  MK
+
+  """Malayalam"""
+  ML
+
+  """Mongolian"""
+  MN
+
+  """Marathi"""
+  MR
+
+  """Malay"""
+  MS
+
+  """Burmese"""
+  MY
+
+  """Norwegian Bokmål"""
+  NB
+
+  """Nepali"""
+  NE
+
+  """Dutch"""
+  NL
+
+  """Norwegian Nynorsk"""
+  NN
+
+  """Ossetic"""
+  OS
+
+  """Punjabi"""
+  PA
+
+  """Polish"""
+  PL
+
+  """Portuguese"""
+  PT
+
+  """Brazilian Portuguese"""
+  PT_BR
+
+  """Romanian"""
+  RO
+
+  """Russian"""
+  RU
+
+  """Slovak"""
+  SK
+
+  """Slovenian"""
+  SL
+
+  """Albanian"""
+  SQ
+
+  """Serbian"""
+  SR
+
+  """Serbian Latin"""
+  SR_LATN
+
+  """Swedish"""
+  SV
+
+  """Swahili"""
+  SW
+
+  """Tamil"""
+  TA
+
+  """Telugu"""
+  TE
+
+  """Tajik"""
+  TG
+
+  """Thai"""
+  TH
+
+  """Turkmen"""
+  TK
+
+  """Turkish"""
+  TR
+
+  """Tatar"""
+  TT
+
+  """Udmurt"""
+  UDM
+
+  """Uyghur"""
+  UG
+
+  """Ukrainian"""
+  UK
+
+  """Urdu"""
+  UR
+
+  """Uzbek"""
+  UZ
+
+  """Vietnamese"""
+  VI
+
+  """Simplified Chinese"""
+  ZH_HANS
+
+  """Traditional Chinese"""
+  ZH_HANT
+}
+
+"""Measurement input"""
+type MeasurementType {
+  measurement: Float
+  unit: UnitsEnum
+}
+
+enum UnitsEnum {
+  """Centimeter"""
+  CM
+
+  """Meter"""
+  M
+
+  """Kilometers"""
+  KM
+
+  """Feet"""
+  FT
+
+  """Yard"""
+  YD
+
+  """Inch"""
+  INCH
+
+  """Square centimeters"""
+  SQ_CM
+
+  """Square meters"""
+  SQ_M
+
+  """Square kilometers"""
+  SQ_KM
+
+  """Square feet"""
+  SQ_FT
+
+  """Square yards"""
+  SQ_YD
+
+  """Square inches"""
+  SQ_INCH
+
+  """Cubic millimeter"""
+  CUBIC_MILLIMETER
+
+  """Cubic centimeter"""
+  CUBIC_CENTIMETER
+
+  """Cubic decimeter"""
+  CUBIC_DECIMETER
+
+  """Cubic meter"""
+  CUBIC_METER
+
+  """Liter"""
+  LITER
+
+  """Cubic foot"""
+  CUBIC_FOOT
+
+  """Cubic inch"""
+  CUBIC_INCH
+
+  """Cubic yard"""
+  CUBIC_YARD
+
+  """Quart"""
+  QT
+
+  """Pint"""
+  PINT
+
+  """Fluid ounce"""
+  FL_OZ
+
+  """Acre inch"""
+  ACRE_IN
+
+  """Acre feet"""
+  ACRE_FT
+
+  """Gram"""
+  G
+
+  """Pound"""
+  LB
+
+  """Ounce"""
+  OZ
+
+  """kg"""
+  KG
+
+  """Tonne"""
+  TONNE
+}
+
+"""The `Decimal` scalar type represents a python Decimal."""
+scalar Decimal
+
+"""Order Line Type"""
+type OrderLineType {
+  uuid: UUID!
+  createdAt: DateTime!
+  order: OrderType!
+  product: ProductGraphqlType
+  quantity: Int!
+  quantityDelivered: Int!
+  quantityInvoiced: Int!
+  currency: String!
+  taxRate: Decimal!
+  unitPrice: Decimal!
+  priceSubtotal: Decimal!
+  discount: Decimal!
+  discountType: OrderOrderLineDiscountTypeChoices!
+}
+
+"""An enumeration."""
+enum OrderOrderLineDiscountTypeChoices {
+  """fixed"""
+  FIXED
+
+  """%"""
+  PERCENTAGE
+}
+
+"""Payment type"""
+type PaymentType {
+  id: ID!
+  privateMetadata: JSONString
+  metadata: JSONString
+  uuid: UUID!
+  createdAt: DateTime!
+  modifiedAt: DateTime!
+  customer: CustomerType
+  total: Decimal!
+  capturedAmount: Decimal!
+  currency: String!
+  order: OrderType
+  paymentMethodType: PaymentPaymentPaymentMethodTypeChoices
+  extraData: String!
+  txRef: String
+  providerTransactionId: String
+  chargedAmount: Decimal!
+  appFee: Decimal!
+  merchantFee: Decimal!
+  status: PaymentPaymentStatusChoices!
+  narration: String
+}
+
+"""
+Allows use of a JSON String for input / output from the GraphQL schema.
+
+Use of this type is *not recommended* as you lose the benefits of having a defined, static
+schema (one of the key benefits of GraphQL).
+"""
+scalar JSONString
+
+"""An enumeration."""
+enum PaymentPaymentPaymentMethodTypeChoices {
+  """Card"""
+  CARD
+
+  """M Pesa"""
+  M_PESA
+
+  """Google Pay"""
+  GOOGLE_PAY
+
+  """Apple Pay"""
+  APPLE_PAY
+
+  """Uusd"""
+  USSD
+
+  """Mobile Money"""
+  MOBILE_MONEY
+
+  """Ach"""
+  ACH
+}
+
+"""An enumeration."""
+enum PaymentPaymentStatusChoices {
+  """Pending"""
+  PENDING
+
+  """Success"""
+  SUCCESS
+
+  """Failure"""
+  FAILURE
+}
+
+type PayoutType {
+  id: ID!
+  accountNumber: String
+  accountHolderName: String
+  accountBankCode: String
+  accountBankName: String
+  subAccountCode: String
+  subAccountId: String
+  accountCurrency: String
+  accountCountry: PaymentPayoutAccountCountryChoices
+  isPrimary: Boolean!
+  uuid: UUID!
+  createdOn: Date!
+}
+
+"""An enumeration."""
+enum PaymentPayoutAccountCountryChoices {
+  """Afghanistan"""
+  AF
+
+  """Åland Islands"""
+  AX
+
+  """Albania"""
+  AL
+
+  """Algeria"""
+  DZ
+
+  """American Samoa"""
+  AS
+
+  """Andorra"""
+  AD
+
+  """Angola"""
+  AO
+
+  """Anguilla"""
+  AI
+
+  """Antarctica"""
+  AQ
+
+  """Antigua and Barbuda"""
+  AG
+
+  """Argentina"""
+  AR
+
+  """Armenia"""
+  AM
+
+  """Aruba"""
+  AW
+
+  """Australia"""
+  AU
+
+  """Austria"""
+  AT
+
+  """Azerbaijan"""
+  AZ
+
+  """Bahamas (The)"""
+  BS
+
+  """Bahrain"""
+  BH
+
+  """Bangladesh"""
+  BD
+
+  """Barbados"""
+  BB
+
+  """Belarus"""
+  BY
+
+  """Belgium"""
+  BE
+
+  """Belize"""
+  BZ
+
+  """Benin"""
+  BJ
+
+  """Bermuda"""
+  BM
+
+  """Bhutan"""
+  BT
+
+  """Bolivia"""
+  BO
+
+  """Bonaire, Sint Eustatius and Saba"""
+  BQ
+
+  """Bosnia and Herzegovina"""
+  BA
+
+  """Botswana"""
+  BW
+
+  """Bouvet Island"""
+  BV
+
+  """Brazil"""
+  BR
+
+  """British Indian Ocean Territory"""
+  IO
+
+  """Brunei"""
+  BN
+
+  """Bulgaria"""
+  BG
+
+  """Burkina Faso"""
+  BF
+
+  """Burundi"""
+  BI
+
+  """Cabo Verde"""
+  CV
+
+  """Cambodia"""
+  KH
+
+  """Cameroon"""
+  CM
+
+  """Canada"""
+  CA
+
+  """Cayman Islands"""
+  KY
+
+  """Central African Republic"""
+  CF
+
+  """Chad"""
+  TD
+
+  """Chile"""
+  CL
+
+  """China"""
+  CN
+
+  """Christmas Island"""
+  CX
+
+  """Cocos (Keeling) Islands"""
+  CC
+
+  """Colombia"""
+  CO
+
+  """Comoros"""
+  KM
+
+  """Congo"""
+  CG
+
+  """Cook Islands"""
+  CK
+
+  """Costa Rica"""
+  CR
+
+  """Côte d'Ivoire"""
+  CI
+
+  """Croatia"""
+  HR
+
+  """Cuba"""
+  CU
+
+  """Curaçao"""
+  CW
+
+  """Cyprus"""
+  CY
+
+  """Czechia"""
+  CZ
+
+  """Democratic Republic of the Congo"""
+  CD
+
+  """Denmark"""
+  DK
+
+  """Djibouti"""
+  DJ
+
+  """Dominica"""
+  DM
+
+  """Dominican Republic"""
+  DO
+
+  """Ecuador"""
+  EC
+
+  """Egypt"""
+  EG
+
+  """El Salvador"""
+  SV
+
+  """Equatorial Guinea"""
+  GQ
+
+  """Eritrea"""
+  ER
+
+  """Estonia"""
+  EE
+
+  """Eswatini"""
+  SZ
+
+  """Ethiopia"""
+  ET
+
+  """Falkland Islands (Malvinas)"""
+  FK
+
+  """Faroe Islands"""
+  FO
+
+  """Fiji"""
+  FJ
+
+  """Finland"""
+  FI
+
+  """France"""
+  FR
+
+  """French Guiana"""
+  GF
+
+  """French Polynesia"""
+  PF
+
+  """French Southern Territories"""
+  TF
+
+  """Gabon"""
+  GA
+
+  """Gambia"""
+  GM
+
+  """Georgia"""
+  GE
+
+  """Germany"""
+  DE
+
+  """Ghana"""
+  GH
+
+  """Gibraltar"""
+  GI
+
+  """Greece"""
+  GR
+
+  """Greenland"""
+  GL
+
+  """Grenada"""
+  GD
+
+  """Guadeloupe"""
+  GP
+
+  """Guam"""
+  GU
+
+  """Guatemala"""
+  GT
+
+  """Guernsey"""
+  GG
+
+  """Guinea"""
+  GN
+
+  """Guinea-Bissau"""
+  GW
+
+  """Guyana"""
+  GY
+
+  """Haiti"""
+  HT
+
+  """Heard Island and McDonald Islands"""
+  HM
+
+  """Honduras"""
+  HN
+
+  """Hong Kong"""
+  HK
+
+  """Hungary"""
+  HU
+
+  """Iceland"""
+  IS
+
+  """India"""
+  IN
+
+  """Indonesia"""
+  ID
+
+  """Iran"""
+  IR
+
+  """Iraq"""
+  IQ
+
+  """Ireland"""
+  IE
+
+  """Isle of Man"""
+  IM
+
+  """Israel"""
+  IL
+
+  """Italy"""
+  IT
+
+  """Jamaica"""
+  JM
+
+  """Japan"""
+  JP
+
+  """Jersey"""
+  JE
+
+  """Jordan"""
+  JO
+
+  """Kazakhstan"""
+  KZ
+
+  """Kenya"""
+  KE
+
+  """Kiribati"""
+  KI
+
+  """Kuwait"""
+  KW
+
+  """Kyrgyzstan"""
+  KG
+
+  """Laos"""
+  LA
+
+  """Latvia"""
+  LV
+
+  """Lebanon"""
+  LB
+
+  """Lesotho"""
+  LS
+
+  """Liberia"""
+  LR
+
+  """Libya"""
+  LY
+
+  """Liechtenstein"""
+  LI
+
+  """Lithuania"""
+  LT
+
+  """Luxembourg"""
+  LU
+
+  """Macao"""
+  MO
+
+  """Madagascar"""
+  MG
+
+  """Malawi"""
+  MW
+
+  """Malaysia"""
+  MY
+
+  """Maldives"""
+  MV
+
+  """Mali"""
+  ML
+
+  """Malta"""
+  MT
+
+  """Marshall Islands"""
+  MH
+
+  """Martinique"""
+  MQ
+
+  """Mauritania"""
+  MR
+
+  """Mauritius"""
+  MU
+
+  """Mayotte"""
+  YT
+
+  """Mexico"""
+  MX
+
+  """Micronesia"""
+  FM
+
+  """Moldova"""
+  MD
+
+  """Monaco"""
+  MC
+
+  """Mongolia"""
+  MN
+
+  """Montenegro"""
+  ME
+
+  """Montserrat"""
+  MS
+
+  """Morocco"""
+  MA
+
+  """Mozambique"""
+  MZ
+
+  """Myanmar"""
+  MM
+
+  """Namibia"""
+  NA
+
+  """Naoero"""
+  NR
+
+  """Nepal"""
+  NP
+
+  """Netherlands"""
+  NL
+
+  """New Caledonia"""
+  NC
+
+  """New Zealand"""
+  NZ
+
+  """Nicaragua"""
+  NI
+
+  """Niger"""
+  NE
+
+  """Nigeria"""
+  NG
+
+  """Niue"""
+  NU
+
+  """Norfolk Island"""
+  NF
+
+  """North Korea"""
+  KP
+
+  """North Macedonia"""
+  MK
+
+  """Northern Mariana Islands"""
+  MP
+
+  """Norway"""
+  NO
+
+  """Oman"""
+  OM
+
+  """Pakistan"""
+  PK
+
+  """Palau"""
+  PW
+
+  """Palestine"""
+  PS
+
+  """Panama"""
+  PA
+
+  """Papua New Guinea"""
+  PG
+
+  """Paraguay"""
+  PY
+
+  """Peru"""
+  PE
+
+  """Philippines"""
+  PH
+
+  """Pitcairn"""
+  PN
+
+  """Poland"""
+  PL
+
+  """Portugal"""
+  PT
+
+  """Puerto Rico"""
+  PR
+
+  """Qatar"""
+  QA
+
+  """Réunion"""
+  RE
+
+  """Romania"""
+  RO
+
+  """Russia"""
+  RU
+
+  """Rwanda"""
+  RW
+
+  """Saint Barthélemy"""
+  BL
+
+  """Saint Helena"""
+  SH
+
+  """Saint Kitts and Nevis"""
+  KN
+
+  """Saint Lucia"""
+  LC
+
+  """Saint Martin (French part)"""
+  MF
+
+  """Saint Pierre and Miquelon"""
+  PM
+
+  """Saint Vincent and the Grenadines"""
+  VC
+
+  """Samoa"""
+  WS
+
+  """San Marino"""
+  SM
+
+  """Sao Tome and Principe"""
+  ST
+
+  """Saudi Arabia"""
+  SA
+
+  """Senegal"""
+  SN
+
+  """Serbia"""
+  RS
+
+  """Seychelles"""
+  SC
+
+  """Sierra Leone"""
+  SL
+
+  """Singapore"""
+  SG
+
+  """Sint Maarten (Dutch part)"""
+  SX
+
+  """Slovakia"""
+  SK
+
+  """Slovenia"""
+  SI
+
+  """Solomon Islands"""
+  SB
+
+  """Somalia"""
+  SO
+
+  """South Africa"""
+  ZA
+
+  """South Georgia"""
+  GS
+
+  """South Korea"""
+  KR
+
+  """South Sudan"""
+  SS
+
+  """Spain"""
+  ES
+
+  """Sri Lanka"""
+  LK
+
+  """Sudan"""
+  SD
+
+  """Suriname"""
+  SR
+
+  """Svalbard and Jan Mayen"""
+  SJ
+
+  """Sweden"""
+  SE
+
+  """Switzerland"""
+  CH
+
+  """Syria"""
+  SY
+
+  """Taiwan"""
+  TW
+
+  """Tajikistan"""
+  TJ
+
+  """Tanzania"""
+  TZ
+
+  """Thailand"""
+  TH
+
+  """Timor-Leste"""
+  TL
+
+  """Togo"""
+  TG
+
+  """Tokelau"""
+  TK
+
+  """Tonga"""
+  TO
+
+  """Trinidad and Tobago"""
+  TT
+
+  """Tunisia"""
+  TN
+
+  """Türkiye"""
+  TR
+
+  """Turkmenistan"""
+  TM
+
+  """Turks and Caicos Islands"""
+  TC
+
+  """Tuvalu"""
+  TV
+
+  """Uganda"""
+  UG
+
+  """Ukraine"""
+  UA
+
+  """United Arab Emirates"""
+  AE
+
+  """United Kingdom"""
+  GB
+
+  """United States Minor Outlying Islands"""
+  UM
+
+  """United States of America"""
+  US
+
+  """Uruguay"""
+  UY
+
+  """Uzbekistan"""
+  UZ
+
+  """Vanuatu"""
+  VU
+
+  """Vatican City"""
+  VA
+
+  """Venezuela"""
+  VE
+
+  """Vietnam"""
+  VN
+
+  """Virgin Islands (British)"""
+  VG
+
+  """Virgin Islands (U.S.)"""
+  VI
+
+  """Wallis and Futuna"""
+  WF
+
+  """Western Sahara"""
+  EH
+
+  """Yemen"""
+  YE
+
+  """Zambia"""
+  ZM
+
+  """Zimbabwe"""
+  ZW
+}
+
+"""
+The `Date` scalar type represents a Date
+value as specified by
+[iso8601](https://en.wikipedia.org/wiki/ISO_8601).
+"""
+scalar Date
+
+type TagType {
+  id: ID!
+  tag: String!
+}
+
+type CategoryType {
+  id: ID!
+  metadata: JSONString
+  seoTitle: String
+  seoDescription: String
+  name: String!
+  slug: String!
+  description: String
+  parent: CategoryType
+  imageAlt: String!
+  imagekitUrl: String!
+  imagekitFileid: String!
+  uuid: UUID!
+  children: [CategoryType!]!
+  productSet: [ProductGraphqlType!]!
+}
+
+"""
+Catalog Product type with explicit allowlist: excludes private_metadata,
+order_lines, stocknotification, productrate, and search_vector.
+"""
+type ProductGraphqlType {
+  id: ID!
+  metadata: JSONString
+  seoTitle: String
+  seoDescription: String
+  name: String!
+  description: String
+  slug: String!
+  category: CategoryType
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  chargeTaxes: Boolean!
+  rating: Float
+  price: Float
+  type: ProductProductTypeChoices!
+  imageAlt: String!
+  unit: ProductProductUnitChoices
+  searchDocument: String!
+  currencyCode: String!
+  sku: String
+  stock: Int!
+  tags: [TagType!]!
+  uuid: UUID!
+  collections: [CollectionType!]!
+  variants: [ProductVariantType!]!
+  media: [ProductMediaGraphql!]!
+  qtyOnHand: Float
+  averageRate: Float
+  ratings: [ProductRateType]
+  image: String
+  collectionproduct: [CollectionProductType!]!
+  productattributeline: ProductAttributeLineType
+}
+
+"""An enumeration."""
+enum ProductProductTypeChoices {
+  """Digital"""
+  DIGITAL
+
+  """Storable"""
+  STORABLE
+
+  """Consumable"""
+  CONSUMABLE
+
+  """Service"""
+  SERVICE
+}
+
+"""An enumeration."""
+enum ProductProductUnitChoices {
+  """Centimeter"""
+  CM
+
+  """Meter"""
+  M
+
+  """Kilometers"""
+  KM
+
+  """Feet"""
+  FT
+
+  """Yard"""
+  YD
+
+  """Inch"""
+  INCH
+
+  """Square centimeters"""
+  SQ_CM
+
+  """Square meters"""
+  SQ_M
+
+  """Square kilometers"""
+  SQ_KM
+
+  """Square feet"""
+  SQ_FT
+
+  """Square yards"""
+  SQ_YD
+
+  """Square inches"""
+  SQ_INCH
+
+  """Cubic millimeter"""
+  CUBIC_MILLIMETER
+
+  """Cubic centimeter"""
+  CUBIC_CENTIMETER
+
+  """Cubic decimeter"""
+  CUBIC_DECIMETER
+
+  """Cubic meter"""
+  CUBIC_METER
+
+  """Liter"""
+  LITER
+
+  """Cubic foot"""
+  CUBIC_FOOT
+
+  """Cubic inch"""
+  CUBIC_INCH
+
+  """Cubic yard"""
+  CUBIC_YARD
+
+  """Quart"""
+  QT
+
+  """Pint"""
+  PINT
+
+  """Fluid ounce"""
+  FL_OZ
+
+  """Acre inch"""
+  ACRE_IN
+
+  """Acre feet"""
+  ACRE_FT
+
+  """Gram"""
+  G
+
+  """Pound"""
+  LB
+
+  """Ounce"""
+  OZ
+
+  """kg"""
+  KG
+
+  """Tonne"""
+  TONNE
+}
+
+"""Public product rating (excludes customer PII traversal)."""
+type ProductRateType {
+  rate: Float!
+  comment: String
+  updatedAt: DateTime!
+}
+
+type PriceListType {
+  id: ID!
+  uuid: UUID!
+  name: String!
+  defaultCountry: Country
+}
+
+type CollectionProductType {
+  id: ID!
+  sortOrder: Int
+  uuid: UUID!
+  collection: CollectionType!
+  product: ProductGraphqlType!
+}
+
+type CollectionType {
+  id: ID!
+  metadata: JSONString
+  seoTitle: String
+  seoDescription: String
+  name: String!
+  slug: String!
+  products: [ProductGraphqlType!]!
+  backgroundImageAlt: String!
+  bgColor: String!
+  description: String
+  imagekitUrl: String!
+  imagekitFileid: String!
+  uuid: UUID!
+  collectionproduct: [CollectionProductType!]!
+}
+
+type ProductMediaGraphql {
+  id: ID!
+  sortOrder: Int
+  uuid: UUID!
+  alt: String!
+  type: ProductProductMediaTypeChoices!
+  imagekitUrl: String!
+  imagekitFileid: String!
+  image: String
+  product: ProductGraphqlType
+}
+
+"""An enumeration."""
+enum ProductProductMediaTypeChoices {
+  """An uploaded image or an URL to an image"""
+  IMAGE
+
+  """A URL to an external video"""
+  VIDEO
+}
+
+enum DistanceUnitsEnum {
+  """Centimeter"""
+  CM
+
+  """Meter"""
+  M
+
+  """Kilometers"""
+  KM
+
+  """Feet"""
+  FT
+
+  """Yard"""
+  YD
+
+  """Inch"""
+  INCH
+}
+
+enum AreaUnitsEnum {
+  """Square centimeters"""
+  SQ_CM
+
+  """Square meters"""
+  SQ_M
+
+  """Square kilometers"""
+  SQ_KM
+
+  """Square feet"""
+  SQ_FT
+
+  """Square yards"""
+  SQ_YD
+
+  """Square inches"""
+  SQ_INCH
+}
+
+enum VolumeUnitsEnum {
+  """Cubic millimeter"""
+  CUBIC_MILLIMETER
+
+  """Cubic centimeter"""
+  CUBIC_CENTIMETER
+
+  """Cubic decimeter"""
+  CUBIC_DECIMETER
+
+  """Cubic meter"""
+  CUBIC_METER
+
+  """Liter"""
+  LITER
+
+  """Cubic foot"""
+  CUBIC_FOOT
+
+  """Cubic inch"""
+  CUBIC_INCH
+
+  """Cubic yard"""
+  CUBIC_YARD
+
+  """Quart"""
+  QT
+
+  """Pint"""
+  PINT
+
+  """Fluid ounce"""
+  FL_OZ
+
+  """Acre inch"""
+  ACRE_IN
+
+  """Acre feet"""
+  ACRE_FT
+}
+
+enum WeightUnitsEnum {
+  """Gram"""
+  G
+
+  """Pound"""
+  LB
+
+  """Ounce"""
+  OZ
+
+  """kg"""
+  KG
+
+  """Tonne"""
+  TONNE
+}
+
+type AttributeType {
+  id: ID!
+  name: String!
+  values: [AttributeValueType!]!
+}
+
+type AttributeValueType {
+  id: ID!
+  attribute: AttributeType!
+  value: String!
+}
+
+type ProductAttributeLineType {
+  id: ID!
+  product: ProductGraphqlType!
+  attributeValues: [AttributeValueType!]!
+}
+
+type ProductVariantType {
+  id: ID!
+  product: ProductGraphqlType!
+  attributeValues: [AttributeValueType!]!
+  extraPrice: Float!
+  attributeLine: ProductAttributeLineType
+  media: [ProductMediaGraphql!]!
+}
+
+type DomainType {
+  id: ID!
+  domain: String!
+  isPrimary: Boolean!
+  url: String
+}
+
+type StoreType {
+  id: ID!
+  uuid: UUID!
+  name: String
+  businessEmail: String
+  phoneNumber: String
+  address: String
+  country: Country
+  city: String
+  state: String
+  street: String
+  postalZipCode: String
+  imagekitLogoUrl: String!
+  imagekitFaviconUrl: String!
+  homepageBannerImagekitUrl: String!
+  brandColor: String
+  homepageTexts: [String!]
+  openingHour: Time
+  closingHour: Time
+  twitterUrl: String
+  linkedinUrl: String
+  facebookUrl: String
+  instagramUrl: String
+  whatsappUrl: String
+  tiktokUrl: String
+  youtubeUrl: String
+  dateFormat: String
+  timezone: String
+  storeCurrency: String
+  unitSystem: String
+  defaultWeightUnit: String
+  domains: [DomainType]
+  tinVat: String
+  cacNumber: String
+}
+
+"""
+The `Time` scalar type represents a Time value as
+specified by
+[iso8601](https://en.wikipedia.org/wiki/ISO_8601).
+"""
+scalar Time
+
+type StoreMembershipType {
+  id: ID!
+  store: StoreType!
+  user: UserType!
+  role: TenantStoreMembershipRoleChoices!
+  createdAt: DateTime!
+}
+
+"""An enumeration."""
+enum TenantStoreMembershipRoleChoices {
+  """Owner"""
+  OWNER
+
+  """Admin"""
+  ADMIN
+
+  """Staff"""
+  STAFF
+}
+
+type ShippingType {
+  name: String!
+  uuid: UUID!
+  showEstimatedDeliveryDays: Boolean!
+  estimatedDeliveryDaysFrom: String
+  estimatedDeliveryDaysTo: String
+  price: Float
+  description: String
+  shippingRegion: String
+  shippingType: ShippingShippingShippingTypeChoices!
+  visibleOnCheckout: Boolean!
+  shipping: [OrderType!]!
+}
+
+"""An enumeration."""
+enum ShippingShippingShippingTypeChoices {
+  """Free"""
+  FREE
+
+  """Flat Rate"""
+  FLAT_RATE
+
+  """Pick Up"""
+  PICK_UP
+}
+
+type EmailSubscribersType {
+  id: ID!
+  name: String
+  email: String!
+}
+
+type StockNotificationType {
+  id: ID!
+  name: String
+  email: String!
+  product: ProductGraphqlType
+}
+
+type Query {
+  getEmailSubscribers: [EmailSubscribersType]
+  allStockNotification: [StockNotificationType]
+  allShipping: [ShippingType!]
+  getStoreInfo: StoreType
+  myStores: [StoreType]
+  getPayouts: [PayoutType!]
+  allCategories: [CategoryType!]
+
+  """Get category by id"""
+  getCategory(id: ID, uuid: UUID): CategoryType
+  allPriceList: [PriceListType!]
+
+  """Get price list by id"""
+  getPriceList(id: ID!, uuid: UUID): PriceListType
+  allProducts: [ProductGraphqlType!]
+
+  """Get product by id"""
+  getProduct(id: ID, uuid: UUID): ProductGraphqlType
+
+  """filter products by category or price"""
+  filterProducts(price: Float, category: UUID): [ProductGraphqlType]
+  allCollectionProduct: [CollectionProductType!]
+
+  """Get collection product by id"""
+  getCollectionProduct(id: ID, uuid: UUID): CollectionProductType
+  allCollection: [CollectionType!]
+
+  """Get collection by id"""
+  getCollection(id: ID, uuid: UUID): CollectionType
+  allProductMedia: [ProductMediaGraphql!]
+
+  """Get product media by id"""
+  getProductMedia(id: ID, uuid: UUID): ProductMediaGraphql
+  allAttributes: [AttributeType!]
+  allProductRatings: [ProductRateType!]
+  searchProduct(name: String!, perPage: Int = 20, page: Int = 1): [ProductGraphqlType!]
+  allOrders: [OrderType!]
+  myOrders: [OrderType!]
+
+  """Search order"""
+  searchOrder(
+    """Customer Email"""
+    email: String!
+
+    """Order Number"""
+    number: String!
+  ): [OrderType]
+
+  """Get order by id or uuid"""
+  getOrder(id: ID, uuid: UUID): OrderType
+  myOrderLines: [OrderLineType!]
+
+  """Get order line by id or uuid"""
+  getOrderLine(id: UUID, uuid: UUID): OrderLineType
+
+  """Get draft guest order by UUID"""
+  getGuestCustomerOrder(
+    uuid: UUID!
+
+    """Customer email for verification"""
+    email: String
+  ): OrderType
+  dashboardReport: OrderReportType
+  myPayments: [PaymentType!]
+
+  """Get payment by id or uuid"""
+  getPayment(id: ID, uuid: UUID): PaymentType
+  allPayments: [PaymentType!]
+
+  """Get currently logged user information"""
+  myUserInfo: UserType
+
+  """Get store customer users"""
+  getUsers: [UserType]
+
+  """Get store customer accounts"""
+  getCustomersAccounts: [UserType]
+
+  """Get customer account by id or uuid"""
+  getCustomerAccount(
+    """User id"""
+    id: ID
+
+    """User uuid"""
+    uuid: UUID
+  ): UserType
+
+  """Get my addresses"""
+  getMyAddresses: [AddressType]
+
+  """Get address by id or uuid"""
+  getAddress(
+    id: ID
+
+    """Address uuid"""
+    uuid: UUID
+  ): AddressType
+  getCountries: [Country]
+  getTimezones: [OptionType]
+  getLanguages: [OptionType]
+
+  """Get all store customers"""
+  getCustomers: [CustomerType]
+
+  """Get customer by id or uuid"""
+  getCustomer(
+    """Customer id"""
+    id: ID
+
+    """Customer uuid"""
+    uuid: UUID
+  ): CustomerType
+
+  """Get customer by email"""
+  getCustomerByEmail(
+    """Customer Email"""
+    email: String
+  ): CustomerType
+}
+
+type OrderReportType {
+  todayOrders: Int
+  todayRevenue: Float
+  totalCustomers: Int
+  todayCustomers: Int
+  totalCategories: Int
+  totalProducts: Int
+  todayProducts: Int
+  totalOrders: Int
+  todaySoldProducts: Int
+  recentOrders: [OrderType]
+  topSoldProducts: [SoldProductType]
+  orderStatics: OrderStaticsType
+  weekOrders: Int
+  weekRevenue: Float
+  weekCustomers: Int
+  weekTopSoldProducts: [SoldProductType]
+}
+
+type SoldProductType {
+  product: ProductGraphqlType
+  soldAmount: Int
+}
+
+type OrderStaticsType {
+  confirmed: Int
+  delivered: Int
+  cancelled: Int
+}
+
+type OptionType {
+  label: String
+  value: String
+}
+
+type Mutation {
+  """Subscribe to store"""
+  createEmailSubscribers(input: CreateEmailSubscribersInput): CreateEmailSubscriber
+
+  """Stock Notification"""
+  createStockNotification(input: StockNotificationInput): CreateStockNotification
+
+  """Delete Stock Notification"""
+  deleteStockNotification(id: ID!): DeleteStockNotification
+
+  """Delete Email Subscriber"""
+  deleteEmailSubscriber(id: ID!): DeleteEmailSubscriber
+  createShipping(input: ShippingInput!): CreateShipping
+  updateShipping(input: ShippingInput!, uuid: UUID!): UpdateShipping
+  deleteShipping(uuid: UUID!): DeleteShipping
+
+  """Create store"""
+  createStore(input: CreateStoreInput!): CreateStore
+
+  """Update store"""
+  updateStore(
+    input: UpdateStoreInput!
+
+    """Store UUID"""
+    storeId: UUID!
+  ): UpdateStore
+
+  """Deactivate store"""
+  deactivateStore(
+    """Store UUID"""
+    storeId: UUID!
+  ): DeactivateStore
+
+  """Delete store"""
+  deleteStore(
+    """Repeat the store name to confirm"""
+    confirmName: String!
+
+    """Store UUID"""
+    storeId: UUID!
+  ): DeleteStore
+  createCategory(input: CategoryInput!): CreateCategory
+  updateCategory(input: CategoryInput!, uuid: UUID!): UpdateCategory
+  deleteCategory(uuid: UUID!): DeleteCategory
+  createPriceList(input: PriceListInput!): CreatePriceList
+  updatePriceList(input: PriceListInput!, uuid: UUID!): UpdatePriceList
+  deletePriceList(uuid: UUID!): DeletePriceList
+  createProduct(input: ProductInput!): CreateProduct
+  updateProduct(input: ProductInput!, uuid: UUID!): UpdateProduct
+  deleteProduct(uuid: UUID!): DeleteProduct
+  createCollectionProduct(input: CollectionProductInput!): CreateCollectionProduct
+  updateCollectionProduct(input: CollectionProductInput!, uuid: UUID!): UpdateCollectionProduct
+  deleteCollectionProduct(uuid: UUID!): DeleteCollectionProduct
+  createCollection(input: CollectionInput!): CreateCollection
+  updateCollection(input: CollectionInput!, uuid: UUID!): UpdateCollection
+  deleteCollection(uuid: UUID!): DeleteCollection
+  createProductMedia(input: ProductMediaInput!): CreateProductMedia
+  updateProductMedia(input: ProductMediaInput!, uuid: UUID!): UpdateProductMedia
+  deleteProductMedia(uuid: UUID!): DeleteProductMedia
+  createAttribute(input: AttributeInput!): CreateAttribute
+  updateAttribute(input: AttributeInput!, uuid: UUID!): UpdateAttribute
+  deleteAttribute(uuid: UUID!): DeleteAttribute
+  createAttributeValue(input: AttributeValueInput!): CreateAttributeValue
+  updateAttributeValue(input: AttributeValueInput!, uuid: UUID!): UpdateAttributeValue
+  deleteAttributeValue(uuid: UUID!): DeleteAttributeValue
+  createProductVariant(input: ProductVariantInput!): CreateProductVariant
+  updateProductVariant(input: ProductVariantInput!, uuid: UUID!): UpdateProductVariant
+  deleteProductVariant(uuid: UUID!): DeleteProductVariant
+  createProductAttributeLine(input: ProductAttributeLineInput!): CreateProductAttributeLine
+  updateProductAttributeLine(input: ProductAttributeLineInput!, uuid: UUID!): UpdateProductAttributeLine
+  deleteProductAttributeLine(uuid: UUID!): DeleteProductAttributeLine
+  createProductRate(input: ProductRateInput!): CreateProductRate
+  createCollectionProductList(collectionProductList: [CollectionProductInput]!): ListCreateCollectionProductMutation
+  createPayout(input: PayoutInput!): CreatePayout
+  updatePayout(input: PayoutInput!, uuid: UUID!): UpdatePayout
+  deletePayout(uuid: UUID!): DeletePayout
+  createPayment(input: PaymentInput!): CreatePayment
+  updatePayment(input: PaymentInput!, uuid: UUID!): UpdatePayment
+  deletePayment(uuid: UUID!): DeletePayment
+  createOrder(input: OrderInput!): CreateOrder
+  updateOrder(input: OrderInput!, uuid: UUID!): UpdateOrder
+  deleteOrder(uuid: UUID!): DeleteOrder
+  createOrderLine(input: OrderLineInput!): CreateOrderLine
+  updateOrderLine(input: OrderLineInput!, uuid: UUID!): UpdateOrderLine
+  deleteOrderLine(uuid: UUID!): DeleteOrderLine
+
+  """Create user"""
+  createUser(input: CreateUserInput!): CreateUserPayload
+
+  """Update user"""
+  updateUser(input: UpdateUserInput!): UpdateUserPayload
+
+  """Delete my own account"""
+  deleteMyAccount: DeleteMyAccount
+
+  """create address"""
+  createAddress(input: AddressInput!): CreateAddress
+
+  """update address"""
+  updateAddress(input: AddressInput!, uuid: UUID!): UpdateAddress
+
+  """delete address"""
+  deleteAddress(uuid: UUID!): DeleteAddress
+
+  """Check phone number"""
+  checkPhoneNumber(
+    """One-time code for phone validation"""
+    code: String!
+  ): CheckPhoneNumber
+
+  """Resend phone verification sms"""
+  resendPhoneVerification: ResendPhoneVerification
+
+  """Confirm email"""
+  emailConfirmation(
+    """Token"""
+    token: String!
+
+    """User uid"""
+    uid: String!
+  ): EmailConfirmation
+
+  """Request reset password"""
+  requestResetPassword(
+    """email to restore password"""
+    email: String!
+  ): RequestResetPassword
+
+  """Reset password"""
+  resetPassword(
+    """Password"""
+    password: String!
+
+    """Token"""
+    token: String!
+
+    """User uid"""
+    uid: String!
+  ): ResetPassword
+
+  """Change password"""
+  changePassword(
+    """Current Password"""
+    currentPassword: String!
+
+    """New Password"""
+    newPassword: String!
+  ): ChangePassword
+
+  """Update customer account"""
+  updateCustomerAccount(input: CustomerAccountInput!, uuid: UUID!): UpdateCustomerAccount
+
+  """Delete customer account"""
+  deleteCustomerAccount(uuid: UUID!): DeleteCustomerAccount
+
+  """Create Customer"""
+  createCustomer(input: CustomerInput!): CreateCustomer
+
+  """Update Customer"""
+  updateCustomer(input: CustomerInput!, uuid: UUID!): UpdateCustomer
+
+  """Delete Customer"""
+  deleteCustomer(uuid: UUID!): DeleteCustomer
+  tokenAuth(email: String!, password: String!): CustomJSONWebToken
+  verifyToken(token: String): Verify
+  refreshToken(refreshToken: String): CustomRefresh
+}
+
+type CreateEmailSubscriber {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  subscribers: EmailSubscribersType
+}
+
+type CustomErrorType {
+  field: String!
+  messages: String!
+}
+
+input CreateEmailSubscribersInput {
+  """Email"""
+  email: String!
+  name: String
+}
+
+type CreateStockNotification {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  stockNotification: StockNotificationType
+}
+
+input StockNotificationInput {
+  """Email"""
+  email: String!
+  name: String
+  product: UUID!
+}
+
+type DeleteStockNotification {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type DeleteEmailSubscriber {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateShipping {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  shipping: ShippingType
+}
+
+input ShippingInput {
+  """This is required"""
+  name: String
+  price: Float
+  description: String
+  visibleOnCheckout: Boolean
+  showEstimatedDeliveryDays: Boolean
+  estimatedDeliveryDaysFrom: String
+  estimatedDeliveryDaysTo: String
+  shippingType: String
+}
+
+type UpdateShipping {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  shipping: ShippingType
+}
+
+type DeleteShipping {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateStore {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  store: StoreType
+}
+
+"""Input for creating a new merchant store."""
+input CreateStoreInput {
+  """Store name"""
+  name: String!
+
+  """Must be country code"""
+  country: String
+  city: String
+  state: String
+  street: String
+  postalZipCode: String
+  storeCurrency: String
+  businessEmail: String
+  phoneNumber: String
+}
+
+"""Update a store's profile or branding settings."""
+type UpdateStore {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  store: StoreType
+}
+
+"""Input for updating store profile and branding settings."""
+input UpdateStoreInput {
+  name: String
+  businessEmail: String
+  phoneNumber: String
+  address: String
+
+  """Must be country code"""
+  country: String
+  city: String
+  state: String
+  street: String
+  postalZipCode: String
+  storeCurrency: String
+  timezone: String
+  dateFormat: String
+  unitSystem: String
+  defaultWeightUnit: String
+  tinVat: String
+  cacNumber: String
+  brandColor: String
+  openingHour: String
+  closingHour: String
+  homepageTexts: [String]
+  logo: Upload
+  favicon: Upload
+  homepageBanner: Upload
+  imagekitLogoUrl: String
+  imagekitFaviconUrl: String
+  twitterUrl: String
+  linkedinUrl: String
+  facebookUrl: String
+  instagramUrl: String
+  whatsappUrl: String
+  tiktokUrl: String
+  youtubeUrl: String
+}
+
+"""
+Create scalar that ignores normal serialization/deserialization, since
+that will be handled by the multipart request spec
+"""
+scalar Upload
+
+"""Temporarily disable a store and block requests to its subdomain."""
+type DeactivateStore {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+"""
+Permanently delete a store and its PostgreSQL schema.
+
+The merchant must repeat the store name. The row and schema are removed
+together so a later store with the same subdomain cannot inherit data from
+an orphaned schema.
+"""
+type DeleteStore {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateCategory {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  category: CategoryType
+}
+
+input CategoryInput {
+  """Seo title"""
+  seoTitle: String
+
+  """Seo description"""
+  seoDescription: String
+  privateMetadata: JSONString
+  metadata: JSONString
+
+  """This is required"""
+  name: String
+  description: String
+  parent: ID
+  image: Upload
+  imageAlt: String
+}
+
+type UpdateCategory {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  category: CategoryType
+}
+
+type DeleteCategory {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreatePriceList {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  priceList: PriceListType
+}
+
+input PriceListInput {
+  """This is required"""
+  name: String
+  isActive: Boolean = false
+
+  """This is required"""
+  currencyCode: String
+  defaultCountry: String
+}
+
+type UpdatePriceList {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  priceList: PriceListType
+}
+
+type DeletePriceList {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateProduct {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  product: ProductGraphqlType
+}
+
+input ProductInput {
+  """Seo title"""
+  seoTitle: String
+
+  """Seo description"""
+  seoDescription: String
+  privateMetadata: JSONString
+  metadata: JSONString
+
+  """This is required"""
+  name: String
+  description: String
+  category: ID
+  chargeTaxes: Boolean = true
+  rating: Float
+  price: Float
+
+  """This is required"""
+  type: String
+  image: Upload
+  productMedia: [Upload]
+  unit: String
+  imageAlt: String
+  searchDocument: String
+
+  """This is required"""
+  currencyCode: String
+  sku: String
+  stock: Int
+  tags: [String]
+  collections: [UUID]
+}
+
+type UpdateProduct {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  product: ProductGraphqlType
+}
+
+type DeleteProduct {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateCollectionProduct {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  collectionProduct: CollectionProductType
+}
+
+input CollectionProductInput {
+  product: UUID!
+  collection: UUID!
+}
+
+type UpdateCollectionProduct {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  collectionProduct: CollectionProductType
+}
+
+type DeleteCollectionProduct {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateCollection {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  collection: CollectionType
+}
+
+input CollectionInput {
+  privateMetadata: JSONString
+  metadata: JSONString
+
+  """Seo title"""
+  seoTitle: String
+
+  """Seo description"""
+  seoDescription: String
+
+  """This is required"""
+  name: String!
+  createProducts: [UUID]
+  deleteProducts: [UUID]
+  backgroundImage: Upload
+  backgroundImageAlt: String
+  description: String
+  bgColor: String
+}
+
+type UpdateCollection {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  collection: CollectionType
+}
+
+type DeleteCollection {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateProductMedia {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  productMedia: ProductMediaGraphql
+}
+
+input ProductMediaInput {
+  sortOrder: Int
+  product: ID
+  productVariant: ID
+  image: Upload
+  images: [Upload]
+  alt: String
+  type: String
+}
+
+type UpdateProductMedia {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  productMedia: ProductMediaGraphql
+}
+
+type DeleteProductMedia {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateAttribute {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  attribute: AttributeType
+}
+
+input AttributeInput {
+  name: String!
+}
+
+type UpdateAttribute {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  attribute: AttributeType
+}
+
+type DeleteAttribute {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateAttributeValue {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  attributeValue: AttributeValueType
+}
+
+input AttributeValueInput {
+  attribute: ID
+  value: String!
+}
+
+type UpdateAttributeValue {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  attributeValue: AttributeValueType
+}
+
+type DeleteAttributeValue {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateProductVariant {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  productVariant: ProductVariantType
+}
+
+input ProductVariantInput {
+  product: ID
+  attributeValues: [ID!]
+  extraPrice: Float
+}
+
+type UpdateProductVariant {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  productVariant: ProductVariantType
+}
+
+type DeleteProductVariant {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateProductAttributeLine {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  productAttributeLine: ProductAttributeLineType
+}
+
+input ProductAttributeLineInput {
+  product: ID
+  attributeValues: [ID!]
+}
+
+type UpdateProductAttributeLine {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  productAttributeLine: ProductAttributeLineType
+}
+
+type DeleteProductAttributeLine {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateProductRate {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  productRate: ProductRateType
+}
+
+input ProductRateInput {
+  product: UUID!
+  customer: UUID!
+  comment: String
+  rate: Int
+}
+
+type ListCreateCollectionProductMutation {
+  listCollectionProduct: [CollectionProductType]
+}
+
+type CreatePayout {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  payout: PayoutType
+}
+
+input PayoutInput {
+  accountNumber: String
+  accountHolderName: String
+  accountBankCode: String
+  accountBankName: String
+  accountCurrency: String
+  accountCountry: String
+}
+
+type UpdatePayout {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  payout: PayoutType
+}
+
+type DeletePayout {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreatePayment {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  payment: PaymentType
+}
+
+"""Input for verifying a completed Flutterwave payment against an order."""
+input PaymentInput {
+  privateMetadata: JSONString
+  metadata: JSONString
+
+  """Order UUID"""
+  order: UUID!
+
+  """Unique transaction reference"""
+  txRef: String!
+
+  """Flutterwave transaction ID for server-side verification"""
+  transactionId: String!
+  customer: UUID
+  narration: String
+}
+
+type UpdatePayment {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  payment: PaymentType
+}
+
+type DeletePayment {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateOrder {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  order: OrderType
+}
+
+"""Order input"""
+input OrderInput {
+  status: String
+
+  """This is required"""
+  languageCode: String
+  trackingId: String
+
+  """Billing Address"""
+  billingAddress: UUID
+
+  """Shipping Address"""
+  shippingAddress: UUID
+
+  """Shipping Option"""
+  shipping: UUID
+  customerNote: String
+  weight: MeasurementInput
+  customer: UUID
+
+  """order_lines"""
+  orderLines: [OrderLineInput]
+}
+
+"""Measurement input"""
+input MeasurementInput {
+  value: Float!
+  unit: String!
+}
+
+input OrderLineInput {
+  """This is required"""
+  order: UUID
+
+  """product id"""
+  product: UUID
+
+  """This is required"""
+  quantity: Int
+}
+
+type UpdateOrder {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  order: OrderType
+}
+
+type DeleteOrder {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateOrderLine {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  orderLine: OrderLineType
+}
+
+type UpdateOrderLine {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  orderLine: OrderLineType
+}
+
+type DeleteOrderLine {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+"""Create user"""
+type CreateUserPayload {
+  email: String
+  firstName: String
+  lastName: String
+  phoneNumber: String
+  timezone: String
+  dateFormat: String
+  nin: String
+  language: String
+  uuid: String
+  notes: String
+  customer: String
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+
+  """Mutation was successfully"""
+  ok: Boolean
+  clientMutationId: String
+}
+
+input CreateUserInput {
+  email: String!
+  password: String
+  firstName: String
+  lastName: String
+  phoneNumber: String!
+  timezone: String
+  dateFormat: String
+  nin: String
+  language: String
+  notes: String
+  clientMutationId: String
+}
+
+"""Update user"""
+type UpdateUserPayload {
+  email: String
+  firstName: String
+  lastName: String
+  phoneNumber: String
+  timezone: String
+  dateFormat: String
+  nin: String
+  language: String
+  uuid: String
+  notes: String
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+
+  """Mutation was successfully"""
+  ok: Boolean
+  clientMutationId: String
+}
+
+input UpdateUserInput {
+  email: String
+  password: String
+  firstName: String
+  lastName: String
+  phoneNumber: String
+  timezone: String
+  dateFormat: String
+  nin: String
+  language: String
+  notes: String
+  clientMutationId: String
+}
+
+"""Delete my account"""
+type DeleteMyAccount {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateAddress {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  address: AddressType
+}
+
+input AddressInput {
+  streetAddress: String
+  addressType: String
+  city: String
+  postalCode: String
+
+  """Must be country code"""
+  country: String
+  countryArea: String
+
+  """e.g '+41524204242'"""
+  phone: String
+  state: String
+  customer: UUID
+  addressLine: String
+}
+
+type UpdateAddress {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  address: AddressType
+}
+
+type DeleteAddress {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+"""Check phone number"""
+type CheckPhoneNumber {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+"""Resend phone verification"""
+type ResendPhoneVerification {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+"""Email confirmation"""
+type EmailConfirmation {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type RequestResetPassword {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+"""Reset password"""
+type ResetPassword {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+"""Change password"""
+type ChangePassword {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type UpdateCustomerAccount {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  customer: UserType
+}
+
+input CustomerAccountInput {
+  email: String
+  firstName: String
+  lastName: String
+  phoneNumber: String
+  timezone: String
+  dateFormat: String
+  nin: String
+  language: String
+  notes: String
+}
+
+type DeleteCustomerAccount {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CreateCustomer {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  customer: CustomerType
+}
+
+input CustomerInput {
+  email: String
+  firstName: String
+  lastName: String
+  phoneNumber: String
+  notes: String
+}
+
+type UpdateCustomer {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+  customer: CustomerType
+}
+
+type DeleteCustomer {
+  """Mutation was successfully"""
+  ok: Boolean
+
+  """May contain more than one error for same field."""
+  errors: [CustomErrorType]
+}
+
+type CustomJSONWebToken {
+  payload: GenericScalar!
+  refreshExpiresIn: Int!
+  user: UserType
+  token: String!
+  refreshToken: String!
+}
+
+"""
+The `GenericScalar` scalar type represents a generic
+GraphQL scalar value that could be:
+String, Boolean, Int, Float, List or Object.
+"""
+scalar GenericScalar
+
+type Verify {
+  payload: GenericScalar!
+}
+
+type CustomRefresh {
+  payload: GenericScalar!
+  refreshExpiresIn: Int!
+  token: String!
+  refreshToken: String!
+}

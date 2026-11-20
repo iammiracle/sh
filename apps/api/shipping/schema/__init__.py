@@ -1,9 +1,12 @@
-
+from .mutation import ShippingMutation
+from .query import ShippingQuery
 from .types import ShippingType
 
-from .query import ShippingQuery
-from .mutation import ShippingMutation
-
-shipping_types = [
-    ShippingType
+__all__ = [
+    "ShippingMutation",
+    "ShippingQuery",
+    "ShippingType",
+    "shipping_types",
 ]
+
+shipping_types = [ShippingType]

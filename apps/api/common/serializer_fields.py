@@ -2,6 +2,7 @@
 Common serializer fields
 """
 import decimal
+
 from rest_framework import serializers
 
 

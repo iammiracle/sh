@@ -1,24 +1,15 @@
-from secrets import choice
 import uuid as uuid_generator
-import requests
-import json
-
 from decimal import Decimal
-from operator import attrgetter
+
 from django.conf import settings
-from django.core.serializers.json import DjangoJSONEncoder
-from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_countries.fields import CountryField
-from django.db.models import JSONField  # type: ignore
-from prices import Money
 
-from sh_config.models import ModelWithMetadata
-from sh_config.taxes import zero_money
-from payment import constants
 from order.constants import OrderStatus
-from django.utils import timezone
+from payment import constants
+from sh_config.models import ModelWithMetadata
 
 
 class Payment(ModelWithMetadata):
@@ -32,13 +23,13 @@ class Payment(ModelWithMetadata):
     modified_at = models.DateTimeField(auto_now=True)
 
     customer = models.ForeignKey(
-        'account.Customer',
-        models.CASCADE,
+        'customer.Customer',
+        models.SET_NULL,
         related_name='customer_payments',
         null=True,
         blank=True,
     )
-    
+
     total = models.DecimalField(
         max_digits=settings.DEFAULT_MAX_DIGITS,
         decimal_places=settings.DEFAULT_DECIMAL_PLACES,
@@ -63,7 +54,10 @@ class Payment(ModelWithMetadata):
 
     extra_data = models.TextField(blank=True, default="")
     tx_ref = models.CharField(
-        max_length=512, null=True, blank=True, db_index=True
+        max_length=512, null=True, blank=True, unique=True, db_index=True
+    )
+    provider_transaction_id = models.CharField(
+        max_length=128, null=True, blank=True, unique=True, db_index=True
     )
     charged_amount = models.DecimalField(
         max_digits=settings.DEFAULT_MAX_DIGITS,
@@ -81,8 +75,8 @@ class Payment(ModelWithMetadata):
         default=Decimal('0.0'),
     )
     status = models.CharField(
-        max_length=25, 
-        choices=constants.TransactionStatus.choices, 
+        max_length=25,
+        choices=constants.TransactionStatus.choices,
         default=constants.TransactionStatus.PENDING
     )
     narration = models.CharField(max_length=255, null=True, blank=True)
@@ -98,10 +92,12 @@ class Payment(ModelWithMetadata):
         if self.status != constants.TransactionStatus.SUCCESS:
             return
 
-        if order:
+        # Only a draft order is waiting for payment. Never re-open a cancelled
+        # or already fulfilled order because a late payment arrived.
+        if order and order.status == OrderStatus.DRAFT:
             order.status = OrderStatus.CONFIRMED
             order.updated_at = timezone.now()
-            order.save()
+            order.save(update_fields=["status", "updated_at"])
 
 class Payout(models.Model):
     account_number = models.CharField(max_length=255, null=True, blank=True)

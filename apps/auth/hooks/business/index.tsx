@@ -15,24 +15,19 @@ export const useCreateStore = () => {
       if (data.createStore?.ok) {
         Message.success("Business created successfully!");
 
-        location.href = (data.createStore.store?.tenant.domains![0]!.url +
+        location.href = (data.createStore.store?.domains![0]!.url +
           "/store/auth/" +
           refreshToken) as string;
       }
     },
   });
 
-  const handleCreateStore = async (businessName: string): Promise<boolean> => {
+  const handleCreateStore = async (name: string): Promise<boolean> => {
     const { data } = await createStore({
       variables: {
         input: {
-          // country: "KE",
-          // city: "Nairobi",
-          // postalZipCode: "code",
           storeCurrency: "NGN",
-          // state: "state",
-          // street: "Street",
-          businessName,
+          name,
         },
       },
     });

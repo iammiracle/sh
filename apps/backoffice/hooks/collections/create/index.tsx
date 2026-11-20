@@ -71,8 +71,7 @@ export const useCreateCollection = () => {
             (await getImageFileFromURL(
               values.image.url,
               handleImageName(values.name, values.image.name)
-            )),
-          products: []
+            ))
         }
       }
     })

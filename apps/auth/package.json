@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "codegen": "graphql-codegen --config ./graphql/shgraphql/codegen.yml -r dotenv/config",
     "postbuild": "next-sitemap"
   },

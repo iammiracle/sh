@@ -2,49 +2,138 @@
 Payment serializers
 """
 import json
+
 import requests
+from django.conf import settings
+from django.db import transaction
 from rest_framework import serializers
 
-from payment.models import Payment, Payout
-from account.models import Customer
+from account.decorators import is_store_merchant
+from customer.models import Customer
 from order.models import Order
-from tenant.models import Tenant, Domain, Store
-from django.conf import settings
-from django_tenants.middleware import TenantMainMiddleware
+from payment import constants
+from payment.flutterwave import (
+    PaymentVerificationError,
+    verify_flutterwave_transaction,
+)
+from payment.models import Payment, Payout
+
 
 class PaymentSerializer(serializers.ModelSerializer):
     """
-    Payment serializer
+    Payment serializer with server-side Flutterwave verification and idempotency.
+    Clients cannot forge payment status, totals, or fees.
     """
+
     customer = serializers.UUIDField(write_only=True, required=False)
-    order = serializers.UUIDField(write_only=True, required=False)
+    order = serializers.UUIDField(write_only=True, required=True)
+    tx_ref = serializers.CharField(required=True, max_length=512)
+    transaction_id = serializers.CharField(write_only=True, required=True)
 
     class Meta:
         model = Payment
-        exclude = ('created_at', 'modified_at')
+        exclude = ("created_at", "modified_at")
+        read_only_fields = (
+            "status",
+            "total",
+            "captured_amount",
+            "charged_amount",
+            "app_fee",
+            "merchant_fee",
+            "currency",
+            "payment_method_type",
+            "provider_transaction_id",
+            "extra_data",
+        )
 
     @staticmethod
     def validate_customer(customer):
         try:
             return Customer.objects.get(uuid=customer)
         except Customer.DoesNotExist as e:
-            raise serializers.ValidationError('Invalid Customer UUID') from e
+            raise serializers.ValidationError("Invalid Customer UUID") from e
 
     @staticmethod
     def validate_order(order):
         try:
             return Order.objects.get(uuid=order)
         except Order.DoesNotExist as e:
-            raise serializers.ValidationError('Invalid Order UUID') from e
+            raise serializers.ValidationError("Invalid Order UUID") from e
 
+    @transaction.atomic
     def create(self, validated_data):
-        customer = validated_data.pop('customer') if validated_data.get('customer') else None
-        order = validated_data.pop('order') if validated_data.get('order') else None
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        store = getattr(request, "tenant", None)
+
+        order = validated_data.pop("order")
+        customer_input = validated_data.pop("customer", None)
+        customer = order.customer or customer_input
+        tx_ref = validated_data.pop("tx_ref")
+        transaction_id = validated_data.pop("transaction_id")
+        narration = validated_data.pop("narration", None)
+
+        # Strip any forged status/amount fields if passed outside Meta.read_only_fields
+        for protected in (
+            "status",
+            "total",
+            "captured_amount",
+            "charged_amount",
+            "app_fee",
+            "merchant_fee",
+            "currency",
+            "provider_transaction_id",
+        ):
+            validated_data.pop(protected, None)
+
+        # Ownership check for authenticated non-merchant users
+        if (
+            order.user is not None
+            and user is not None
+            and user.is_authenticated
+            and order.user != user
+            and not is_store_merchant(user, store)
+        ):
+            raise serializers.ValidationError(
+                {"order": "You do not have permission to pay for this order."}
+            )
+
+        # Idempotency: a retry may return the existing payment, but only for
+        # the same order. Never let a known tx_ref read or confirm another order.
+        existing = Payment.objects.filter(tx_ref=tx_ref).first()
+        if existing is not None:
+            if existing.order_id != order.id:
+                raise serializers.ValidationError(
+                    {"tx_ref": "This transaction reference belongs to another order."}
+                )
+            return existing
 
         try:
-            payment = Payment.objects.create(customer=customer, **validated_data, order=order)
-        except Payment.DoesNotExist as e:
-            raise serializers.ValidationError('Invalid Payment') from e
+            verified = verify_flutterwave_transaction(
+                transaction_id=transaction_id,
+                expected_tx_ref=tx_ref,
+                expected_amount=order.total_price,
+                expected_currency=order.currency,
+            )
+        except PaymentVerificationError as exc:
+            raise serializers.ValidationError({"payment": str(exc)}) from exc
+
+        payment = Payment.objects.create(
+            order=order,
+            customer=customer,
+            tx_ref=verified["tx_ref"],
+            provider_transaction_id=verified["provider_transaction_id"],
+            currency=verified["currency"],
+            total=verified["total"],
+            captured_amount=verified["captured_amount"],
+            charged_amount=verified["charged_amount"],
+            app_fee=verified["app_fee"],
+            merchant_fee=verified["merchant_fee"],
+            payment_method_type=verified["payment_method_type"],
+            narration=narration or verified["narration"],
+            extra_data=verified["extra_data"],
+            status=constants.TransactionStatus.SUCCESS,
+        )
         return payment
 
 
@@ -55,7 +144,7 @@ class PayoutSerializer(serializers.ModelSerializer):
 
     def _get_store_info(self):
         request = self.context.get("request")
-        store = Store.objects.get(tenant__schema_name=request.tenant)
+        store = request.tenant
         user = request.user
         return store, user
 
@@ -122,19 +211,12 @@ class PayoutSerializer(serializers.ModelSerializer):
             raise Exception(e)
 
 
-    def _get_store_info(self):
-        request = self.context.get("request")
-        store = Store.objects.get(tenant__schema_name=request.tenant)
-        user = request.user
-        return store, user
-
-
     def _flw_call(self, validated_data):
         store_info, user_info = self._get_store_info()
         payload = {
             'account_number': validated_data.get('account_number'),
             'account_bank': validated_data.get('account_bank_code'),
-            'business_name': store_info.business_name,
+            'business_name': store_info.name,
             'business_email': store_info.business_email,
             'business_contact': f'{user_info.first_name} {user_info.last_name}',
             'business_contact_mobile': user_info.phone_number,

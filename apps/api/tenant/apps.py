@@ -6,4 +6,4 @@ class TenantConfig(AppConfig):
     name = 'tenant'
 
     def ready(self):
-        import tenant.signals
+        import tenant.signals  # noqa: F401

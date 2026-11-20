@@ -1,5 +1,11 @@
 name: api
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - apps/api/**
+      - .github/workflows/api.yml
+      - .github/workflows/_build.image.yml
   push:
     branches: [main]
     paths:
@@ -8,8 +14,82 @@ on:
       - .github/workflows/_build.image.yml
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: sh_test
+          POSTGRES_PASSWORD: sh_test_password
+          POSTGRES_DB: sh_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      SECRET_KEY: ci-test-secret-key-not-for-production
+      DEBUG: "True"
+      ALLOWED_HOSTS: "*"
+      PROTOCOL: http
+      DOMAIN: localhost:8000
+      DATABASE_URL: postgres://sh_test:sh_test_password@localhost:5432/sh_test
+      CELERY_BROKER_URL: redis://localhost:6379/0
+      NEXTJS_URL: http://localhost:3002
+      DEFAULT_AUTH_URL: http://localhost:3001
+      PHONE_VERIFICATION_BACKEND: console
+
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libmagic1
+
+      - name: setup uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+
+      - name: install dependencies
+        run: uv sync --frozen
+
+      - name: lint (ruff)
+        uses: astral-sh/ruff-action@v3
+        with:
+          src: apps/api
+          args: check --config apps/api/pyproject.toml
+
+      - name: system check
+        run: uv run python manage.py check
+
+      - name: check for unapplied model changes
+        run: uv run python manage.py makemigrations --check --dry-run
+
+      - name: run tests with coverage
+        run: |
+          uv run coverage run manage.py test
+          uv run coverage report
+
   build:
+    needs: check
+    if: github.event_name != 'pull_request'
     uses: ./.github/workflows/_build.image.yml
     with:
       image: iammiracle/sh-api

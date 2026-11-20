@@ -2,40 +2,36 @@
 Product models
 """
 
-import uuid as uuid_generator
 import datetime
+import uuid as uuid_generator
 from random import randint
 
 import pytz
 from django.conf import settings
 from django.contrib.postgres.search import SearchVectorField
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models, transaction
-from django.db.models import (
-    F,
-    Q,
-)
-from django.db.models import JSONField  # type: ignore
+from django.db.models import Q, Sum
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 from django_countries.fields import CountryField
-from django_measurement.models import MeasurementField
-from measurement.measures import Weight
 from versatileimagefield.fields import PPOIField, VersatileImageField
 
+from common.imagekit import upload_image
+from order.constants import OrderStatus
 from product.constants import ProductType
 from seo.models import SEO
 from sh_config.enums import (
     OrderPermissions,
-    ProductPermissions,
     PriceListPermissions,
+    ProductPermissions,
 )
 from sh_config.models import ModelWithMetadata, SortableModel
 from sh_config.translations import TranslationProxy
-from sh_config.units import WeightUnits, ALL_UNITS
+from sh_config.units import ALL_UNITS
+
 from . import ProductMediaTypes
-from common.imagekit import upload_image
-from django.core.validators import MinValueValidator, MaxValueValidator
-from order.constants import OrderStatus 
 
 MEDIA_TYPE = ['video', 'image']
 
@@ -184,14 +180,15 @@ class Product(ModelWithMetadata, SEO):
             (ProductPermissions.MANAGE_PRODUCTS.codename, "Manage Products."),
         )
 
-    def __str__(self):
-        return self.name
-    
     @property
     def qty_on_hand(self):
-        product_with_lines = self.order_lines.all().filter(product=self).exclude(order__status='draft')
-        qty_on_hand_ = self.stock - sum(line.quantity for line in product_with_lines)
-        return max(0,qty_on_hand_)
+        sold = (
+            self.order_lines.filter(product=self)
+            .exclude(order__status__in=[OrderStatus.DRAFT, OrderStatus.CANCELED])
+            .aggregate(total=Sum("quantity"))["total"]
+            or 0
+        )
+        return max(0, self.stock - sold)
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -202,15 +199,14 @@ class Product(ModelWithMetadata, SEO):
             except Product.DoesNotExist:
                 pass
             self.slug = slug
-        super(Product, self).save()
-        
+        super().save(*args, **kwargs)
+
     def delete(self, *args, **kwargs):
-        order_lines = self.order_lines.all()
-        if order_lines and order_lines.filter(order__status=OrderStatus.CONFIRMED,product=self):
-            pass
-        else:
-            super(Product, self).delete()
-        
+        if self.order_lines.filter(order__status=OrderStatus.CONFIRMED).exists():
+            raise ValidationError(
+                "Cannot delete a product that has confirmed orders"
+            )
+        return super().delete(*args, **kwargs)
 
     def __str__(self) -> str:
         return self.name
@@ -403,7 +399,7 @@ class ProductMedia(SortableModel):
     class Meta:
         ordering = ("sort_order", "pk")
         app_label = "product"
-    
+
     @classmethod
     def create_and_upload(cls, product_id, image, domain_name, **kwargs):
         obj = cls(
@@ -411,37 +407,28 @@ class ProductMedia(SortableModel):
             **kwargs
         )
         _id, url = upload_image(
-            image.name, 
-            f'/{domain_name}/product_images/', 
+            image.name,
+            f'/{domain_name}/product_images/',
             image
         )
         obj.imagekit_fileId = _id
         obj.imagekit_url = url
         obj.save()
-        
+
         return obj
 
 
     def get_ordering_queryset(self):
         return self.product.media.all()
-    
-    @transaction.atomic
-    def delete(self, *args, **kwargs):
-        super(SortableModel, self).delete(*args, **kwargs)
 
     @transaction.atomic
-    def set_to_remove(self):
-        self.to_remove = True
-        self.save(update_fields=["to_remove"])
-        if self.sort_order is not None:
-            qs = self.get_ordering_queryset()
-            qs.filter(sort_order__gt=self.sort_order).update(
-                sort_order=F("sort_order") - 1
-            )
+    def delete(self, *args, **kwargs):
+        return super().delete(*args, **kwargs)
+
+
 class ProductRate(models.Model):
-    customer = models.ForeignKey("account.Customer", models.CASCADE)
+    customer = models.ForeignKey("customer.Customer", models.CASCADE)
     product = models.ForeignKey(Product, models.CASCADE)
     rate = models.FloatField(validators=[MinValueValidator(1), MaxValueValidator(5)], default=1)
     comment = models.TextField(null=True, blank=True)
     updated_at = models.DateTimeField(_('updated_at'), auto_now=True, db_index=True)
-    

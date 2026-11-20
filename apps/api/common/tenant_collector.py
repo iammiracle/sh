@@ -1,23 +1,21 @@
 """
 Override function to deal with tenant
 """
-from itertools import chain
 from collections import defaultdict
+from itertools import chain
+
 from django.contrib.admin.utils import quote
-from django.db import connection
-from django.db import models, router
+from django.db import connection, models, router
 from django.db.models.deletion import (
-    Collector,
     DO_NOTHING,
-    RestrictedError,
+    Collector,
     ProtectedError,
+    RestrictedError,
 )
 from django.urls import NoReverseMatch, reverse
-from django.utils.text import capfirst
 from django.utils.html import format_html
-
+from django.utils.text import capfirst
 from django_tenants.utils import get_public_schema_name
-
 
 from shbackend.settings import PROJECT_SHARED_APPS, TENANT_APPS
 

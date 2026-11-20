@@ -49,12 +49,12 @@ Thumbs.db
 *.wmv
 
 /venv
+.venv/
 .env
+*.sqlite3
 
 # Media
 /media
 
 # Staticfiles
 /staticfiles
-
-# .gitignore 

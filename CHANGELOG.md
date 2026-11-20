@@ -8,6 +8,20 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 
 ## [Unreleased]
 
+### Security
+- **api:** server-owned order currency and pricing. The store currency is used regardless of the client `currency`; a product with no price or a different currency is rejected; shipping is included in `Order.total_price`.
+- **api:** Flutterwave webhooks resolve the tenant from `meta.store_uuid` and switch schemas before querying orders/payments. The storefront sends `store_uuid`, `order_uuid` and the Flutterwave `transaction_id`.
+- **api:** `DeleteStore` requires the merchant to repeat the store name and drops its schema, preventing an orphaned schema from being reused by a later store with the same subdomain.
+- **api:** store creation rejects reserved/oversized subdomains, and owner/schema name are read-only.
+- **api:** payment records keep their history when a customer is deleted (`SET_NULL` instead of `CASCADE`).
+
+### Fixed
+- **api:** order creation set the required `OrderLine.currency` (checkout previously failed with an integrity error); order-line deletion now uses the correct `super()` and recalculates the order.
+- **api:** restored the GraphQL fields the storefront and backoffice already query (customer/address/orders, category products, product images and attributes) with explicit allowlists.
+- **api:** removed a circular schema import and duplicate `CollectionProductInput`; full Ruff check now passes.
+- **frontend:** regenerated GraphQL types from the API schema; storefront payment verification sends the required Flutterwave transaction ID; removed dead `products: []` inputs.
+- **ci:** API workflow runs Ruff over `apps/api` and the full Django test suite, including tenant-schema order/payment tests and a frontend `.gql` contract test.
+
 ## [2026.11.10] - 2026-11-10
 
 CI: every push to `main` lints the Next.js apps, then builds and pushes each changed app's image with GitHub Actions. Verified on images `20261110-0996611`.

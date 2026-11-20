@@ -1,46 +1,40 @@
 """
 Product serializers
 """
-from itertools import product
-from typing import List
-
 from functools import reduce
 from typing import List
 
-from django.db.models import Count, QuerySet
+from django.db import IntegrityError
+from django.db.models import Count
+from django.db.models.query_utils import Q
 from django.utils.html import escape
-from measurement.measures import Weight
-from rest_framework import serializers
 from django_tenants.middleware import TenantMainMiddleware
-from tenant.models import Tenant, Domain
+from rest_framework import serializers
 
-from common.serializer_fields import MeasurementSerializerField
+from common.imagekit import upload_image
+from customer.models import Customer
+from order.constants import OrderStatus
+from order.models import OrderLine
 from product.models import (
-    Category,
-    PriceList,
-    Product,
-    CollectionProduct,
-    Collection,
-    ProductMedia,
-    Tag,
     Attribute,
     AttributeValue,
-    ProductVariant,
+    Category,
+    Collection,
+    CollectionProduct,
+    PriceList,
+    Product,
     ProductAttributeLine,
+    ProductMedia,
     ProductRate,
+    ProductVariant,
+    Tag,
 )
 from product.utils import (
     get_slug,
-    group_attribute_values,
     get_values_combination,
 )
+from tenant.models import Domain
 
-from common.imagekit import upload_image
-from account.models import Customer
-from order.models import OrderLine
-from order.constants import OrderStatus
-from django.utils.html import escape
-from django.db.models.query_utils import Q
 
 def create_product_media(product_id, image, alt, domain_name, **kwargs):
     _ = ProductMedia.objects.create(
@@ -126,7 +120,7 @@ class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         exclude = ('slug',)
-        
+
     @staticmethod
     def validate_collections(collections: List[str]) -> List[Collection]:
         collections_ = []
@@ -148,7 +142,7 @@ class ProductSerializer(serializers.ModelSerializer):
                 tag_instance = Tag.objects.create(tag=tag)
             tags_instances.append(tag_instance)
         return tags_instances
-    
+
     def _get_domain(self):
         request = self.context.get("request")
         hostname = TenantMainMiddleware.hostname_from_request(request)
@@ -164,12 +158,12 @@ class ProductSerializer(serializers.ModelSerializer):
             validated_data['description'] = escape(
                 validated_data['description']
             )
-        
+
         try:
             product_media = validated_data.pop('product_media')
         except KeyError:
             product_media = []
-            
+
 
         product: Product = super().create(validated_data)
 
@@ -196,7 +190,7 @@ class ProductSerializer(serializers.ModelSerializer):
             validated_data['slug'] = get_slug(name, Product)
         if description := validated_data.get('description'):
             validated_data['description'] = escape(description)
-        
+
         try:
             product_media = validated_data.pop('product_media')
         except KeyError:
@@ -204,11 +198,11 @@ class ProductSerializer(serializers.ModelSerializer):
 
         product: Product = super().update(instance, validated_data)
         product.tags.set(tags)
-        
+
         for collection in collections:
             collection.products.set([product,*collection.products.all()])
             collection.save()
-            
+
         for media in product_media:
             ProductMedia.create_and_upload(
                 product_id=product.id,
@@ -233,8 +227,8 @@ class ListCollectionProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = CollectionProduct
         fields = '__all__'
-        
-        
+
+
     def create(self, validated_data):
         collection_product_list = validated_data["collection_product_list"]
         collection_product_list_return = []
@@ -243,18 +237,22 @@ class ListCollectionProductSerializer(serializers.ModelSerializer):
                 product_instance = Product.objects.get(uuid=collection_product.product)
             except Product.DoesNotExist as e:
                 raise serializers.ValidationError('Invalid product instance id') from e
-            
+
             try:
                 collection_instance = Collection.objects.get(uuid=collection_product.collection)
             except Collection.DoesNotExist as e:
                 raise serializers.ValidationError('Invalid collection instance id') from e
-            
+
             try:
-                collection_product_instance = CollectionProduct.objects.create(collection=collection_instance,product=product_instance)
+                collection_product_instance = CollectionProduct.objects.create(
+                    collection=collection_instance,
+                    product=product_instance,
+                )
                 collection_product_list_return.append(collection_product_instance)
-            except :
-                pass
-            
+            except IntegrityError:
+                # The pair already exists; the operation is idempotent.
+                continue
+
         return collection_product_list_return[0]
 
 class CollectionSerializer(serializers.ModelSerializer):
@@ -284,7 +282,7 @@ class CollectionSerializer(serializers.ModelSerializer):
             except Product.DoesNotExist as e:
                 raise serializers.ValidationError('Invalid id') from e
         return product_instances
-    
+
     @staticmethod
     def validate_delete_products(delete_products: List[str]) -> List[Product]:
         product_instances = []
@@ -295,7 +293,7 @@ class CollectionSerializer(serializers.ModelSerializer):
             except Product.DoesNotExist as e:
                 raise serializers.ValidationError('Invalid id') from e
         return product_instances
-    
+
 
     def create(self, validated_data):
         name = validated_data['name']
@@ -337,7 +335,7 @@ class CollectionSerializer(serializers.ModelSerializer):
             products = validated_data.pop('create_products') + list(instance.products.all())
             instance.products.set(products)
             instance.save()
-            
+
         collection = super().update(instance, validated_data)
         # if products is not None:
         #     collection.products.set(products)
@@ -355,7 +353,7 @@ class ProductMediaSerializer(serializers.ModelSerializer):
         hostname = TenantMainMiddleware.hostname_from_request(request)
         domain = Domain.objects.select_related('tenant').get(domain=hostname)
         return domain.domain.split('.')[0]
-    
+
     def create(self, validated_data):
         if validated_data.get('image'):
             image = validated_data.pop('image')
@@ -367,7 +365,7 @@ class ProductMediaSerializer(serializers.ModelSerializer):
                 alt=validated_data.get('alt') or "",
                 product_variant=validated_data.get('product_variant')
             )
-            
+
         if validated_data.get('images'):
             images = validated_data.pop('images')
             for image in images:
@@ -378,7 +376,7 @@ class ProductMediaSerializer(serializers.ModelSerializer):
                     alt=validated_data.get('alt') or "",
                     product_variant=validated_data.get('product_variant')
                 )
-                
+
         return super().create(validated_data)
 
 
@@ -475,10 +473,10 @@ class ProductRateSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductRate
         exclude = ('id',)
-        
+
     customer = serializers.UUIDField(write_only=True, required=True)
     product = serializers.UUIDField(write_only=True, required=True)
-    
+
     @staticmethod
     def validate_product(product) -> Product:
         try:
@@ -494,7 +492,7 @@ class ProductRateSerializer(serializers.ModelSerializer):
         except Customer.DoesNotExist as e:
             raise serializers.ValidationError('Invalid id') from e
         return customer_instance
-    
+
     def create(self, validated_data):
         if validated_data.get("comment"):
             validated_data["comment"] = escape(validated_data.get("comment"))
@@ -510,4 +508,3 @@ class ProductRateSerializer(serializers.ModelSerializer):
                 return super().create(validated_data)
             except OrderLine.DoesNotExist as e:
                 raise serializers.ValidationError("Can't rate this product") from e
-            

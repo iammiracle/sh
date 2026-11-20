@@ -47,8 +47,7 @@ const useCollectionProductHook = () => {
       variables: {
         input: {
           collection: id,
-          product: prod.uuid,
-          products: []
+          product: prod.uuid
         }
       }
     })

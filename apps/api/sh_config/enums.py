@@ -3,6 +3,7 @@ from typing import Iterable, List
 
 from django.contrib.auth.models import Permission
 
+
 class BasePermissionEnum(Enum):
     @property
     def codename(self):

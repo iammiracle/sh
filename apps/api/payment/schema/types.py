@@ -1,7 +1,6 @@
 """
 Payment schema type
 """
-import graphene
 
 from graphene_django import DjangoObjectType
 

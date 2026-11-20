@@ -6,55 +6,58 @@ from django.contrib.auth import password_validation
 from django.contrib.auth.tokens import (
     default_token_generator as reset_password_token_generator,
 )
-from django.db import transaction, connection
+from django.db import connection, transaction
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import get_object_or_404
-from django.utils.encoding import force_str, DjangoUnicodeDecodeError
+from django.utils.encoding import DjangoUnicodeDecodeError, force_str
 from django.utils.http import urlsafe_base64_decode
+from django.utils.translation import gettext_lazy as _
+from django_tenants.utils import get_public_schema_name
+from graphql_jwt.decorators import login_required, user_passes_test
 from rest_framework import serializers
 
-from graphql_jwt.decorators import login_required, user_passes_test
-
-from django.utils.translation import gettext_lazy as _
-
-from account.models import Address, User, Customer
-from account.constants import UserType
-from account.schema import AddressType, UserType as UserGqlType, CustomerType
+from account.constants import UserType as UserChoicesType
+from account.decorators import is_store_merchant
+from account.models import User
+from account.phone_verification import get_phone_verifier
 from account.schema.inputs import (
     AddressInput,
     CustomerAccountInput,
     CustomerInput,
 )
+from account.schema.types import (
+    AddressType,
+    CustomerType,
+)
+from account.schema.types import (
+    UserType as UserGqlType,
+)
 from account.serializers import (
-    CreateUserSerializer,
-    UpdateUserSerializer,
     AddressSerializer,
+    CreateUserSerializer,
     CustomerSerializer,
+    UpdateUserSerializer,
 )
 from account.tasks import (
-    send_password_reset,
     send_email_success_mail_confirmation,
     send_email_success_reset_password,
+    send_password_reset,
 )
-from account.phone_verification import get_phone_verifier
-from account.constants import UserType as UserChoicesType
-from account.utils import (
-    create_reset_password_link,
-    set_new_password_in_all_tenants,
-)
+from account.utils import create_reset_password_link
 from common.data_classes import MutationGenerator
-from common.mutation import (
-    BaseSerializerMutation,
-    BaseMutation,
-)
 from common.generators import (
     generate_create_mutation,
-    generate_update_mutation,
     generate_delete_mutation,
+    generate_update_mutation,
+)
+from common.mutation import (
+    BaseMutation,
+    BaseSerializerMutation,
 )
 from common.tenant_collector import delete_tenant_instance
 from common.tokens import email_confirmation_token_generator
 from common.types import CustomErrorType
-from django_tenants.utils import get_public_schema_name
+from customer.models import Address, Customer
 
 
 class CreateUser(BaseSerializerMutation):
@@ -119,7 +122,12 @@ class DeleteMyAccount(BaseMutation):
         user.custom_tenant_delete_instance = delete_tenant_instance.__get__(
             user
         )
-        user.custom_tenant_delete_instance()
+        try:
+            user.custom_tenant_delete_instance()
+        except ProtectedError as exc:
+            raise Exception(
+                "Transfer ownership or delete your stores before deleting your account."
+            ) from exc
         return DeleteMyAccount(ok=True)
 
 
@@ -142,11 +150,10 @@ def get_address_serializer_kwargs(info, input):
 
 def object_validation(cls, info, obj):
     if (
-        info.context.user.user_type != UserType.CLIENT
+        not is_store_merchant(info.context.user, getattr(info.context, "tenant", None))
         and obj.user != info.context.user
     ):
-        # if obj.user != info.context.user:
-        raise Exception('This address not belongs to user')
+        raise Exception("This address does not belong to the user")
 
 
 CreateAddress = generate_create_mutation(
@@ -291,9 +298,6 @@ class ResetPassword(BaseMutation):
                 password_validation.validate_password(password)
                 user.set_password(password)
                 user.save()
-                set_new_password_in_all_tenants(
-                    user, password, connection.schema_name
-                )
                 send_email_success_reset_password.delay(
                     user.email, user.get_full_name()
                 )
@@ -326,9 +330,6 @@ class ChangePassword(BaseMutation):
                 password_validation.validate_password(new_password)
                 user.set_password(new_password)
                 user.save()
-                set_new_password_in_all_tenants(
-                    user, new_password, connection.schema_name
-                )
                 send_email_success_reset_password.delay(
                     user.email, user.get_full_name()
                 )
@@ -348,7 +349,7 @@ class UpdateCustomerAccount(BaseMutation):
 
     @classmethod
     @login_required
-    @user_passes_test(lambda user: user.user_type == UserType.CLIENT)
+    @user_passes_test(lambda user: user.is_superuser)
     def mutate(cls, root, info, uuid, input):
         customer = get_object_or_404(User, uuid=uuid)
         serializer_kwargs = {
@@ -372,7 +373,7 @@ class DeleteCustomerAccount(BaseMutation):
 
     @classmethod
     @login_required
-    @user_passes_test(lambda user: user.user_type == UserType.CLIENT)
+    @user_passes_test(lambda user: user.is_superuser)
     def mutate(cls, root, info, uuid):
         customer = get_object_or_404(User, uuid=uuid)
         customer.delete()
@@ -404,7 +405,6 @@ CreateCustomer = generate_create_mutation(
 UpdateCustomer = generate_update_mutation(
     'UpdateCustomer',
     update_customer_generator,
-    Customer,
 )
 DeleteCustomer = generate_delete_mutation(
     mutation_name='DeleteCustomer', mutation_generator=update_customer_generator

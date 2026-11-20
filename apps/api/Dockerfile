@@ -54,13 +54,20 @@ COPY --chown=app:app . .
 # DEBUG=False on the command line wins over the file (django-environ
 # doesn't overwrite variables that are already set).
 RUN --mount=type=bind,source=.env.example,target=/app/.env \
-    DEBUG=False python manage.py collectstatic --noinput \
+    DEBUG=False \
+    SECRET_KEY=collectstatic-build-only-placeholder-key-00000000 \
+    ALLOWED_HOSTS=localhost \
+    PHONE_VERIFICATION_BACKEND=twilio \
+    python manage.py collectstatic --noinput \
     && chown -R app:app /app/staticfiles
 
 
 USER app
 
 EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=3)"]
 
 # Daphne is already a dependency. Must bind 0.0.0.0, not 127.0.0.1,
 # or nothing outside the container can reach it.

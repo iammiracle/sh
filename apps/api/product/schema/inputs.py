@@ -2,12 +2,9 @@
 Product Input
 """
 import graphene
-
 from django.utils.translation import gettext_lazy as _
-
 from graphene_file_upload.scalars import Upload
 
-from common.inputs import MeasurementInput
 from seo.schema.inputs import SEOInput
 from sh_config.schema.inputs import ModelWithMetadataInput, SortableInput
 
@@ -45,13 +42,7 @@ class ProductInput(ModelWithMetadataInput, SEOInput, graphene.InputObjectType):
     stock = graphene.Int()
     tags = graphene.List(graphene.String)
     collections = graphene.List(graphene.UUID,required=False)
-    
 
-
-class CollectionProductInput(SortableInput, graphene.InputObjectType):
-    collection = graphene.ID(description=_('This is required'))
-    product = graphene.ID(description=_('This is required'))
-    products = graphene.List(graphene.ID,required=True)
 
 
 class CollectionInput(
@@ -103,7 +94,7 @@ class ProductRateInput(graphene.InputObjectType):
     customer = graphene.UUID(required=True)
     comment = graphene.String()
     rate = graphene.Int()
-    
+
 class CollectionProductInput(graphene.InputObjectType):
     product = graphene.UUID(required=True)
     collection = graphene.UUID(required=True)

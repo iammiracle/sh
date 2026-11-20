@@ -65,7 +65,7 @@ const BusinessData = ({ children }: { children: React.ReactNode }) => {
                 timezone: business?.timezone || ''
               },
               business: {
-                businessName: business?.businessName || '',
+                businessName: business?.name || '',
                 currency: business?.storeCurrency || '',
                 id: business?.id || '',
                 phoneNumber: business?.phoneNumber || '',

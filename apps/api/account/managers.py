@@ -5,10 +5,6 @@ from django.contrib.auth.base_user import BaseUserManager
 from django.utils.translation import gettext_lazy as _
 
 from account.constants import UserType
-from order.models import Order
-from django.db.models import JSONField  # type: ignore
-from django.db.models import Q, QuerySet, Value
-from django.db.models.expressions import Exists, OuterRef
 
 
 class CustomUserManager(BaseUserManager):

@@ -40,7 +40,6 @@ export const useUpdateCollection = () => {
       variables: {
         uuid: values.uuid as string,
         input: {
-          products: [],
           // seoDescription: values.metaDescription,
           // seoTitle: values.pageTitle,
           description: values.description,

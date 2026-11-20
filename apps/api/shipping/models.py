@@ -1,7 +1,10 @@
+import uuid as uuid_generator
+
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+
 from shipping.constants import ShippingChoice
-import uuid as uuid_generator
+
 # Create your models here.
 
 

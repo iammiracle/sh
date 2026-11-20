@@ -1,84 +1,146 @@
 """
-Tenant serializer
+Store serializer.
 """
-import requests
-import json
-from django_countries.serializer_fields import CountryField
+from django.db import IntegrityError, transaction
+from django.template.defaultfilters import slugify
+from django_tenants.utils import get_public_schema_name, schema_context
 from rest_framework import serializers
 
 from common.constants import Timezones, countries_enum
-from common.validators import ChoicesValidator
-from tenant.models import Tenant, Domain, Store
-from tenant.utils import get_public_domain
 from common.imagekit import upload_image
-from django.template.defaultfilters import slugify
+from common.validators import ChoicesValidator
+from tenant.models import Domain, Store, StoreMembership
+from tenant.utils import get_public_domain
+
+# Subdomains that would collide with platform services or email/DNS records.
+RESERVED_SUBDOMAINS = {
+    "admin",
+    "api",
+    "app",
+    "auth",
+    "dashboard",
+    "mail",
+    "marketing",
+    "static",
+    "store",
+    "storefront",
+    "www",
+}
 
 
 class StoreSerializer(serializers.ModelSerializer):
-
-    timezone = serializers.CharField(required=False, allow_null=True, validators=[ChoicesValidator(Timezones.choices)])
-    country = serializers.CharField(required=False, allow_null=True, validators=[ChoicesValidator(countries_enum)])
+    timezone = serializers.CharField(
+        required=False,
+        allow_null=True,
+        validators=[ChoicesValidator(Timezones.choices)],
+    )
+    country = serializers.CharField(
+        required=False,
+        allow_null=True,
+        validators=[ChoicesValidator(countries_enum)],
+    )
     logo = serializers.FileField(required=False, allow_null=True)
     favicon = serializers.FileField(required=False, allow_null=True)
     homepage_banner = serializers.FileField(required=False, allow_null=True)
 
     class Meta:
         model = Store
-        fields = '__all__'
-        extra_kwargs = {'tenant': {'required': False}}
+        fields = "__all__"
+        # The tenant identity and ownership are set by the server. In
+        # particular, a staff member must never be able to move a store to
+        # another owner or rename its PostgreSQL schema.
+        read_only_fields = ("schema_name", "owner")
 
+    @transaction.atomic
     def create(self, validated_data: dict) -> Store:
-        sub_tenant_domain = slugify(validated_data.get('business_name'))
+        user = self.context["request"].user
+        name = validated_data.get("name")
+        if not name:
+            raise serializers.ValidationError({"name": "Store name is required."})
 
-        try:
-            tenant = Tenant.objects.get(schema_name=self.context['request'].tenant, user=self.context['request'].user)
-        except Tenant.DoesNotExist:
-            with Tenant(schema_name='public'):
-                tenant = Tenant.objects.create(
-                    schema_name=sub_tenant_domain,
-                    business_name=validated_data.get('business_name'),
-                    user=self.context['request'].user)
-                Domain.objects.create(domain=f'{sub_tenant_domain}.{get_public_domain()}', tenant=tenant, is_primary=True)
+        subdomain = slugify(name)
+        if not subdomain:
+            raise serializers.ValidationError(
+                {"name": "Store name must contain alphanumeric characters."}
+            )
+        if len(subdomain) > 63:
+            raise serializers.ValidationError(
+                {"name": "Store name is too long for a subdomain."}
+            )
+        if subdomain.lower() in RESERVED_SUBDOMAINS:
+            raise serializers.ValidationError(
+                {"name": "This store name is reserved. Choose another one."}
+            )
 
-        try:
-            Store.objects.filter(tenant=tenant).update(**validated_data)
-            return Store.objects.get(tenant=tenant)
-        except Store.DoesNotExist:
-            return Store.objects.create(tenant=tenant, **validated_data, user=self.context['request'].user)
+        # Pop non-model upload fields if supplied on creation
+        validated_data.pop("logo", None)
+        validated_data.pop("favicon", None)
+        validated_data.pop("homepage_banner", None)
 
+        with schema_context(get_public_schema_name()):
+            if Store.objects.filter(schema_name__iexact=subdomain).exists():
+                raise serializers.ValidationError(
+                    {"name": "A store with this name already exists."}
+                )
+
+            domain_name = f"{subdomain}.{get_public_domain()}"
+            if Domain.objects.filter(domain__iexact=domain_name).exists():
+                raise serializers.ValidationError(
+                    {"name": "A store with this name already exists."}
+                )
+
+            try:
+                store = Store.objects.create(
+                    schema_name=subdomain,
+                    owner=user,
+                    **validated_data,
+                )
+                Domain.objects.create(
+                    domain=domain_name,
+                    tenant=store,
+                    is_primary=True,
+                )
+                StoreMembership.objects.create(
+                    store=store,
+                    user=user,
+                    role=StoreMembership.Role.OWNER,
+                )
+            except IntegrityError as exc:
+                raise serializers.ValidationError(
+                    {"name": "A store with this name already exists."}
+                ) from exc
+
+        return store
 
     def update(self, instance: Store, validated_data: dict) -> Store:
-        if validated_data.get('favicon'):
-            self.favicon_upload(instance.tenant, validated_data)
-            del validated_data['favicon']
-        if validated_data.get('logo'):
-            self.logo_upload(instance.tenant, validated_data)
-            del validated_data['logo']
-        if validated_data.get('homepage_banner'):
-            self.homepage_banner_upload(instance.tenant, validated_data)
-            del validated_data['homepage_banner']
+        if validated_data.get("favicon"):
+            self._upload_asset(
+                instance.schema_name,
+                validated_data.pop("favicon"),
+                validated_data,
+                "imagekit_favicon_url",
+            )
+        if validated_data.get("logo"):
+            self._upload_asset(
+                instance.schema_name,
+                validated_data.pop("logo"),
+                validated_data,
+                "imagekit_logo_url",
+            )
+        if validated_data.get("homepage_banner"):
+            self._upload_asset(
+                instance.schema_name,
+                validated_data.pop("homepage_banner"),
+                validated_data,
+                "homepage_banner_imagekit_url",
+            )
         return super().update(instance, validated_data)
 
-    def logo_upload(self, tenant, validated_data):
-        imagekit_fileId, imagekit_url = upload_image(
-            file_name=validated_data.get('logo').name,
-            folder=f"/{tenant}/",
-            file_data=validated_data.get('logo')
+    @staticmethod
+    def _upload_asset(schema_name: str, file_obj, validated_data: dict, target_field: str):
+        _, imagekit_url = upload_image(
+            file_name=file_obj.name,
+            folder=f"/{schema_name}/",
+            file_data=file_obj,
         )
-        validated_data['imagekit_logo_url'] = imagekit_url
-
-    def favicon_upload(self, tenant, validated_data):
-        imagekit_fileId, imagekit_url = upload_image(
-            file_name=validated_data.get('favicon').name,
-            folder=f"/{tenant}/",
-            file_data=validated_data.get('favicon')
-        )
-        validated_data['imagekit_favicon_url'] = imagekit_url
-
-    def homepage_banner_upload(self, tenant, validated_data):
-        imagekit_fileId, imagekit_url = upload_image(
-            file_name=validated_data.get('homepage_banner').name,
-            folder=f"/{tenant}/",
-            file_data=validated_data.get('homepage_banner')
-        )
-        validated_data['homepage_banner_imagekit_url'] = imagekit_url
+        validated_data[target_field] = imagekit_url

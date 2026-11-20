@@ -18,7 +18,7 @@ make migrate           # migrate_schemas
 make setup             # public tenant + first superuser
 ```
 
-`setup` creates the public tenant for the hostname in `DOMAIN`, and a superuser from `DJANGO_SUPERUSER_EMAIL` / `DJANGO_SUPERUSER_PASSWORD` if none exists. Store sign-up needs that superuser: `tenant/signals.py` copies it into each new store. Running it again changes nothing.
+`setup` creates the public tenant for the hostname in `DOMAIN`, and a superuser from `DJANGO_SUPERUSER_EMAIL` / `DJANGO_SUPERUSER_PASSWORD` if none exists. The superuser is a platform administrator; it is not copied into store schemas. Running it again changes nothing.
 
 ## Commands
 
@@ -45,11 +45,16 @@ Commit `pyproject.toml` and `uv.lock` together. The Docker image installs exactl
 
 OS libraries can't go in `pyproject.toml`. Add them to the `Brewfile` (macOS) and the `apt-get install` lines in the `Dockerfile`.
 
-## Fixtures
+## GraphQL schema
+
+`apps/api/schema.graphql` is the committed SDL snapshot used by the frontend codegen and by the
+contract test in `shbackend/tests.py`. Regenerate it after changing a GraphQL type:
 
 ```bash
-uv run python manage.py dumpdata <app_name>.<model_name> --indent 2 > fixtures/<model_name>.json
-uv run python manage.py tenant_command loaddata --schema=public fixtures/<file>.json
+make schema
 ```
 
-`fixtures/` is excluded from the Docker image (`.dockerignore`): `admin.json` holds a user with a password hash.
+## Health Checks
+
+- `GET /healthz/` — Liveness probe (`200 OK`, `{"status": "ok"}`). Handled before tenant resolution so container/Kubernetes probes work over `127.0.0.1` or pod IPs.
+- `GET /readyz/` — Readiness probe (`200 OK` if PostgreSQL answers `SELECT 1`, else `503 Service Unavailable`).

@@ -6,4 +6,4 @@ class ProductConfig(AppConfig):
     name = 'product'
 
     def ready(self) -> None:
-        from . import signals
+        import product.signals  # noqa: F401

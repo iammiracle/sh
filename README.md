@@ -53,12 +53,18 @@ SellHustle let a merchant sign up, create a store on their own subdomain, list p
 ```
 .
 ├── apps/               # everything that gets deployed, one folder per service
+├── docs/               # architecture notes and Architecture Decision Records (ADRs)
 ├── docker-compose.yml  # the whole stack: every app, plus PostgreSQL and Redis
 ├── CHANGELOG.md        # dated releases (CalVer, Keep a Changelog)
 └── README.md
 ```
 
-Coming as the DevOps work progresses: `infra/` (Kubernetes, Terraform) and `docs/`.
+Architecture docs:
+- [ADR 001: Domain Model, Naming, and Multi-Tenant Identity](docs/adr/001-domain-model-and-tenancy.md)
+- [ADR 002: GraphQL Schema Exposure, Authorization, and Payment Integrity](docs/adr/002-graphql-security-and-payment-integrity.md)
+- [API Hardening & Production Readiness (Phase 1)](docs/architecture/api-hardening-phase-1.md)
+
+Coming as the DevOps work progresses: `infra/` (Kubernetes, Terraform).
 
 ---
 
@@ -69,7 +75,7 @@ The revival follows the [Twelve-Factor App](https://12factor.net) methodology. E
 - [x] **Version control.** Monorepo, clean import, role-based app names *(I. Codebase)*
 - [x] **Upgrade runtimes.** Python 3.15, Django 6.1, Next.js 16, React 19, uv, pnpm workspace *(II. Dependencies)*
 - [x] **Containerise.** One image per app, plus Docker Compose with Postgres and Redis *(II, VII, X)*
-- [ ] **CI.** Build, lint and test each app on change; versioned images *(V. Build, release, run · XI. Logs)*. Build and lint are done; API tests in CI are still to come.
+- [x] **CI.** Build, lint and test each app on change; versioned images *(V. Build, release, run · XI. Logs)*. GitHub Actions lints and type-checks the Next.js apps, runs Ruff + Django checks + migration drift + tenant-schema tests against PostgreSQL 18, validates every frontend `.gql` document against the API schema, and builds multi-arch images on `main`.
 - [ ] **Stateless services.** Media uploads moved to object storage; runtime config for the frontends *(III, IV, VI)*
 - [ ] **Kubernetes.** Deployments for the web and worker processes, a migrations Job, wildcard ingress for tenant subdomains *(VI, VIII, IX, XII)*
 - [ ] **Observability.** Structured logs, metrics, tracing
@@ -227,8 +233,8 @@ Port 5000 is avoided on purpose: on macOS 12+ it is taken by AirPlay Receiver.
 ## Known issues
 
 - The storefront is built on a purchased e-commerce template. Its assets must be replaced before the repository can be made public.
-- The storefront signs JWTs in the browser with a public key (`apps/storefront/hooks/common/jwt.tsx`). This is to be replaced with server-issued tokens.
-- There are almost no automated tests yet.
+- The storefront signs guest-order state in the browser with a public key (`apps/storefront/hooks/common/jwt.tsx`). It is obfuscation, not authentication; replace it with a server-issued token.
+- Automated tests cover the health checks, auth middleware, payment verification, schema contract and server-owned order pricing. Coverage of the remaining GraphQL mutations is still being expanded.
 
 ---
 

@@ -4,12 +4,10 @@ Common mutations
 
 import graphene
 from django.shortcuts import get_object_or_404
-
 from django.utils.translation import gettext_lazy as _
+from graphene_django.rest_framework.mutation import SerializerMutation
 from graphql_jwt.decorators import login_required
 from rest_framework import serializers
-
-from graphene_django.rest_framework.mutation import SerializerMutation
 
 from account.decorators import client_required, customer_required
 from common.types import CustomErrorType

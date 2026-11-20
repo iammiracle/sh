@@ -1,25 +1,24 @@
 """
 Common generators
 """
-from typing import Callable, Type
+from typing import Callable
 
 import graphene
-from django.db import models
 
 from common.data_classes import MutationGenerator
 from common.mutation import (
-    BaseCreateMutation,
-    BaseUpdateMutation,
-    BaseDeleteMutation,
     BaseClientCreateMutation,
-    BaseCustomerCreateMutation,
-    BaseClientUpdateMutation,
-    BaseCustomerUpdateMutation,
     BaseClientDeleteMutation,
+    BaseClientUpdateMutation,
+    BaseCreateMutation,
+    BaseCustomerCreateMutation,
     BaseCustomerDeleteMutation,
+    BaseCustomerUpdateMutation,
+    BaseDeleteMutation,
     BaseLoggedCreateMutation,
-    BaseLoggedUpdateMutation,
     BaseLoggedDeleteMutation,
+    BaseLoggedUpdateMutation,
+    BaseUpdateMutation,
 )
 
 

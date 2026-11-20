@@ -1,8 +1,17 @@
 """
-Tenant schema
+Store GraphQL schema exports.
 """
-from .types import TenantType, DomainType, StoreType
+from .mutation import StoreMutation
 from .query import StoreQuery
-from .mutation import StoreMutation # TenantMutation
+from .types import DomainType, StoreMembershipType, StoreType
 
-tenant_types = [TenantType, DomainType, StoreType]
+tenant_types = [DomainType, StoreType, StoreMembershipType]
+
+__all__ = [
+    "DomainType",
+    "StoreMembershipType",
+    "StoreMutation",
+    "StoreQuery",
+    "StoreType",
+    "tenant_types",
+]

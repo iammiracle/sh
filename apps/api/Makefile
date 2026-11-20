@@ -6,7 +6,7 @@ manage = uv run python manage.py
 host = 0
 port = 8000
 
-.PHONY: migrate migrations setup tenant run shell worker check
+.PHONY: migrate migrations setup tenant run shell worker check test lint schema
 
 # django-tenants: migrates the public schema and every store's schema.
 # Plain `migrate` would only touch one schema.
@@ -34,3 +34,13 @@ worker:
 
 check:
 	$(manage) check
+
+test:
+	$(manage) test
+
+lint:
+	uvx ruff check .
+
+# Regenerate the committed SDL snapshot used by frontend GraphQL codegen.
+schema:
+	uv run python scripts/export_schema.py

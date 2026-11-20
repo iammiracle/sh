@@ -1,8 +1,8 @@
 """
 Twilio verification
 """
-from twilio.rest import Client
 from twilio.base.exceptions import TwilioRestException
+from twilio.rest import Client
 
 from shbackend.settings import (
     TWILIO_ACCOUNT_SID,

@@ -1,12 +1,5 @@
 import graphene
-
 from django.utils.translation import gettext_lazy as _
-
-from graphene_file_upload.scalars import Upload
-
-from common.inputs import MeasurementInput
-from seo.schema.inputs import SEOInput
-from sh_config.schema.inputs import ModelWithMetadataInput, SortableInput
 
 
 class ShippingInput(graphene.InputObjectType):

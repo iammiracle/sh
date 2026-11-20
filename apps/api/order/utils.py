@@ -2,9 +2,11 @@
 Order utils
 """
 from dataclasses import dataclass
-from typing import Union, List, Set
-from order.constants import OrderStatus 
+from typing import List, Set, Union
+
+from order.constants import OrderStatus
 from order.models import Order
+
 
 @dataclass
 class DiscountInfo:
@@ -26,7 +28,7 @@ def get_product_count(products:list) -> list:
     return sorted(count.values(), key=lambda x:x["count"],reverse=True)
 
 def get_order_statics(orders:Order) -> dict:
-    
+
     return dict(
         confirmed = orders.filter(status=OrderStatus.CONFIRMED).count(),
         delivered = orders.filter(status=OrderStatus.DELIVERED).count(),

@@ -1,18 +1,69 @@
 import datetime
+import json
 
+from django.db import connection
+from django.http import HttpResponse
 from django_tenants.middleware.main import TenantMainMiddleware
 from graphql_jwt.exceptions import PermissionDenied
 from graphql_jwt.utils import get_http_authorization, jwt_decode
 
 from account.constants import UserType
-from account.models import User
+
+
+class HealthCheckMiddleware:
+    """
+    Serve liveness (/healthz/) and readiness (/readyz/) probes before
+    TenantMiddleware and SecurityMiddleware run.
+
+    Container orchestrators (Kubernetes, Docker) probe containers over
+    127.0.0.1 or a pod IP that is neither in ALLOWED_HOSTS nor mapped to
+    a tenant Domain row. Intercepting probes here keeps them fast and
+    host-independent.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        path = request.path
+        if path in ("/healthz", "/healthz/"):
+            return self._liveness()
+        if path in ("/readyz", "/readyz/"):
+            return self._readiness()
+        return self.get_response(request)
+
+    @staticmethod
+    def _liveness():
+        return HttpResponse(
+            json.dumps({"status": "ok"}),
+            content_type="application/json",
+            status=200,
+        )
+
+    @staticmethod
+    def _readiness():
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1")
+                cursor.fetchone()
+        except Exception:
+            return HttpResponse(
+                json.dumps({"status": "unavailable", "database": "error"}),
+                content_type="application/json",
+                status=503,
+            )
+        return HttpResponse(
+            json.dumps({"status": "ready", "database": "ok"}),
+            content_type="application/json",
+            status=200,
+        )
 
 
 class TenantMiddleware(TenantMainMiddleware):
     """
-    Field is_active can be used to temporarily disable tenant and
-    block access to their site. Modifying get_tenant method from
-    TenantMiddleware allows us to check if tenant should be available
+    Field is_active can be used to temporarily disable a tenant and
+    block access to their site. Overriding get_tenant allows us to reject
+    inactive tenants before routing the request.
     """
 
     def get_tenant(self, domain_model, hostname):
@@ -23,26 +74,45 @@ class TenantMiddleware(TenantMainMiddleware):
 
 
 class AuthCheckIat:
-    @staticmethod
-    def _authenticate(request):
-        """
-        Check if user is anonymous and JWT authorization header exist
-        :param request: HttpRequest instance
-        :return: Boolean
-        """
-        is_anonymous = not hasattr(request, 'user') or request.user.is_anonymous
-        return is_anonymous and get_http_authorization(request) is not None
+    """
+    Graphene middleware that invalidates older JWTs for merchant (CLIENT)
+    accounts once a newer token has been issued (User.last_jwt_iat > token origIat).
+
+    Runs at most once per HTTP request (cached on context) rather than once
+    per GraphQL field resolver.
+    """
 
     def resolve(self, next, root, info, **args):
         context = info.context
-        # Check if User.last_jwt_iat > token iat, raise error, stop evaluation
-        if self._authenticate(context):
-            jwt_decoded = jwt_decode(get_http_authorization(context))
-            email = jwt_decoded['email']
-            user = User.objects.get(email=email)
-            iat = datetime.datetime.fromtimestamp(
-                jwt_decoded['origIat'], tz=datetime.timezone.utc
-            )
-            if user.user_type == UserType.CLIENT and user.last_jwt_iat > iat:
-                raise PermissionDenied('Use the new token')
+        if not getattr(context, "_jwt_iat_checked", False):
+            context._jwt_iat_checked = True
+            self._verify_token_iat(context)
         return next(root, info, **args)
+
+    @staticmethod
+    def _verify_token_iat(context):
+        token = get_http_authorization(context)
+        if not token:
+            return
+
+        user = getattr(context, "user", None)
+        if not user or not user.is_authenticated:
+            return
+
+        if user.user_type != UserType.CLIENT or user.last_jwt_iat is None:
+            return
+
+        try:
+            jwt_decoded = jwt_decode(token)
+            orig_iat = jwt_decoded.get("origIat")
+        except Exception:
+            return
+
+        if orig_iat is None:
+            return
+
+        iat = datetime.datetime.fromtimestamp(
+            orig_iat, tz=datetime.timezone.utc
+        )
+        if user.last_jwt_iat > iat:
+            raise PermissionDenied("Use the new token")

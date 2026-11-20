@@ -61,7 +61,7 @@ export const useUpdateStore = () => {
           storeCurrency: values?.currency,
           businessEmail: values?.businessEmail,
           timezone: values?.timezone,
-          businessName: values?.businessName,
+          name: values?.businessName,
           homepageBanner:
             values?.bannerImage &&
             values?.bannerImage?.url.length !== 0 &&

@@ -1,174 +1,241 @@
 """
-Product schema types
+Product schema types with explicit field allowlists to prevent ORM graph
+traversal into private_metadata, order_lines, stocknotification, or customer PII.
 """
-import graphene
+from html import unescape
 
+import graphene
 from django_countries.graphql.types import Country as CountryType
 from graphene_django import DjangoObjectType
-from order.models import OrderLine
-# from common.types import PaginatedTypeMixin
-from common.types import MeasurementType
-from html import unescape
+
 from product.models import (
-    Tag,
-    Category,
-    Product,
-    PriceList,
-    CollectionProduct,
-    Collection,
-    ProductMedia,
     Attribute,
     AttributeValue,
+    Category,
+    Collection,
+    CollectionProduct,
+    PriceList,
+    Product,
     ProductAttributeLine,
+    ProductMedia,
+    ProductRate,
     ProductVariant,
-    ProductRate
+    Tag,
 )
 
 
 class TagType(DjangoObjectType):
     class Meta:
         model = Tag
+        fields = ("id", "tag")
 
 
 class CategoryType(DjangoObjectType):
-    """
-    Category type
-    """
+    product_set = graphene.List(
+        graphene.NonNull("product.schema.ProductGraphqlType"), required=True
+    )
 
     class Meta:
         model = Category
-        # exclude = ('id', )
-
-    def resolve_image(self, info):
-        if self.image:
-            return self.image.url
+        fields = (
+            "id",
+            "uuid",
+            "name",
+            "slug",
+            "description",
+            "parent",
+            "children",
+            "image_alt",
+            "imagekit_url",
+            "imagekit_fileId",
+            "metadata",
+            "seo_title",
+            "seo_description",
+        )
 
     def resolve_description(self, info):
-        return unescape(self.description)
+        return unescape(self.description) if self.description else ""
+
+    def resolve_product_set(self, info):
+        return self.product_set.all()
 
 
 class PriceListType(DjangoObjectType):
-    """
-    Price List type
-    """
-
     default_country = graphene.Field(CountryType)
 
     class Meta:
         model = PriceList
-        # exclude = ('id', )
+        fields = ("id", "uuid", "name", "default_country")
+
 
 class ProductRateType(DjangoObjectType):
-    """
-    Product Rate type
-    """
+    """Public product rating (excludes customer PII traversal)."""
+
     class Meta:
         model = ProductRate
-        exclude = ('id', )
-
-    
-    
-class ProductGraphqlType(DjangoObjectType):
-    """
-    Product type
-    """
-    qty_on_hand = graphene.Float()
-
-    class Meta:
-        model = Product
-        exclude = ('search_vector',)
-        
-    average_rate = graphene.Float()
-    ratings = graphene.List(ProductRateType)
-    
-    def resolve_ratings(self, info):
-        return self.productrate_set.all()
-
-    def resolve_qty_on_hand(self, info):
-        # product_with_lines = OrderLine.objects.filter(product=self).exclude(order__status='draft')
-        # qty_on_hand = self.stock - sum(line.quantity for line in product_with_lines)
-        # return max(qty_on_hand,0)
-        return self.qty_on_hand
-    
-    def resolve_average_rate(self, info):
-        product_rates = self.productrate_set.all()
-        product_rates_count = product_rates.count() or 1
-        customer_rating = (
-            sum([product_rate.rate for product_rate in product_rates]) / product_rates_count
-        ) or 0
-        return round(customer_rating,2)
-
-    def resolve_description(self, info):
-        return unescape(self.description)
-
-
-class CollectionProductType(DjangoObjectType):
-    """
-    Collection Product type
-    """
-
-    class Meta:
-        model = CollectionProduct
-        # exclude = ('id', )
-
-
-class ListCollectionProductType(graphene.ObjectType):
-    list_collection_product = graphene.List(CollectionProductType)
-    
-class CollectionType(DjangoObjectType):
-    """
-    Collection type
-    """
-
-    class Meta:
-        model = Collection
-        # exclude = ('id', )
-
-    def resolve_background_image(self, info):
-        if self.background_image:
-            return self.background_image.url
-
-    def resolve_description(self, info):
-        return unescape(self.description)
+        fields = ("rate", "comment", "updated_at")
 
 
 class ProductMediaGraphql(DjangoObjectType):
-    """
-    Product Media type
-    """
+    image = graphene.String()
+    product = graphene.Field("product.schema.ProductGraphqlType")
 
     class Meta:
         model = ProductMedia
-        # exclude = ('id', )
+        fields = (
+            "id",
+            "uuid",
+            "alt",
+            "type",
+            "imagekit_url",
+            "imagekit_fileId",
+            "sort_order",
+        )
 
     def resolve_image(self, info):
-        if self.image:
-            return self.image.url
+        return self.image.url if self.image else None
+
+    def resolve_product(self, info):
+        return self.product
 
 
 class AttributeType(DjangoObjectType):
     class Meta:
         model = Attribute
+        fields = ("id", "name", "values")
 
 
 class AttributeValueType(DjangoObjectType):
     class Meta:
         model = AttributeValue
+        fields = ("id", "attribute", "value")
 
 
 class ProductAttributeLineType(DjangoObjectType):
     class Meta:
         model = ProductAttributeLine
+        fields = ("id", "product", "attribute_values")
 
 
 class ProductVariantType(DjangoObjectType):
     class Meta:
         model = ProductVariant
+        fields = (
+            "id",
+            "product",
+            "extra_price",
+            "attribute_line",
+            "attribute_values",
+            "media",
+        )
+
+
+class ProductGraphqlType(DjangoObjectType):
+    """
+    Catalog Product type with explicit allowlist: excludes private_metadata,
+    order_lines, stocknotification, productrate, and search_vector.
+    """
+
+    qty_on_hand = graphene.Float()
+    average_rate = graphene.Float()
+    ratings = graphene.List(ProductRateType)
+    image = graphene.String()
+    collectionproduct = graphene.List(
+        graphene.NonNull("product.schema.CollectionProductType"), required=True
+    )
+    productattributeline = graphene.Field(ProductAttributeLineType)
+
+    class Meta:
+        model = Product
+        fields = (
+            "id",
+            "uuid",
+            "name",
+            "slug",
+            "description",
+            "price",
+            "currency_code",
+            "type",
+            "unit",
+            "stock",
+            "sku",
+            "category",
+            "tags",
+            "media",
+            "image_alt",
+            "charge_taxes",
+            "rating",
+            "seo_title",
+            "seo_description",
+            "metadata",
+            "created_at",
+            "updated_at",
+            "search_document",
+            "variants",
+            "collections",
+        )
+
+    def resolve_ratings(self, info):
+        return self.productrate_set.all()
+
+    def resolve_qty_on_hand(self, info):
+        return self.qty_on_hand
+
+    def resolve_average_rate(self, info):
+        product_rates = self.productrate_set.all()
+        count = product_rates.count()
+        if not count:
+            return 0.0
+        return round(sum(r.rate for r in product_rates) / count, 2)
+
+    def resolve_description(self, info):
+        return unescape(self.description) if self.description else ""
+
+    def resolve_image(self, info):
+        return self.image.url if self.image else None
+
+    def resolve_collectionproduct(self, info):
+        return self.collectionproduct.all()
+
+    def resolve_productattributeline(self, info):
+        return getattr(self, "productattributeline", None)
+
+
+class CollectionProductType(DjangoObjectType):
+    class Meta:
+        model = CollectionProduct
+        fields = ("id", "uuid", "collection", "product", "sort_order")
 
 
 class ListCollectionProductType(graphene.ObjectType):
     list_collection_product = graphene.List(CollectionProductType)
 
 
-# class PaginatedProductType(PaginatedTypeMixin):
-#     objects = graphene.List(ProductGraphqlType)
+class CollectionType(DjangoObjectType):
+    collectionproduct = graphene.List(
+        graphene.NonNull("product.schema.CollectionProductType"), required=True
+    )
+
+    class Meta:
+        model = Collection
+        fields = (
+            "id",
+            "uuid",
+            "name",
+            "slug",
+            "description",
+            "products",
+            "background_image_alt",
+            "bg_color",
+            "imagekit_url",
+            "imagekit_fileId",
+            "metadata",
+            "seo_title",
+            "seo_description",
+        )
+
+    def resolve_description(self, info):
+        return unescape(self.description) if self.description else ""
+
+    def resolve_collectionproduct(self, info):
+        return self.collectionproduct.all()

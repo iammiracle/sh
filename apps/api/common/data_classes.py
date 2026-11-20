@@ -1,13 +1,12 @@
 """
 Common data classes
 """
-from typing import Type
 from dataclasses import dataclass
+from typing import Type
 
 from django.db import models
-
-from rest_framework.serializers import ModelSerializer
 from graphene import InputObjectType, ObjectType
+from rest_framework.serializers import ModelSerializer
 
 
 @dataclass(frozen=True)

@@ -7,11 +7,10 @@ mutation REGISTER_BUSINESS($input: CreateStoreInput!) {
     }
     store {
       uuid
-      tenant {
-        domains {
-          domain
-          url
-        }
+      name
+      domains {
+        domain
+        url
       }
     }
   }

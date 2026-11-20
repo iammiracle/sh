@@ -41,7 +41,7 @@ mutation DELETEADDRESS($uuid: UUID!) {
 query GETSTORE {
   getStoreInfo {
     id
-    businessName
+    name
     city
     phoneNumber
     country {
@@ -53,7 +53,6 @@ query GETSTORE {
     closingHour
     timezone
     uuid
-    businessName
     businessEmail
     dateFormat
     postalZipCode

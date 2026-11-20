@@ -33,3 +33,6 @@ jobs:
 
       - name: lint
         run: pnpm --filter "${PACKAGE}" lint
+
+      - name: typecheck
+        run: pnpm --filter "${PACKAGE}" typecheck

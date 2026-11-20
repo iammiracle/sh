@@ -2,34 +2,35 @@
 Product queries
 """
 import graphene
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
-
 from django.utils.translation import gettext_lazy as _
 from graphene_django import DjangoListField
 from graphql_jwt.decorators import login_required
-from django.db.models import Q
+
 from product.models import (
+    Attribute,
     Category,
-    PriceList,
-    Product,
     Collection,
     CollectionProduct,
+    PriceList,
+    Product,
     ProductMedia,
-    Attribute,
     ProductRate,
 )
 
 from .types import (
-    ProductGraphqlType,
+    AttributeType,
     CategoryType,
-    PriceListType,
     CollectionProductType,
     CollectionType,
+    PriceListType,
+    ProductGraphqlType,
     ProductMediaGraphql,
-    AttributeType,
     ProductRateType,
     # PaginatedProductType,
 )
+
 # from common.paginator import common_pagination
 
 class ProductQuery(graphene.ObjectType):
@@ -88,7 +89,7 @@ class ProductQuery(graphene.ObjectType):
                     per_page=graphene.Int(20),
                     page=graphene.Int(1),
                     )
-    
+
     def resolve_search_product(self, info,name,page,per_page, **kwargs):
         products = Product.objects.filter(
             Q(name__icontains=name)
@@ -135,20 +136,20 @@ class ProductQuery(graphene.ObjectType):
         if len(kwargs) != 1:
             raise Exception('Id or uuid are required. Just one of them')
         return get_object_or_404(ProductMedia, **kwargs)
-    
+
     def resolve_filter_products(self, info, **kwargs):
         if len(kwargs) < 1:
             raise Exception('price or category are required.')
-        price = kwargs.get('price', None) 
+        price = kwargs.get('price', None)
         category = kwargs.get('category', None)
         if price and category:
             return Product.objects.filter(price=price, category__uuid=category)
         elif price :
-            return Product.objects.filter(price=price)        
+            return Product.objects.filter(price=price)
         else:
             return Product.objects.filter(category__uuid=category)
 
-    
+
 
     @login_required
     def resolve_all_attributes(self, info):

@@ -5,6 +5,9 @@ x-api-base: &api-base
   # The tag comes from .env, so deploying or rolling back means changing
   # API_TAG. ":?" refuses to start instead of silently using "latest".
   image: ${API_IMAGE:?set API_IMAGE in .env}:${API_TAG:?set API_TAG in .env}
+  build:
+    context: ./apps/api
+    dockerfile: Dockerfile
   env_file: apps/api/.env
   environment:
     # Overrides for addresses that differ inside the Compose network:
@@ -28,6 +31,18 @@ services:
     restart: unless-stopped
     ports:
       - "8000:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz/', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     depends_on:
       db:
         condition: service_healthy
@@ -85,6 +100,9 @@ services:
     # Public website, where a merchant's journey starts (then auth, then a store).
     # Static files on nginx, like auth.
     image: ${MARKETING_IMAGE:?set MARKETING_IMAGE in .env}:${MARKETING_TAG:?set MARKETING_TAG in .env}
+    build:
+      context: .
+      dockerfile: apps/marketing/Dockerfile
     restart: unless-stopped
     ports:
       - "3000:8080"   # host:container (nginx-unprivileged listens on 8080)
@@ -93,6 +111,9 @@ services:
     # Static files on nginx. NEXT_PUBLIC_* values are baked in at build time
     # (--build-arg), so there is no runtime environment to pass.
     image: ${AUTH_IMAGE:?set AUTH_IMAGE in .env}:${AUTH_TAG:?set AUTH_TAG in .env}
+    build:
+      context: .
+      dockerfile: apps/auth/Dockerfile
     restart: unless-stopped
     ports:
       - "3001:8080"   # host:container (nginx-unprivileged listens on 8080)
@@ -102,6 +123,11 @@ services:
     # No published port: browsers reach it only through the API (Django
     # proxies page requests to it), never directly.
     image: ${STOREFRONT_IMAGE:?set STOREFRONT_IMAGE in .env}:${STOREFRONT_TAG:?set STOREFRONT_TAG in .env}
+    build:
+      context: .
+      dockerfile: apps/storefront/Dockerfile
+      args:
+        BACKOFFICE_URL: http://backoffice:3000
     restart: unless-stopped
     environment:
       # Read at request time by getServerSideProps (server to server), so
@@ -112,6 +138,9 @@ services:
     # Merchant admin. Node server; reached at /store/* through the API and
     # then the storefront, so no published port either.
     image: ${BACKOFFICE_IMAGE:?set BACKOFFICE_IMAGE in .env}:${BACKOFFICE_TAG:?set BACKOFFICE_TAG in .env}
+    build:
+      context: .
+      dockerfile: apps/backoffice/Dockerfile
     restart: unless-stopped
 
 networks:

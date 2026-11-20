@@ -5,15 +5,15 @@ from django.contrib import admin
 
 from common.admin import HideInPublicMixin
 from product.models import (
-    Category,
-    PriceList,
-    Product,
-    CollectionProduct,
-    Collection,
-    ProductMedia,
     Attribute,
     AttributeValue,
+    Category,
+    Collection,
+    CollectionProduct,
+    PriceList,
+    Product,
     ProductAttributeLine,
+    ProductMedia,
     ProductVariant,
 )
 

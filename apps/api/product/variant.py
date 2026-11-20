@@ -1,13 +1,12 @@
-from cgitb import html
-from dataclasses import field
-from django.db import models
-from sh_config.models import SortableModel, ModelWithMetadata
-
-from django.contrib.postgres.indexes import GinIndex
 from typing import TYPE_CHECKING, Union
+
+from django.db import models
 from django.db.models import F, Q
-from .models import Product, ProductType, Category
-from . import AttributeType, AttributeInputType, AttributeInputType
+
+from sh_config.models import ModelWithMetadata, SortableModel
+
+from . import AttributeInputType, AttributeType
+from .models import Product
 
 if TYPE_CHECKING:
     from django.db.models import OrderBy

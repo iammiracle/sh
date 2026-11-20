@@ -1,30 +1,28 @@
-from decimal import Decimal
-
 """
-Payment inputs
+Payment & Payout GraphQL inputs.
+
+PaymentInput intentionally omits status, total, captured_amount, charged_amount,
+app_fee, and merchant_fee so clients cannot forge payment outcomes or amounts.
 """
 import graphene
-
 from django.utils.translation import gettext_lazy as _
+
 from sh_config.schema.inputs import ModelWithMetadataInput
 
 
 class PaymentInput(ModelWithMetadataInput, graphene.InputObjectType):
-    """
-    Payment input
-    """
+    """Input for verifying a completed Flutterwave payment against an order."""
 
-    total = graphene.Decimal(default_value=Decimal("0"))
-    captured_amount = graphene.Decimal(default_value=Decimal("0"))
-    currency = graphene.String(description=_('This is required'))
-    charged_amount = graphene.Float()
-    app_fee = graphene.Float()
-    merchant_fee = graphene.Float()
-    narration = graphene.String()
-    order = graphene.UUID()
-    tx_ref = graphene.String()
-    status = graphene.String()
+    order = graphene.UUID(required=True, description=_("Order UUID"))
+    tx_ref = graphene.String(
+        required=True, description=_("Unique transaction reference")
+    )
+    transaction_id = graphene.String(
+        required=True,
+        description=_("Flutterwave transaction ID for server-side verification"),
+    )
     customer = graphene.UUID()
+    narration = graphene.String()
 
 
 class PayoutInput(graphene.InputObjectType):

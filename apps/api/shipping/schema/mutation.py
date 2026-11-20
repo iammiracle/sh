@@ -1,15 +1,15 @@
 import graphene
+
 from common.data_classes import MutationGenerator
 from common.generators import (
     generate_create_mutation,
-    generate_update_mutation,
     generate_delete_mutation,
+    generate_update_mutation,
 )
 from shipping.models import Shipping
-from shipping.schema.types import ShippingType
 from shipping.schema.inputs import ShippingInput
+from shipping.schema.types import ShippingType
 from shipping.serializer import ShippingSerializers
-
 
 attribute_generator = MutationGenerator(
     serializer_class=ShippingSerializers,

@@ -12,9 +12,9 @@ mutation LOGIN($email: String!, $password: String!) {
       email
       phoneVerified
       phoneNumber
-      tenants {
+      stores {
         id
-        businessName
+        name
         domains {
           id
           domain

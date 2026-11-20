@@ -1,44 +1,33 @@
 """
-Tenant query
+Store GraphQL queries.
 """
 import graphene
-
-from django_tenants.utils import get_public_schema_name
+from django_tenants.utils import get_public_schema_name, schema_context
 from graphql_jwt.decorators import login_required
 
-from account.models import User
-from tenant.models import Tenant, Store
+from tenant.models import Store
 
-from .types import TenantType, StoreType
+from .types import StoreType
 
 
 class StoreQuery(graphene.ObjectType):
-    """
-    Tenant queries
-    """
-
-    # get_tenants = graphene.List(TenantType,domain=graphene.String())
-    # get_my_tenants = graphene.List(TenantType)
-    # get_domains_by_email = graphene.List(graphene.String, email=graphene.String(required=True))
+    """Queries for the active store and the authenticated merchant's stores."""
 
     get_store_info = graphene.Field(StoreType)
+    my_stores = graphene.List(StoreType)
 
     def resolve_get_store_info(self, info):
-        return Store.objects.filter(tenant__schema_name=info.context.tenant).first()
+        store = getattr(info.context, "tenant", None)
+        if store is None or store.schema_name == get_public_schema_name():
+            return None
+        return store
 
-    # TODO: Add auth validation
-    # def resolve_get_tenants(self, info,domain):
-    #     if domain:
-    #         return Tenant.objects.exclude(schema_name=get_public_schema_name()).filter(schema_name=domain.split('.')[0].split('//')[1])
-    #
-    #     return Tenant.objects.exclude(schema_name=get_public_schema_name())
-    #
-    # @login_required
-    # def resolve_get_my_tenants(self, info):
-    #     return info.context.user.tenants.all()
-    #
-    # def resolve_get_domains_by_email(self, info, email: str):
-    #     try:
-    #         return User.objects.get(email=email).tenants.values_list('domains__domain', flat=True)
-    #     except User.DoesNotExist:
-    #         return None
+    @login_required
+    def resolve_my_stores(self, info):
+        user = info.context.user
+        with schema_context(get_public_schema_name()):
+            return list(
+                Store.objects.filter(memberships__user=user)
+                .exclude(schema_name=get_public_schema_name())
+                .distinct()
+            )

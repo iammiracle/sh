@@ -2,6 +2,7 @@ from operator import attrgetter
 from typing import TYPE_CHECKING, List
 
 from sh_config.taxes import zero_money, zero_taxed_money
+
 from .models import Payment
 
 if TYPE_CHECKING:

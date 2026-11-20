@@ -1,30 +1,21 @@
 """
-Tenant utils
+Store / tenant utility helpers.
 """
-from django_tenants.utils import get_public_schema_name
 from django.db import connection
+from django_tenants.utils import get_public_schema_name
 
-
-from tenant.models import Tenant
+from tenant.models import Store
 
 
 def get_public_domain() -> str:
-    """
-    Get public domain
-    Returns: string
-
-    """
+    """Return the primary domain of the public platform store."""
     return (
-        Tenant.objects.get(schema_name=get_public_schema_name())
+        Store.objects.get(schema_name=get_public_schema_name())
         .get_primary_domain()
         .domain
     )
 
 
 def in_public() -> bool:
-    """
-    Check if context is in public tenant
-    Returns: True/False
-
-    """
+    """Return True if the active database connection is on the public schema."""
     return connection.schema_name == get_public_schema_name()

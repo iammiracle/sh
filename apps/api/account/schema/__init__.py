@@ -1,8 +1,17 @@
 """
 Account schema
 """
-from .types import UserType, AddressType, CustomerType
-from .query import AccountQuery
 from .mutation import AccountMutation
+from .query import AccountQuery
+from .types import AddressType, CustomerType, UserType
 
-account_types = [UserType, AddressType, AddressType, CustomerType]
+__all__ = [
+    "AccountMutation",
+    "AccountQuery",
+    "AddressType",
+    "CustomerType",
+    "UserType",
+    "account_types",
+]
+
+account_types = [UserType, AddressType, CustomerType]

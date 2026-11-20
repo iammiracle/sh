@@ -56,8 +56,7 @@ const OrganizationContainer = () => {
       variables: {
         input: {
           collection: e,
-          product: id,
-          products: []
+          product: id
         }
       }
     })

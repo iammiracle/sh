@@ -2,10 +2,8 @@
 Order query sets
 """
 from django.db import models
-from django.db.models import Exists, OuterRef, F
 
 from order.constants import OrderStatus
-from payment.models import Payment
 
 
 class OrderQueryset(models.QuerySet):

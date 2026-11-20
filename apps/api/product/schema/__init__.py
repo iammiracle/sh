@@ -7,21 +7,28 @@ from common.types import (
     VolumeUnitsEnum,
     WeightUnitsEnum,
 )
+
+from .mutation import ProductMutation
+from .query import ProductQuery
 from .types import (
-    TagType,
-    CategoryType,
-    ProductGraphqlType,
-    PriceListType,
-    CollectionProductType,
-    CollectionType,
-    ProductMediaGraphql,
     AttributeType,
     AttributeValueType,
+    CategoryType,
+    CollectionProductType,
+    CollectionType,
+    PriceListType,
     ProductAttributeLineType,
+    ProductGraphqlType,
+    ProductMediaGraphql,
     ProductVariantType,
+    TagType,
 )
-from .query import ProductQuery
-from .mutation import ProductMutation
+
+__all__ = [
+    "ProductMutation",
+    "ProductQuery",
+    "product_types",
+]
 
 product_types = [
     TagType,

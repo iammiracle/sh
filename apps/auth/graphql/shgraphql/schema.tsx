@@ -13,13 +13,48 @@ export type Scalars = {
   Boolean: boolean;
   Int: number;
   Float: number;
+  /**
+   * The `Date` scalar type represents a Date
+   * value as specified by
+   * [iso8601](https://en.wikipedia.org/wiki/ISO_8601).
+   */
   Date: any;
+  /**
+   * The `DateTime` scalar type represents a DateTime
+   * value as specified by
+   * [iso8601](https://en.wikipedia.org/wiki/ISO_8601).
+   */
   DateTime: any;
+  /** The `Decimal` scalar type represents a python Decimal. */
   Decimal: any;
+  /**
+   * The `GenericScalar` scalar type represents a generic
+   * GraphQL scalar value that could be:
+   * String, Boolean, Int, Float, List or Object.
+   */
   GenericScalar: any;
+  /**
+   * Allows use of a JSON String for input / output from the GraphQL schema.
+   *
+   * Use of this type is *not recommended* as you lose the benefits of having a defined, static
+   * schema (one of the key benefits of GraphQL).
+   */
   JSONString: any;
+  /**
+   * The `Time` scalar type represents a Time value as
+   * specified by
+   * [iso8601](https://en.wikipedia.org/wiki/ISO_8601).
+   */
   Time: any;
+  /**
+   * Leverages the internal Python implementation of UUID (uuid.UUID) to provide native UUID objects
+   * in fields, resolvers and input.
+   */
   UUID: any;
+  /**
+   * Create scalar that ignores normal serialization/deserialization, since
+   * that will be handled by the multipart request spec
+   */
   Upload: any;
 };
 
@@ -45,7 +80,6 @@ export type AddressType = {
   city: Scalars['String'];
   country?: Maybe<Country>;
   countryArea: Scalars['String'];
-  customer?: Maybe<CustomerType>;
   id: Scalars['ID'];
   phone: Scalars['String'];
   postalCode: Scalars['String'];
@@ -90,8 +124,6 @@ export type AttributeValueType = {
   __typename?: 'AttributeValueType';
   attribute: AttributeType;
   id: Scalars['ID'];
-  productattributelineSet: Array<ProductAttributeLineType>;
-  productvariantSet: Array<ProductVariantType>;
   value: Scalars['String'];
 };
 
@@ -110,25 +142,31 @@ export type CategoryInput = {
   seoTitle?: InputMaybe<Scalars['String']>;
 };
 
-/** Category type */
 export type CategoryType = {
   __typename?: 'CategoryType';
   children: Array<CategoryType>;
   description?: Maybe<Scalars['String']>;
   id: Scalars['ID'];
-  image?: Maybe<Scalars['String']>;
   imageAlt: Scalars['String'];
   imagekitFileid: Scalars['String'];
   imagekitUrl: Scalars['String'];
   metadata?: Maybe<Scalars['JSONString']>;
   name: Scalars['String'];
   parent?: Maybe<CategoryType>;
-  privateMetadata?: Maybe<Scalars['JSONString']>;
   productSet: Array<ProductGraphqlType>;
   seoDescription?: Maybe<Scalars['String']>;
   seoTitle?: Maybe<Scalars['String']>;
   slug: Scalars['String'];
   uuid: Scalars['UUID'];
+};
+
+/** Change password */
+export type ChangePassword = {
+  __typename?: 'ChangePassword';
+  /** May contain more than one error for same field. */
+  errors?: Maybe<Array<Maybe<CustomErrorType>>>;
+  /** Mutation was successfully */
+  ok?: Maybe<Scalars['Boolean']>;
 };
 
 /** Check phone number */
@@ -143,12 +181,14 @@ export type CheckPhoneNumber = {
 export type CollectionInput = {
   backgroundImage?: InputMaybe<Scalars['Upload']>;
   backgroundImageAlt?: InputMaybe<Scalars['String']>;
+  bgColor?: InputMaybe<Scalars['String']>;
+  createProducts?: InputMaybe<Array<InputMaybe<Scalars['UUID']>>>;
+  deleteProducts?: InputMaybe<Array<InputMaybe<Scalars['UUID']>>>;
   description?: InputMaybe<Scalars['String']>;
   metadata?: InputMaybe<Scalars['JSONString']>;
   /** This is required */
   name: Scalars['String'];
   privateMetadata?: InputMaybe<Scalars['JSONString']>;
-  products: Array<InputMaybe<Scalars['UUID']>>;
   /** Seo description */
   seoDescription?: InputMaybe<Scalars['String']>;
   /** Seo title */
@@ -156,15 +196,10 @@ export type CollectionInput = {
 };
 
 export type CollectionProductInput = {
-  /** This is required */
-  collection?: InputMaybe<Scalars['ID']>;
-  /** This is required */
-  product?: InputMaybe<Scalars['ID']>;
-  products: Array<InputMaybe<Scalars['ID']>>;
-  sortOrder?: InputMaybe<Scalars['Int']>;
+  collection: Scalars['UUID'];
+  product: Scalars['UUID'];
 };
 
-/** Collection Product type */
 export type CollectionProductType = {
   __typename?: 'CollectionProductType';
   collection: CollectionType;
@@ -174,11 +209,10 @@ export type CollectionProductType = {
   uuid: Scalars['UUID'];
 };
 
-/** Collection type */
 export type CollectionType = {
   __typename?: 'CollectionType';
-  backgroundImage?: Maybe<Scalars['String']>;
   backgroundImageAlt: Scalars['String'];
+  bgColor: Scalars['String'];
   collectionproduct: Array<CollectionProductType>;
   description?: Maybe<Scalars['String']>;
   id: Scalars['ID'];
@@ -186,7 +220,6 @@ export type CollectionType = {
   imagekitUrl: Scalars['String'];
   metadata?: Maybe<Scalars['JSONString']>;
   name: Scalars['String'];
-  privateMetadata?: Maybe<Scalars['JSONString']>;
   products: Array<ProductGraphqlType>;
   seoDescription?: Maybe<Scalars['String']>;
   seoTitle?: Maybe<Scalars['String']>;
@@ -271,6 +304,21 @@ export type CreateCustomer = {
   ok?: Maybe<Scalars['Boolean']>;
 };
 
+export type CreateEmailSubscriber = {
+  __typename?: 'CreateEmailSubscriber';
+  /** May contain more than one error for same field. */
+  errors?: Maybe<Array<Maybe<CustomErrorType>>>;
+  /** Mutation was successfully */
+  ok?: Maybe<Scalars['Boolean']>;
+  subscribers?: Maybe<EmailSubscribersType>;
+};
+
+export type CreateEmailSubscribersInput = {
+  /** Email */
+  email: Scalars['String'];
+  name?: InputMaybe<Scalars['String']>;
+};
+
 export type CreateOrder = {
   __typename?: 'CreateOrder';
   /** May contain more than one error for same field. */
@@ -296,6 +344,15 @@ export type CreatePayment = {
   /** Mutation was successfully */
   ok?: Maybe<Scalars['Boolean']>;
   payment?: Maybe<PaymentType>;
+};
+
+export type CreatePayout = {
+  __typename?: 'CreatePayout';
+  /** May contain more than one error for same field. */
+  errors?: Maybe<Array<Maybe<CustomErrorType>>>;
+  /** Mutation was successfully */
+  ok?: Maybe<Scalars['Boolean']>;
+  payout?: Maybe<PayoutType>;
 };
 
 export type CreatePriceList = {
@@ -334,6 +391,15 @@ export type CreateProductMedia = {
   productMedia?: Maybe<ProductMediaGraphql>;
 };
 
+export type CreateProductRate = {
+  __typename?: 'CreateProductRate';
+  /** May contain more than one error for same field. */
+  errors?: Maybe<Array<Maybe<CustomErrorType>>>;
+  /** Mutation was successfully */
+  ok?: Maybe<Scalars['Boolean']>;
+  productRate?: Maybe<ProductRateType>;
+};
+
 export type CreateProductVariant = {
   __typename?: 'CreateProductVariant';
   /** May contain more than one error for same field. */
@@ -352,6 +418,15 @@ export type CreateShipping = {
   shipping?: Maybe<ShippingType>;
 };
 
+export type CreateStockNotification = {
+  __typename?: 'CreateStockNotification';
+  /** May contain more than one error for same field. */
+  errors?: Maybe<Array<Maybe<CustomErrorType>>>;
+  /** Mutation was successfully */
+  ok?: Maybe<Scalars['Boolean']>;
+  stockNotification?: Maybe<StockNotificationType>;
+};
+
 export type CreateStore = {
   __typename?: 'CreateStore';
   /** May contain more than one error for same field. */
@@ -361,12 +436,15 @@ export type CreateStore = {
   store?: Maybe<StoreType>;
 };
 
-/** Create Site Info Input */
+/** Input for creating a new merchant store. */
 export type CreateStoreInput = {
-  businessName?: InputMaybe<Scalars['String']>;
+  businessEmail?: InputMaybe<Scalars['String']>;
   city?: InputMaybe<Scalars['String']>;
   /** Must be country code */
   country?: InputMaybe<Scalars['String']>;
+  /** Store name */
+  name: Scalars['String'];
+  phoneNumber?: InputMaybe<Scalars['String']>;
   postalZipCode?: InputMaybe<Scalars['String']>;
   state?: InputMaybe<Scalars['String']>;
   storeCurrency?: InputMaybe<Scalars['String']>;
@@ -455,20 +533,19 @@ export type CustomerType = {
   __typename?: 'CustomerType';
   addressSet: Array<AddressType>;
   createdAt: Scalars['DateTime'];
-  customerPayments: Array<PaymentType>;
   email: Scalars['String'];
   firstName: Scalars['String'];
   id: Scalars['ID'];
   lastName: Scalars['String'];
+  lastOrder?: Maybe<OrderType>;
+  lastTenOrders?: Maybe<Array<Maybe<OrderType>>>;
   lastUnfulfilledOrder?: Maybe<OrderType>;
   notes?: Maybe<Scalars['String']>;
-  orders: Array<OrderType>;
   phoneNumber?: Maybe<Scalars['String']>;
-  user?: Maybe<UserType>;
   uuid: Scalars['UUID'];
 };
 
-/** Deactivate tenant */
+/** Temporarily disable a store and block requests to its subdomain. */
 export type DeactivateStore = {
   __typename?: 'DeactivateStore';
   /** May contain more than one error for same field. */
@@ -541,6 +618,14 @@ export type DeleteCustomerAccount = {
   ok?: Maybe<Scalars['Boolean']>;
 };
 
+export type DeleteEmailSubscriber = {
+  __typename?: 'DeleteEmailSubscriber';
+  /** May contain more than one error for same field. */
+  errors?: Maybe<Array<Maybe<CustomErrorType>>>;
+  /** Mutation was successfully */
+  ok?: Maybe<Scalars['Boolean']>;
+};
+
 /** Delete my account */
 export type DeleteMyAccount = {
   __typename?: 'DeleteMyAccount';
@@ -568,6 +653,14 @@ export type DeleteOrderLine = {
 
 export type DeletePayment = {
   __typename?: 'DeletePayment';
+  /** May contain more than one error for same field. */
+  errors?: Maybe<Array<Maybe<CustomErrorType>>>;
+  /** Mutation was successfully */
+  ok?: Maybe<Scalars['Boolean']>;
+};
+
+export type DeletePayout = {
+  __typename?: 'DeletePayout';
   /** May contain more than one error for same field. */
   errors?: Maybe<Array<Maybe<CustomErrorType>>>;
   /** Mutation was successfully */
@@ -622,7 +715,21 @@ export type DeleteShipping = {
   ok?: Maybe<Scalars['Boolean']>;
 };
 
-/** Delete tenant */
+export type DeleteStockNotification = {
+  __typename?: 'DeleteStockNotification';
+  /** May contain more than one error for same field. */
+  errors?: Maybe<Array<Maybe<CustomErrorType>>>;
+  /** Mutation was successfully */
+  ok?: Maybe<Scalars['Boolean']>;
+};
+
+/**
+ * Permanently delete a store and its PostgreSQL schema.
+ *
+ * The merchant must repeat the store name. The row and schema are removed
+ * together so a later store with the same subdomain cannot inherit data from
+ * an orphaned schema.
+ */
 export type DeleteStore = {
   __typename?: 'DeleteStore';
   /** May contain more than one error for same field. */
@@ -651,7 +758,6 @@ export type DomainType = {
   domain: Scalars['String'];
   id: Scalars['ID'];
   isPrimary: Scalars['Boolean'];
-  tenant: TenantType;
   url?: Maybe<Scalars['String']>;
 };
 
@@ -662,6 +768,18 @@ export type EmailConfirmation = {
   errors?: Maybe<Array<Maybe<CustomErrorType>>>;
   /** Mutation was successfully */
   ok?: Maybe<Scalars['Boolean']>;
+};
+
+export type EmailSubscribersType = {
+  __typename?: 'EmailSubscribersType';
+  email: Scalars['String'];
+  id: Scalars['ID'];
+  name?: Maybe<Scalars['String']>;
+};
+
+export type ListCreateCollectionProductMutation = {
+  __typename?: 'ListCreateCollectionProductMutation';
+  listCollectionProduct?: Maybe<Array<Maybe<CollectionProductType>>>;
 };
 
 /** Measurement input */
@@ -679,6 +797,8 @@ export type MeasurementType = {
 
 export type Mutation = {
   __typename?: 'Mutation';
+  /** Change password */
+  changePassword?: Maybe<ChangePassword>;
   /** Check phone number */
   checkPhoneNumber?: Maybe<CheckPhoneNumber>;
   /** create address */
@@ -688,17 +808,24 @@ export type Mutation = {
   createCategory?: Maybe<CreateCategory>;
   createCollection?: Maybe<CreateCollection>;
   createCollectionProduct?: Maybe<CreateCollectionProduct>;
+  createCollectionProductList?: Maybe<ListCreateCollectionProductMutation>;
   /** Create Customer */
   createCustomer?: Maybe<CreateCustomer>;
+  /** Subscribe to store */
+  createEmailSubscribers?: Maybe<CreateEmailSubscriber>;
   createOrder?: Maybe<CreateOrder>;
   createOrderLine?: Maybe<CreateOrderLine>;
   createPayment?: Maybe<CreatePayment>;
+  createPayout?: Maybe<CreatePayout>;
   createPriceList?: Maybe<CreatePriceList>;
   createProduct?: Maybe<CreateProduct>;
   createProductAttributeLine?: Maybe<CreateProductAttributeLine>;
   createProductMedia?: Maybe<CreateProductMedia>;
+  createProductRate?: Maybe<CreateProductRate>;
   createProductVariant?: Maybe<CreateProductVariant>;
   createShipping?: Maybe<CreateShipping>;
+  /** Stock Notification */
+  createStockNotification?: Maybe<CreateStockNotification>;
   /** Create store */
   createStore?: Maybe<CreateStore>;
   /** Create user */
@@ -716,17 +843,22 @@ export type Mutation = {
   deleteCustomer?: Maybe<DeleteCustomer>;
   /** Delete customer account */
   deleteCustomerAccount?: Maybe<DeleteCustomerAccount>;
+  /** Delete Email Subscriber */
+  deleteEmailSubscriber?: Maybe<DeleteEmailSubscriber>;
   /** Delete my own account */
   deleteMyAccount?: Maybe<DeleteMyAccount>;
   deleteOrder?: Maybe<DeleteOrder>;
   deleteOrderLine?: Maybe<DeleteOrderLine>;
   deletePayment?: Maybe<DeletePayment>;
+  deletePayout?: Maybe<DeletePayout>;
   deletePriceList?: Maybe<DeletePriceList>;
   deleteProduct?: Maybe<DeleteProduct>;
   deleteProductAttributeLine?: Maybe<DeleteProductAttributeLine>;
   deleteProductMedia?: Maybe<DeleteProductMedia>;
   deleteProductVariant?: Maybe<DeleteProductVariant>;
   deleteShipping?: Maybe<DeleteShipping>;
+  /** Delete Stock Notification */
+  deleteStockNotification?: Maybe<DeleteStockNotification>;
   /** Delete store */
   deleteStore?: Maybe<DeleteStore>;
   /** Confirm email */
@@ -753,6 +885,7 @@ export type Mutation = {
   updateOrder?: Maybe<UpdateOrder>;
   updateOrderLine?: Maybe<UpdateOrderLine>;
   updatePayment?: Maybe<UpdatePayment>;
+  updatePayout?: Maybe<UpdatePayout>;
   updatePriceList?: Maybe<UpdatePriceList>;
   updateProduct?: Maybe<UpdateProduct>;
   updateProductAttributeLine?: Maybe<UpdateProductAttributeLine>;
@@ -764,6 +897,12 @@ export type Mutation = {
   /** Update user */
   updateUser?: Maybe<UpdateUserPayload>;
   verifyToken?: Maybe<Verify>;
+};
+
+
+export type MutationChangePasswordArgs = {
+  currentPassword: Scalars['String'];
+  newPassword: Scalars['String'];
 };
 
 
@@ -802,8 +941,18 @@ export type MutationCreateCollectionProductArgs = {
 };
 
 
+export type MutationCreateCollectionProductListArgs = {
+  collectionProductList: Array<InputMaybe<CollectionProductInput>>;
+};
+
+
 export type MutationCreateCustomerArgs = {
   input: CustomerInput;
+};
+
+
+export type MutationCreateEmailSubscribersArgs = {
+  input?: InputMaybe<CreateEmailSubscribersInput>;
 };
 
 
@@ -819,6 +968,11 @@ export type MutationCreateOrderLineArgs = {
 
 export type MutationCreatePaymentArgs = {
   input: PaymentInput;
+};
+
+
+export type MutationCreatePayoutArgs = {
+  input: PayoutInput;
 };
 
 
@@ -842,6 +996,11 @@ export type MutationCreateProductMediaArgs = {
 };
 
 
+export type MutationCreateProductRateArgs = {
+  input: ProductRateInput;
+};
+
+
 export type MutationCreateProductVariantArgs = {
   input: ProductVariantInput;
 };
@@ -852,8 +1011,13 @@ export type MutationCreateShippingArgs = {
 };
 
 
+export type MutationCreateStockNotificationArgs = {
+  input?: InputMaybe<StockNotificationInput>;
+};
+
+
 export type MutationCreateStoreArgs = {
-  input?: InputMaybe<CreateStoreInput>;
+  input: CreateStoreInput;
 };
 
 
@@ -907,6 +1071,11 @@ export type MutationDeleteCustomerAccountArgs = {
 };
 
 
+export type MutationDeleteEmailSubscriberArgs = {
+  id: Scalars['ID'];
+};
+
+
 export type MutationDeleteOrderArgs = {
   uuid: Scalars['UUID'];
 };
@@ -918,6 +1087,11 @@ export type MutationDeleteOrderLineArgs = {
 
 
 export type MutationDeletePaymentArgs = {
+  uuid: Scalars['UUID'];
+};
+
+
+export type MutationDeletePayoutArgs = {
   uuid: Scalars['UUID'];
 };
 
@@ -952,7 +1126,13 @@ export type MutationDeleteShippingArgs = {
 };
 
 
+export type MutationDeleteStockNotificationArgs = {
+  id: Scalars['ID'];
+};
+
+
 export type MutationDeleteStoreArgs = {
+  confirmName: Scalars['String'];
   storeId: Scalars['UUID'];
 };
 
@@ -1052,6 +1232,12 @@ export type MutationUpdatePaymentArgs = {
 };
 
 
+export type MutationUpdatePayoutArgs = {
+  input: PayoutInput;
+  uuid: Scalars['UUID'];
+};
+
+
 export type MutationUpdatePriceListArgs = {
   input: PriceListInput;
   uuid: Scalars['UUID'];
@@ -1113,14 +1299,14 @@ export type OptionType = {
 export type OrderInput = {
   /** Billing Address */
   billingAddress?: InputMaybe<Scalars['UUID']>;
-  /** This is required */
-  currency?: InputMaybe<Scalars['String']>;
   customer?: InputMaybe<Scalars['UUID']>;
   customerNote?: InputMaybe<Scalars['String']>;
   /** This is required */
   languageCode?: InputMaybe<Scalars['String']>;
   /** order_lines */
-  orderLines: Array<InputMaybe<OrderLineInput>>;
+  orderLines?: InputMaybe<Array<InputMaybe<OrderLineInput>>>;
+  /** Shipping Option */
+  shipping?: InputMaybe<Scalars['UUID']>;
   /** Shipping Address */
   shippingAddress?: InputMaybe<Scalars['UUID']>;
   status?: InputMaybe<Scalars['String']>;
@@ -1128,8 +1314,35 @@ export type OrderInput = {
   weight?: InputMaybe<MeasurementInput>;
 };
 
+export type OrderLineInput = {
+  /** This is required */
+  order?: InputMaybe<Scalars['UUID']>;
+  /** product id */
+  product?: InputMaybe<Scalars['UUID']>;
+  /** This is required */
+  quantity?: InputMaybe<Scalars['Int']>;
+};
+
+/** Order Line Type */
+export type OrderLineType = {
+  __typename?: 'OrderLineType';
+  createdAt: Scalars['DateTime'];
+  currency: Scalars['String'];
+  discount: Scalars['Decimal'];
+  discountType: OrderOrderLineDiscountTypeChoices;
+  order: OrderType;
+  priceSubtotal: Scalars['Decimal'];
+  product?: Maybe<ProductGraphqlType>;
+  quantity: Scalars['Int'];
+  quantityDelivered: Scalars['Int'];
+  quantityInvoiced: Scalars['Int'];
+  taxRate: Scalars['Decimal'];
+  unitPrice: Scalars['Decimal'];
+  uuid: Scalars['UUID'];
+};
+
 /** An enumeration. */
-export enum OrderLanguageCode {
+export enum OrderOrderLanguageCodeChoices {
   /** Afrikaans */
   Af = 'AF',
   /** Arabic */
@@ -1152,6 +1365,8 @@ export enum OrderLanguageCode {
   Bs = 'BS',
   /** Catalan */
   Ca = 'CA',
+  /** Central Kurdish (Sorani) */
+  Ckb = 'CKB',
   /** Czech */
   Cs = 'CS',
   /** Welsh */
@@ -1210,6 +1425,8 @@ export enum OrderLanguageCode {
   Hr = 'HR',
   /** Upper Sorbian */
   Hsb = 'HSB',
+  /** Haitian Creole */
+  Ht = 'HT',
   /** Hungarian */
   Hu = 'HU',
   /** Armenian */
@@ -1256,6 +1473,8 @@ export enum OrderLanguageCode {
   Mn = 'MN',
   /** Marathi */
   Mr = 'MR',
+  /** Malay */
+  Ms = 'MS',
   /** Burmese */
   My = 'MY',
   /** Norwegian Bokmål */
@@ -1310,6 +1529,8 @@ export enum OrderLanguageCode {
   Tt = 'TT',
   /** Udmurt */
   Udm = 'UDM',
+  /** Uyghur */
+  Ug = 'UG',
   /** Ukrainian */
   Uk = 'UK',
   /** Urdu */
@@ -1325,66 +1546,57 @@ export enum OrderLanguageCode {
 }
 
 /** An enumeration. */
-export enum OrderLineDiscountType {
+export enum OrderOrderLineDiscountTypeChoices {
   /** fixed */
   Fixed = 'FIXED',
   /** % */
   Percentage = 'PERCENTAGE'
 }
 
-export type OrderLineInput = {
-  /** Currency */
-  currency?: InputMaybe<Scalars['String']>;
-  /** Customer id */
-  customer?: InputMaybe<Scalars['String']>;
-  /** This is required */
-  order?: InputMaybe<Scalars['UUID']>;
-  /** product id */
-  product?: InputMaybe<Scalars['UUID']>;
-  /** This is required */
-  quantity?: InputMaybe<Scalars['Int']>;
-  taxRate?: InputMaybe<Scalars['Decimal']>;
-  /** This is required */
-  unitPrice?: InputMaybe<Scalars['Decimal']>;
-};
-
-/** Order Line Type */
-export type OrderLineType = {
-  __typename?: 'OrderLineType';
-  createdAt: Scalars['DateTime'];
-  currency: Scalars['String'];
-  discount: Scalars['Decimal'];
-  discountType: OrderLineDiscountType;
-  order: OrderType;
-  priceSubtotal: Scalars['Decimal'];
-  product?: Maybe<ProductGraphqlType>;
-  quantity: Scalars['Int'];
-  quantityDelivered: Scalars['Int'];
-  quantityInvoiced: Scalars['Int'];
-  taxRate: Scalars['Decimal'];
-  unitPrice: Scalars['Decimal'];
-  uuid: Scalars['UUID'];
-};
-
 /** An enumeration. */
-export enum OrderStatus {
+export enum OrderOrderStatusChoices {
   /** Canceled */
   Canceled = 'CANCELED',
+  /** Confirmed */
+  Confirmed = 'CONFIRMED',
+  /** Delivered */
+  Delivered = 'DELIVERED',
   /** Draft */
   Draft = 'DRAFT',
-  /** Fulfilled */
-  Fulfilled = 'FULFILLED',
-  /** Partially fulfilled */
-  PartiallyFulfilled = 'PARTIALLY_FULFILLED',
-  /** Partially returned */
-  PartiallyReturned = 'PARTIALLY_RETURNED',
+  /** Packed */
+  Packed = 'PACKED',
   /** Returned */
   Returned = 'RETURNED',
-  /** Unconfirmed */
-  Unconfirmed = 'UNCONFIRMED',
-  /** Unfulfilled */
-  Unfulfilled = 'UNFULFILLED'
+  /** Shipped */
+  Shipped = 'SHIPPED'
 }
+
+export type OrderReportType = {
+  __typename?: 'OrderReportType';
+  orderStatics?: Maybe<OrderStaticsType>;
+  recentOrders?: Maybe<Array<Maybe<OrderType>>>;
+  todayCustomers?: Maybe<Scalars['Int']>;
+  todayOrders?: Maybe<Scalars['Int']>;
+  todayProducts?: Maybe<Scalars['Int']>;
+  todayRevenue?: Maybe<Scalars['Float']>;
+  todaySoldProducts?: Maybe<Scalars['Int']>;
+  topSoldProducts?: Maybe<Array<Maybe<SoldProductType>>>;
+  totalCategories?: Maybe<Scalars['Int']>;
+  totalCustomers?: Maybe<Scalars['Int']>;
+  totalOrders?: Maybe<Scalars['Int']>;
+  totalProducts?: Maybe<Scalars['Int']>;
+  weekCustomers?: Maybe<Scalars['Int']>;
+  weekOrders?: Maybe<Scalars['Int']>;
+  weekRevenue?: Maybe<Scalars['Float']>;
+  weekTopSoldProducts?: Maybe<Array<Maybe<SoldProductType>>>;
+};
+
+export type OrderStaticsType = {
+  __typename?: 'OrderStaticsType';
+  cancelled?: Maybe<Scalars['Int']>;
+  confirmed?: Maybe<Scalars['Int']>;
+  delivered?: Maybe<Scalars['Int']>;
+};
 
 /** Order Type */
 export type OrderType = {
@@ -1396,16 +1608,17 @@ export type OrderType = {
   customerNote: Scalars['String'];
   displayGrossPrices: Scalars['Boolean'];
   id: Scalars['ID'];
-  languageCode?: Maybe<OrderLanguageCode>;
+  languageCode?: Maybe<OrderOrderLanguageCodeChoices>;
   lines: Array<OrderLineType>;
-  number: Scalars['Int'];
+  number: Scalars['String'];
   orderSet: Array<OrderType>;
   original?: Maybe<OrderType>;
   payments: Array<PaymentType>;
+  shipping?: Maybe<ShippingType>;
   shippingAddress?: Maybe<AddressType>;
-  status: OrderStatus;
+  status: OrderOrderStatusChoices;
   totalPrice: Scalars['Decimal'];
-  trackingId: Scalars['String'];
+  trackingId?: Maybe<Scalars['String']>;
   updatedAt: Scalars['DateTime'];
   user?: Maybe<UserType>;
   userEmail: Scalars['String'];
@@ -1413,26 +1626,22 @@ export type OrderType = {
   weight?: Maybe<MeasurementType>;
 };
 
-/** Payment input */
+/** Input for verifying a completed Flutterwave payment against an order. */
 export type PaymentInput = {
-  appFee?: InputMaybe<Scalars['Float']>;
-  capturedAmount?: InputMaybe<Scalars['Decimal']>;
-  chargedAmount?: InputMaybe<Scalars['Float']>;
-  /** This is required */
-  currency?: InputMaybe<Scalars['String']>;
   customer?: InputMaybe<Scalars['UUID']>;
-  merchantFee?: InputMaybe<Scalars['Float']>;
   metadata?: InputMaybe<Scalars['JSONString']>;
   narration?: InputMaybe<Scalars['String']>;
-  order?: InputMaybe<Scalars['UUID']>;
+  /** Order UUID */
+  order: Scalars['UUID'];
   privateMetadata?: InputMaybe<Scalars['JSONString']>;
-  status?: InputMaybe<Scalars['String']>;
-  total?: InputMaybe<Scalars['Decimal']>;
-  txRef?: InputMaybe<Scalars['String']>;
+  /** Flutterwave transaction ID for server-side verification */
+  transactionId: Scalars['String'];
+  /** Unique transaction reference */
+  txRef: Scalars['String'];
 };
 
 /** An enumeration. */
-export enum PaymentPaymentMethodType {
+export enum PaymentPaymentPaymentMethodTypeChoices {
   /** Ach */
   Ach = 'ACH',
   /** Apple Pay */
@@ -1450,13 +1659,515 @@ export enum PaymentPaymentMethodType {
 }
 
 /** An enumeration. */
-export enum PaymentStatus {
+export enum PaymentPaymentStatusChoices {
   /** Failure */
   Failure = 'FAILURE',
   /** Pending */
   Pending = 'PENDING',
   /** Success */
   Success = 'SUCCESS'
+}
+
+/** An enumeration. */
+export enum PaymentPayoutAccountCountryChoices {
+  /** Andorra */
+  Ad = 'AD',
+  /** United Arab Emirates */
+  Ae = 'AE',
+  /** Afghanistan */
+  Af = 'AF',
+  /** Antigua and Barbuda */
+  Ag = 'AG',
+  /** Anguilla */
+  Ai = 'AI',
+  /** Albania */
+  Al = 'AL',
+  /** Armenia */
+  Am = 'AM',
+  /** Angola */
+  Ao = 'AO',
+  /** Antarctica */
+  Aq = 'AQ',
+  /** Argentina */
+  Ar = 'AR',
+  /** American Samoa */
+  As = 'AS',
+  /** Austria */
+  At = 'AT',
+  /** Australia */
+  Au = 'AU',
+  /** Aruba */
+  Aw = 'AW',
+  /** Åland Islands */
+  Ax = 'AX',
+  /** Azerbaijan */
+  Az = 'AZ',
+  /** Bosnia and Herzegovina */
+  Ba = 'BA',
+  /** Barbados */
+  Bb = 'BB',
+  /** Bangladesh */
+  Bd = 'BD',
+  /** Belgium */
+  Be = 'BE',
+  /** Burkina Faso */
+  Bf = 'BF',
+  /** Bulgaria */
+  Bg = 'BG',
+  /** Bahrain */
+  Bh = 'BH',
+  /** Burundi */
+  Bi = 'BI',
+  /** Benin */
+  Bj = 'BJ',
+  /** Saint Barthélemy */
+  Bl = 'BL',
+  /** Bermuda */
+  Bm = 'BM',
+  /** Brunei */
+  Bn = 'BN',
+  /** Bolivia */
+  Bo = 'BO',
+  /** Bonaire, Sint Eustatius and Saba */
+  Bq = 'BQ',
+  /** Brazil */
+  Br = 'BR',
+  /** Bahamas (The) */
+  Bs = 'BS',
+  /** Bhutan */
+  Bt = 'BT',
+  /** Bouvet Island */
+  Bv = 'BV',
+  /** Botswana */
+  Bw = 'BW',
+  /** Belarus */
+  By = 'BY',
+  /** Belize */
+  Bz = 'BZ',
+  /** Canada */
+  Ca = 'CA',
+  /** Cocos (Keeling) Islands */
+  Cc = 'CC',
+  /** Democratic Republic of the Congo */
+  Cd = 'CD',
+  /** Central African Republic */
+  Cf = 'CF',
+  /** Congo */
+  Cg = 'CG',
+  /** Switzerland */
+  Ch = 'CH',
+  /** Côte d'Ivoire */
+  Ci = 'CI',
+  /** Cook Islands */
+  Ck = 'CK',
+  /** Chile */
+  Cl = 'CL',
+  /** Cameroon */
+  Cm = 'CM',
+  /** China */
+  Cn = 'CN',
+  /** Colombia */
+  Co = 'CO',
+  /** Costa Rica */
+  Cr = 'CR',
+  /** Cuba */
+  Cu = 'CU',
+  /** Cabo Verde */
+  Cv = 'CV',
+  /** Curaçao */
+  Cw = 'CW',
+  /** Christmas Island */
+  Cx = 'CX',
+  /** Cyprus */
+  Cy = 'CY',
+  /** Czechia */
+  Cz = 'CZ',
+  /** Germany */
+  De = 'DE',
+  /** Djibouti */
+  Dj = 'DJ',
+  /** Denmark */
+  Dk = 'DK',
+  /** Dominica */
+  Dm = 'DM',
+  /** Dominican Republic */
+  Do = 'DO',
+  /** Algeria */
+  Dz = 'DZ',
+  /** Ecuador */
+  Ec = 'EC',
+  /** Estonia */
+  Ee = 'EE',
+  /** Egypt */
+  Eg = 'EG',
+  /** Western Sahara */
+  Eh = 'EH',
+  /** Eritrea */
+  Er = 'ER',
+  /** Spain */
+  Es = 'ES',
+  /** Ethiopia */
+  Et = 'ET',
+  /** Finland */
+  Fi = 'FI',
+  /** Fiji */
+  Fj = 'FJ',
+  /** Falkland Islands (Malvinas) */
+  Fk = 'FK',
+  /** Micronesia */
+  Fm = 'FM',
+  /** Faroe Islands */
+  Fo = 'FO',
+  /** France */
+  Fr = 'FR',
+  /** Gabon */
+  Ga = 'GA',
+  /** United Kingdom */
+  Gb = 'GB',
+  /** Grenada */
+  Gd = 'GD',
+  /** Georgia */
+  Ge = 'GE',
+  /** French Guiana */
+  Gf = 'GF',
+  /** Guernsey */
+  Gg = 'GG',
+  /** Ghana */
+  Gh = 'GH',
+  /** Gibraltar */
+  Gi = 'GI',
+  /** Greenland */
+  Gl = 'GL',
+  /** Gambia */
+  Gm = 'GM',
+  /** Guinea */
+  Gn = 'GN',
+  /** Guadeloupe */
+  Gp = 'GP',
+  /** Equatorial Guinea */
+  Gq = 'GQ',
+  /** Greece */
+  Gr = 'GR',
+  /** South Georgia */
+  Gs = 'GS',
+  /** Guatemala */
+  Gt = 'GT',
+  /** Guam */
+  Gu = 'GU',
+  /** Guinea-Bissau */
+  Gw = 'GW',
+  /** Guyana */
+  Gy = 'GY',
+  /** Hong Kong */
+  Hk = 'HK',
+  /** Heard Island and McDonald Islands */
+  Hm = 'HM',
+  /** Honduras */
+  Hn = 'HN',
+  /** Croatia */
+  Hr = 'HR',
+  /** Haiti */
+  Ht = 'HT',
+  /** Hungary */
+  Hu = 'HU',
+  /** Indonesia */
+  Id = 'ID',
+  /** Ireland */
+  Ie = 'IE',
+  /** Israel */
+  Il = 'IL',
+  /** Isle of Man */
+  Im = 'IM',
+  /** India */
+  In = 'IN',
+  /** British Indian Ocean Territory */
+  Io = 'IO',
+  /** Iraq */
+  Iq = 'IQ',
+  /** Iran */
+  Ir = 'IR',
+  /** Iceland */
+  Is = 'IS',
+  /** Italy */
+  It = 'IT',
+  /** Jersey */
+  Je = 'JE',
+  /** Jamaica */
+  Jm = 'JM',
+  /** Jordan */
+  Jo = 'JO',
+  /** Japan */
+  Jp = 'JP',
+  /** Kenya */
+  Ke = 'KE',
+  /** Kyrgyzstan */
+  Kg = 'KG',
+  /** Cambodia */
+  Kh = 'KH',
+  /** Kiribati */
+  Ki = 'KI',
+  /** Comoros */
+  Km = 'KM',
+  /** Saint Kitts and Nevis */
+  Kn = 'KN',
+  /** North Korea */
+  Kp = 'KP',
+  /** South Korea */
+  Kr = 'KR',
+  /** Kuwait */
+  Kw = 'KW',
+  /** Cayman Islands */
+  Ky = 'KY',
+  /** Kazakhstan */
+  Kz = 'KZ',
+  /** Laos */
+  La = 'LA',
+  /** Lebanon */
+  Lb = 'LB',
+  /** Saint Lucia */
+  Lc = 'LC',
+  /** Liechtenstein */
+  Li = 'LI',
+  /** Sri Lanka */
+  Lk = 'LK',
+  /** Liberia */
+  Lr = 'LR',
+  /** Lesotho */
+  Ls = 'LS',
+  /** Lithuania */
+  Lt = 'LT',
+  /** Luxembourg */
+  Lu = 'LU',
+  /** Latvia */
+  Lv = 'LV',
+  /** Libya */
+  Ly = 'LY',
+  /** Morocco */
+  Ma = 'MA',
+  /** Monaco */
+  Mc = 'MC',
+  /** Moldova */
+  Md = 'MD',
+  /** Montenegro */
+  Me = 'ME',
+  /** Saint Martin (French part) */
+  Mf = 'MF',
+  /** Madagascar */
+  Mg = 'MG',
+  /** Marshall Islands */
+  Mh = 'MH',
+  /** North Macedonia */
+  Mk = 'MK',
+  /** Mali */
+  Ml = 'ML',
+  /** Myanmar */
+  Mm = 'MM',
+  /** Mongolia */
+  Mn = 'MN',
+  /** Macao */
+  Mo = 'MO',
+  /** Northern Mariana Islands */
+  Mp = 'MP',
+  /** Martinique */
+  Mq = 'MQ',
+  /** Mauritania */
+  Mr = 'MR',
+  /** Montserrat */
+  Ms = 'MS',
+  /** Malta */
+  Mt = 'MT',
+  /** Mauritius */
+  Mu = 'MU',
+  /** Maldives */
+  Mv = 'MV',
+  /** Malawi */
+  Mw = 'MW',
+  /** Mexico */
+  Mx = 'MX',
+  /** Malaysia */
+  My = 'MY',
+  /** Mozambique */
+  Mz = 'MZ',
+  /** Namibia */
+  Na = 'NA',
+  /** New Caledonia */
+  Nc = 'NC',
+  /** Niger */
+  Ne = 'NE',
+  /** Norfolk Island */
+  Nf = 'NF',
+  /** Nigeria */
+  Ng = 'NG',
+  /** Nicaragua */
+  Ni = 'NI',
+  /** Netherlands */
+  Nl = 'NL',
+  /** Norway */
+  No = 'NO',
+  /** Nepal */
+  Np = 'NP',
+  /** Naoero */
+  Nr = 'NR',
+  /** Niue */
+  Nu = 'NU',
+  /** New Zealand */
+  Nz = 'NZ',
+  /** Oman */
+  Om = 'OM',
+  /** Panama */
+  Pa = 'PA',
+  /** Peru */
+  Pe = 'PE',
+  /** French Polynesia */
+  Pf = 'PF',
+  /** Papua New Guinea */
+  Pg = 'PG',
+  /** Philippines */
+  Ph = 'PH',
+  /** Pakistan */
+  Pk = 'PK',
+  /** Poland */
+  Pl = 'PL',
+  /** Saint Pierre and Miquelon */
+  Pm = 'PM',
+  /** Pitcairn */
+  Pn = 'PN',
+  /** Puerto Rico */
+  Pr = 'PR',
+  /** Palestine */
+  Ps = 'PS',
+  /** Portugal */
+  Pt = 'PT',
+  /** Palau */
+  Pw = 'PW',
+  /** Paraguay */
+  Py = 'PY',
+  /** Qatar */
+  Qa = 'QA',
+  /** Réunion */
+  Re = 'RE',
+  /** Romania */
+  Ro = 'RO',
+  /** Serbia */
+  Rs = 'RS',
+  /** Russia */
+  Ru = 'RU',
+  /** Rwanda */
+  Rw = 'RW',
+  /** Saudi Arabia */
+  Sa = 'SA',
+  /** Solomon Islands */
+  Sb = 'SB',
+  /** Seychelles */
+  Sc = 'SC',
+  /** Sudan */
+  Sd = 'SD',
+  /** Sweden */
+  Se = 'SE',
+  /** Singapore */
+  Sg = 'SG',
+  /** Saint Helena */
+  Sh = 'SH',
+  /** Slovenia */
+  Si = 'SI',
+  /** Svalbard and Jan Mayen */
+  Sj = 'SJ',
+  /** Slovakia */
+  Sk = 'SK',
+  /** Sierra Leone */
+  Sl = 'SL',
+  /** San Marino */
+  Sm = 'SM',
+  /** Senegal */
+  Sn = 'SN',
+  /** Somalia */
+  So = 'SO',
+  /** Suriname */
+  Sr = 'SR',
+  /** South Sudan */
+  Ss = 'SS',
+  /** Sao Tome and Principe */
+  St = 'ST',
+  /** El Salvador */
+  Sv = 'SV',
+  /** Sint Maarten (Dutch part) */
+  Sx = 'SX',
+  /** Syria */
+  Sy = 'SY',
+  /** Eswatini */
+  Sz = 'SZ',
+  /** Turks and Caicos Islands */
+  Tc = 'TC',
+  /** Chad */
+  Td = 'TD',
+  /** French Southern Territories */
+  Tf = 'TF',
+  /** Togo */
+  Tg = 'TG',
+  /** Thailand */
+  Th = 'TH',
+  /** Tajikistan */
+  Tj = 'TJ',
+  /** Tokelau */
+  Tk = 'TK',
+  /** Timor-Leste */
+  Tl = 'TL',
+  /** Turkmenistan */
+  Tm = 'TM',
+  /** Tunisia */
+  Tn = 'TN',
+  /** Tonga */
+  To = 'TO',
+  /** Türkiye */
+  Tr = 'TR',
+  /** Trinidad and Tobago */
+  Tt = 'TT',
+  /** Tuvalu */
+  Tv = 'TV',
+  /** Taiwan */
+  Tw = 'TW',
+  /** Tanzania */
+  Tz = 'TZ',
+  /** Ukraine */
+  Ua = 'UA',
+  /** Uganda */
+  Ug = 'UG',
+  /** United States Minor Outlying Islands */
+  Um = 'UM',
+  /** United States of America */
+  Us = 'US',
+  /** Uruguay */
+  Uy = 'UY',
+  /** Uzbekistan */
+  Uz = 'UZ',
+  /** Vatican City */
+  Va = 'VA',
+  /** Saint Vincent and the Grenadines */
+  Vc = 'VC',
+  /** Venezuela */
+  Ve = 'VE',
+  /** Virgin Islands (British) */
+  Vg = 'VG',
+  /** Virgin Islands (U.S.) */
+  Vi = 'VI',
+  /** Vietnam */
+  Vn = 'VN',
+  /** Vanuatu */
+  Vu = 'VU',
+  /** Wallis and Futuna */
+  Wf = 'WF',
+  /** Samoa */
+  Ws = 'WS',
+  /** Yemen */
+  Ye = 'YE',
+  /** Mayotte */
+  Yt = 'YT',
+  /** South Africa */
+  Za = 'ZA',
+  /** Zambia */
+  Zm = 'ZM',
+  /** Zimbabwe */
+  Zw = 'ZW'
 }
 
 /** Payment type */
@@ -1475,11 +2186,37 @@ export type PaymentType = {
   modifiedAt: Scalars['DateTime'];
   narration?: Maybe<Scalars['String']>;
   order?: Maybe<OrderType>;
-  paymentMethodType?: Maybe<PaymentPaymentMethodType>;
+  paymentMethodType?: Maybe<PaymentPaymentPaymentMethodTypeChoices>;
   privateMetadata?: Maybe<Scalars['JSONString']>;
-  status: PaymentStatus;
+  providerTransactionId?: Maybe<Scalars['String']>;
+  status: PaymentPaymentStatusChoices;
   total: Scalars['Decimal'];
   txRef?: Maybe<Scalars['String']>;
+  uuid: Scalars['UUID'];
+};
+
+export type PayoutInput = {
+  accountBankCode?: InputMaybe<Scalars['String']>;
+  accountBankName?: InputMaybe<Scalars['String']>;
+  accountCountry?: InputMaybe<Scalars['String']>;
+  accountCurrency?: InputMaybe<Scalars['String']>;
+  accountHolderName?: InputMaybe<Scalars['String']>;
+  accountNumber?: InputMaybe<Scalars['String']>;
+};
+
+export type PayoutType = {
+  __typename?: 'PayoutType';
+  accountBankCode?: Maybe<Scalars['String']>;
+  accountBankName?: Maybe<Scalars['String']>;
+  accountCountry?: Maybe<PaymentPayoutAccountCountryChoices>;
+  accountCurrency?: Maybe<Scalars['String']>;
+  accountHolderName?: Maybe<Scalars['String']>;
+  accountNumber?: Maybe<Scalars['String']>;
+  createdOn: Scalars['Date'];
+  id: Scalars['ID'];
+  isPrimary: Scalars['Boolean'];
+  subAccountCode?: Maybe<Scalars['String']>;
+  subAccountId?: Maybe<Scalars['String']>;
   uuid: Scalars['UUID'];
 };
 
@@ -1492,15 +2229,11 @@ export type PriceListInput = {
   name?: InputMaybe<Scalars['String']>;
 };
 
-/** Price List type */
 export type PriceListType = {
   __typename?: 'PriceListType';
-  currencyCode: Scalars['String'];
   defaultCountry?: Maybe<Country>;
   id: Scalars['ID'];
-  isActive: Scalars['Boolean'];
   name: Scalars['String'];
-  slug: Scalars['String'];
   uuid: Scalars['UUID'];
 };
 
@@ -1514,12 +2247,15 @@ export type ProductAttributeLineType = {
   attributeValues: Array<AttributeValueType>;
   id: Scalars['ID'];
   product: ProductGraphqlType;
-  productvariantSet: Array<ProductVariantType>;
 };
 
-/** Product type */
+/**
+ * Catalog Product type with explicit allowlist: excludes private_metadata,
+ * order_lines, stocknotification, productrate, and search_vector.
+ */
 export type ProductGraphqlType = {
   __typename?: 'ProductGraphqlType';
+  averageRate?: Maybe<Scalars['Float']>;
   category?: Maybe<CategoryType>;
   chargeTaxes: Scalars['Boolean'];
   collectionproduct: Array<CollectionProductType>;
@@ -1533,11 +2269,11 @@ export type ProductGraphqlType = {
   media: Array<ProductMediaGraphql>;
   metadata?: Maybe<Scalars['JSONString']>;
   name: Scalars['String'];
-  orderLines: Array<OrderLineType>;
   price?: Maybe<Scalars['Float']>;
-  privateMetadata?: Maybe<Scalars['JSONString']>;
   productattributeline?: Maybe<ProductAttributeLineType>;
+  qtyOnHand?: Maybe<Scalars['Float']>;
   rating?: Maybe<Scalars['Float']>;
+  ratings?: Maybe<Array<Maybe<ProductRateType>>>;
   searchDocument: Scalars['String'];
   seoDescription?: Maybe<Scalars['String']>;
   seoTitle?: Maybe<Scalars['String']>;
@@ -1545,8 +2281,8 @@ export type ProductGraphqlType = {
   slug: Scalars['String'];
   stock: Scalars['Int'];
   tags: Array<TagType>;
-  type: ProductType;
-  unit?: Maybe<ProductUnit>;
+  type: ProductProductTypeChoices;
+  unit?: Maybe<ProductProductUnitChoices>;
   updatedAt: Scalars['DateTime'];
   uuid: Scalars['UUID'];
   variants: Array<ProductVariantType>;
@@ -1555,6 +2291,7 @@ export type ProductGraphqlType = {
 export type ProductInput = {
   category?: InputMaybe<Scalars['ID']>;
   chargeTaxes?: InputMaybe<Scalars['Boolean']>;
+  collections?: InputMaybe<Array<InputMaybe<Scalars['UUID']>>>;
   /** This is required */
   currencyCode?: InputMaybe<Scalars['String']>;
   description?: InputMaybe<Scalars['String']>;
@@ -1580,7 +2317,6 @@ export type ProductInput = {
   unit?: InputMaybe<Scalars['String']>;
 };
 
-/** Product Media type */
 export type ProductMediaGraphql = {
   __typename?: 'ProductMediaGraphql';
   alt: Scalars['String'];
@@ -1588,11 +2324,9 @@ export type ProductMediaGraphql = {
   image?: Maybe<Scalars['String']>;
   imagekitFileid: Scalars['String'];
   imagekitUrl: Scalars['String'];
-  ppoi: Scalars['String'];
   product?: Maybe<ProductGraphqlType>;
-  productVariant?: Maybe<ProductVariantType>;
   sortOrder?: Maybe<Scalars['Int']>;
-  type: ProductMediaType;
+  type: ProductProductMediaTypeChoices;
   uuid: Scalars['UUID'];
 };
 
@@ -1607,7 +2341,7 @@ export type ProductMediaInput = {
 };
 
 /** An enumeration. */
-export enum ProductMediaType {
+export enum ProductProductMediaTypeChoices {
   /** An uploaded image or an URL to an image */
   Image = 'IMAGE',
   /** A URL to an external video */
@@ -1615,7 +2349,7 @@ export enum ProductMediaType {
 }
 
 /** An enumeration. */
-export enum ProductType {
+export enum ProductProductTypeChoices {
   /** Consumable */
   Consumable = 'CONSUMABLE',
   /** Digital */
@@ -1627,7 +2361,7 @@ export enum ProductType {
 }
 
 /** An enumeration. */
-export enum ProductUnit {
+export enum ProductProductUnitChoices {
   /** Acre feet */
   AcreFt = 'ACRE_FT',
   /** Acre inch */
@@ -1690,6 +2424,21 @@ export enum ProductUnit {
   Yd = 'YD'
 }
 
+export type ProductRateInput = {
+  comment?: InputMaybe<Scalars['String']>;
+  customer: Scalars['UUID'];
+  product: Scalars['UUID'];
+  rate?: InputMaybe<Scalars['Int']>;
+};
+
+/** Public product rating (excludes customer PII traversal). */
+export type ProductRateType = {
+  __typename?: 'ProductRateType';
+  comment?: Maybe<Scalars['String']>;
+  rate: Scalars['Float'];
+  updatedAt: Scalars['DateTime'];
+};
+
 export type ProductVariantInput = {
   attributeValues?: InputMaybe<Array<Scalars['ID']>>;
   extraPrice?: InputMaybe<Scalars['Float']>;
@@ -1713,13 +2462,17 @@ export type Query = {
   allCollection?: Maybe<Array<CollectionType>>;
   allCollectionProduct?: Maybe<Array<CollectionProductType>>;
   allOrders?: Maybe<Array<OrderType>>;
+  allPayments?: Maybe<Array<PaymentType>>;
   allPriceList?: Maybe<Array<PriceListType>>;
   allProductMedia?: Maybe<Array<ProductMediaGraphql>>;
+  allProductRatings?: Maybe<Array<ProductRateType>>;
   allProducts?: Maybe<Array<ProductGraphqlType>>;
   allShipping?: Maybe<Array<ShippingType>>;
+  allStockNotification?: Maybe<Array<Maybe<StockNotificationType>>>;
+  dashboardReport?: Maybe<OrderReportType>;
   /** filter products by category or price */
   filterProducts?: Maybe<Array<Maybe<ProductGraphqlType>>>;
-  /** get address by id */
+  /** Get address by id or uuid */
   getAddress?: Maybe<AddressType>;
   /** Get category by id */
   getCategory?: Maybe<CategoryType>;
@@ -1730,25 +2483,27 @@ export type Query = {
   getCountries?: Maybe<Array<Maybe<Country>>>;
   /** Get customer by id or uuid */
   getCustomer?: Maybe<CustomerType>;
-  /** Get customer by id or uuid */
+  /** Get customer account by id or uuid */
   getCustomerAccount?: Maybe<UserType>;
   /** Get customer by email */
   getCustomerByEmail?: Maybe<CustomerType>;
-  /** Get all users */
+  /** Get all store customers */
   getCustomers?: Maybe<Array<Maybe<CustomerType>>>;
-  /** Get all users */
+  /** Get store customer accounts */
   getCustomersAccounts?: Maybe<Array<Maybe<UserType>>>;
-  /** Get order by UUD */
+  getEmailSubscribers?: Maybe<Array<Maybe<EmailSubscribersType>>>;
+  /** Get draft guest order by UUID */
   getGuestCustomerOrder?: Maybe<OrderType>;
   getLanguages?: Maybe<Array<Maybe<OptionType>>>;
   /** Get my addresses */
   getMyAddresses?: Maybe<Array<Maybe<AddressType>>>;
-  /** Get order by id */
+  /** Get order by id or uuid */
   getOrder?: Maybe<OrderType>;
-  /** Get order line by id */
+  /** Get order line by id or uuid */
   getOrderLine?: Maybe<OrderLineType>;
-  /** Get payment by id */
+  /** Get payment by id or uuid */
   getPayment?: Maybe<PaymentType>;
+  getPayouts?: Maybe<Array<PayoutType>>;
   /** Get price list by id */
   getPriceList?: Maybe<PriceListType>;
   /** Get product by id */
@@ -1757,13 +2512,17 @@ export type Query = {
   getProductMedia?: Maybe<ProductMediaGraphql>;
   getStoreInfo?: Maybe<StoreType>;
   getTimezones?: Maybe<Array<Maybe<OptionType>>>;
-  /** Get all users */
+  /** Get store customer users */
   getUsers?: Maybe<Array<Maybe<UserType>>>;
   myOrderLines?: Maybe<Array<OrderLineType>>;
   myOrders?: Maybe<Array<OrderType>>;
   myPayments?: Maybe<Array<PaymentType>>;
+  myStores?: Maybe<Array<Maybe<StoreType>>>;
   /** Get currently logged user information */
   myUserInfo?: Maybe<UserType>;
+  /** Search order */
+  searchOrder?: Maybe<Array<Maybe<OrderType>>>;
+  searchProduct?: Maybe<Array<ProductGraphqlType>>;
 };
 
 
@@ -1815,7 +2574,8 @@ export type QueryGetCustomerByEmailArgs = {
 
 
 export type QueryGetGuestCustomerOrderArgs = {
-  uuid?: InputMaybe<Scalars['UUID']>;
+  email?: InputMaybe<Scalars['String']>;
+  uuid: Scalars['UUID'];
 };
 
 
@@ -1852,6 +2612,19 @@ export type QueryGetProductArgs = {
 export type QueryGetProductMediaArgs = {
   id?: InputMaybe<Scalars['ID']>;
   uuid?: InputMaybe<Scalars['UUID']>;
+};
+
+
+export type QuerySearchOrderArgs = {
+  email: Scalars['String'];
+  number: Scalars['String'];
+};
+
+
+export type QuerySearchProductArgs = {
+  name: Scalars['String'];
+  page?: InputMaybe<Scalars['Int']>;
+  perPage?: InputMaybe<Scalars['Int']>;
 };
 
 export type RequestResetPassword = {
@@ -1893,13 +2666,13 @@ export type ShippingInput = {
 };
 
 /** An enumeration. */
-export enum ShippingShippingType {
+export enum ShippingShippingShippingTypeChoices {
   /** Flat Rate */
   FlatRate = 'FLAT_RATE',
+  /** Free */
+  Free = 'FREE',
   /** Pick Up */
-  PickUp = 'PICK_UP',
-  /** Shipping */
-  Shipping = 'SHIPPING'
+  PickUp = 'PICK_UP'
 }
 
 export type ShippingType = {
@@ -1909,49 +2682,76 @@ export type ShippingType = {
   estimatedDeliveryDaysTo?: Maybe<Scalars['String']>;
   name: Scalars['String'];
   price?: Maybe<Scalars['Float']>;
+  shipping: Array<OrderType>;
   shippingRegion?: Maybe<Scalars['String']>;
-  shippingType: ShippingShippingType;
+  shippingType: ShippingShippingShippingTypeChoices;
   showEstimatedDeliveryDays: Scalars['Boolean'];
   uuid: Scalars['UUID'];
   visibleOnCheckout: Scalars['Boolean'];
 };
 
+export type SoldProductType = {
+  __typename?: 'SoldProductType';
+  product?: Maybe<ProductGraphqlType>;
+  soldAmount?: Maybe<Scalars['Int']>;
+};
+
+export type StockNotificationInput = {
+  /** Email */
+  email: Scalars['String'];
+  name?: InputMaybe<Scalars['String']>;
+  product: Scalars['UUID'];
+};
+
+export type StockNotificationType = {
+  __typename?: 'StockNotificationType';
+  email: Scalars['String'];
+  id: Scalars['ID'];
+  name?: Maybe<Scalars['String']>;
+  product?: Maybe<ProductGraphqlType>;
+};
+
+export type StoreMembershipType = {
+  __typename?: 'StoreMembershipType';
+  createdAt: Scalars['DateTime'];
+  id: Scalars['ID'];
+  role: TenantStoreMembershipRoleChoices;
+  store: StoreType;
+  user: UserType;
+};
+
 export type StoreType = {
   __typename?: 'StoreType';
-  accountHolder?: Maybe<Scalars['String']>;
-  accountNumber?: Maybe<Scalars['String']>;
   address?: Maybe<Scalars['String']>;
-  bank?: Maybe<Scalars['String']>;
   brandColor?: Maybe<Scalars['String']>;
   businessEmail?: Maybe<Scalars['String']>;
-  businessName?: Maybe<Scalars['String']>;
   cacNumber?: Maybe<Scalars['String']>;
   city?: Maybe<Scalars['String']>;
   closingHour?: Maybe<Scalars['Time']>;
   country?: Maybe<Country>;
   dateFormat?: Maybe<Scalars['String']>;
   defaultWeightUnit?: Maybe<Scalars['String']>;
+  domains?: Maybe<Array<Maybe<DomainType>>>;
   facebookUrl?: Maybe<Scalars['String']>;
-  homepageBanner?: Maybe<Scalars['String']>;
+  homepageBannerImagekitUrl: Scalars['String'];
   homepageTexts?: Maybe<Array<Scalars['String']>>;
   id: Scalars['ID'];
   imagekitFaviconUrl: Scalars['String'];
   imagekitLogoUrl: Scalars['String'];
   instagramUrl?: Maybe<Scalars['String']>;
-  linkedInUrl?: Maybe<Scalars['String']>;
+  linkedinUrl?: Maybe<Scalars['String']>;
+  name?: Maybe<Scalars['String']>;
   openingHour?: Maybe<Scalars['Time']>;
   phoneNumber?: Maybe<Scalars['String']>;
   postalZipCode?: Maybe<Scalars['String']>;
   state?: Maybe<Scalars['String']>;
   storeCurrency?: Maybe<Scalars['String']>;
   street?: Maybe<Scalars['String']>;
-  tenant: TenantType;
   tiktokUrl?: Maybe<Scalars['String']>;
   timezone?: Maybe<Scalars['String']>;
   tinVat?: Maybe<Scalars['String']>;
   twitterUrl?: Maybe<Scalars['String']>;
   unitSystem?: Maybe<Scalars['String']>;
-  user: UserType;
   uuid: Scalars['UUID'];
   whatsappUrl?: Maybe<Scalars['String']>;
   youtubeUrl?: Maybe<Scalars['String']>;
@@ -1960,25 +2760,18 @@ export type StoreType = {
 export type TagType = {
   __typename?: 'TagType';
   id: Scalars['ID'];
-  productSet: Array<ProductGraphqlType>;
   tag: Scalars['String'];
-  uuid: Scalars['UUID'];
 };
 
-export type TenantType = {
-  __typename?: 'TenantType';
-  businessName?: Maybe<Scalars['String']>;
-  country?: Maybe<Country>;
-  createdOn: Scalars['Date'];
-  domains: Array<DomainType>;
-  id: Scalars['ID'];
-  isActive: Scalars['Boolean'];
-  schemaName: Scalars['String'];
-  storeSet: Array<StoreType>;
-  timezone?: Maybe<Scalars['String']>;
-  user?: Maybe<UserType>;
-  uuid: Scalars['UUID'];
-};
+/** An enumeration. */
+export enum TenantStoreMembershipRoleChoices {
+  /** Admin */
+  Admin = 'ADMIN',
+  /** Owner */
+  Owner = 'OWNER',
+  /** Staff */
+  Staff = 'STAFF'
+}
 
 export enum UnitsEnum {
   /** Acre feet */
@@ -2142,6 +2935,15 @@ export type UpdatePayment = {
   payment?: Maybe<PaymentType>;
 };
 
+export type UpdatePayout = {
+  __typename?: 'UpdatePayout';
+  /** May contain more than one error for same field. */
+  errors?: Maybe<Array<Maybe<CustomErrorType>>>;
+  /** Mutation was successfully */
+  ok?: Maybe<Scalars['Boolean']>;
+  payout?: Maybe<PayoutType>;
+};
+
 export type UpdatePriceList = {
   __typename?: 'UpdatePriceList';
   /** May contain more than one error for same field. */
@@ -2196,7 +2998,7 @@ export type UpdateShipping = {
   shipping?: Maybe<ShippingType>;
 };
 
-/** Update tenant */
+/** Update a store's profile or branding settings. */
 export type UpdateStore = {
   __typename?: 'UpdateStore';
   /** May contain more than one error for same field. */
@@ -2206,12 +3008,11 @@ export type UpdateStore = {
   store?: Maybe<StoreType>;
 };
 
+/** Input for updating store profile and branding settings. */
 export type UpdateStoreInput = {
-  accountHolder?: InputMaybe<Scalars['String']>;
-  accountNumber?: InputMaybe<Scalars['String']>;
-  bank?: InputMaybe<Scalars['String']>;
+  address?: InputMaybe<Scalars['String']>;
   brandColor?: InputMaybe<Scalars['String']>;
-  businessName?: InputMaybe<Scalars['String']>;
+  businessEmail?: InputMaybe<Scalars['String']>;
   cacNumber?: InputMaybe<Scalars['String']>;
   city?: InputMaybe<Scalars['String']>;
   closingHour?: InputMaybe<Scalars['String']>;
@@ -2221,21 +3022,20 @@ export type UpdateStoreInput = {
   defaultWeightUnit?: InputMaybe<Scalars['String']>;
   facebookUrl?: InputMaybe<Scalars['String']>;
   favicon?: InputMaybe<Scalars['Upload']>;
-  homepageBanner?: InputMaybe<Scalars['String']>;
+  homepageBanner?: InputMaybe<Scalars['Upload']>;
   homepageTexts?: InputMaybe<Array<InputMaybe<Scalars['String']>>>;
   imagekitFaviconUrl?: InputMaybe<Scalars['String']>;
   imagekitLogoUrl?: InputMaybe<Scalars['String']>;
   instagramUrl?: InputMaybe<Scalars['String']>;
-  linkedInUrl?: InputMaybe<Scalars['String']>;
+  linkedinUrl?: InputMaybe<Scalars['String']>;
   logo?: InputMaybe<Scalars['Upload']>;
+  name?: InputMaybe<Scalars['String']>;
   openingHour?: InputMaybe<Scalars['String']>;
   phoneNumber?: InputMaybe<Scalars['String']>;
   postalZipCode?: InputMaybe<Scalars['String']>;
-  province?: InputMaybe<Scalars['String']>;
   state?: InputMaybe<Scalars['String']>;
   storeCurrency?: InputMaybe<Scalars['String']>;
   street?: InputMaybe<Scalars['String']>;
-  suiteApartment?: InputMaybe<Scalars['String']>;
   tiktokUrl?: InputMaybe<Scalars['String']>;
   timezone?: InputMaybe<Scalars['String']>;
   tinVat?: InputMaybe<Scalars['String']>;
@@ -2279,7 +3079,10 @@ export type UpdateUserPayload = {
   uuid?: Maybe<Scalars['String']>;
 };
 
-/** User type */
+/**
+ * Global User type with explicit allowlist: excludes password, nin, notes,
+ * last_jwt_iat, refresh_tokens, and cross-tenant reverse relations.
+ */
 export type UserType = {
   __typename?: 'UserType';
   addressSet: Array<AddressType>;
@@ -2291,16 +3094,12 @@ export type UserType = {
   firstName: Scalars['String'];
   id: Scalars['ID'];
   language?: Maybe<Scalars['String']>;
-  lastJwtIat?: Maybe<Scalars['DateTime']>;
   lastLogin?: Maybe<Scalars['DateTime']>;
   lastName: Scalars['String'];
-  nin?: Maybe<Scalars['String']>;
-  notes?: Maybe<Scalars['String']>;
   orders: Array<OrderType>;
   phoneNumber?: Maybe<Scalars['String']>;
   phoneVerified: Scalars['Boolean'];
-  storeSet: Array<StoreType>;
-  tenants: Array<TenantType>;
+  stores?: Maybe<Array<Maybe<StoreType>>>;
   timezone?: Maybe<Scalars['String']>;
   userType?: Maybe<Scalars['String']>;
   uuid: Scalars['UUID'];
@@ -2358,7 +3157,7 @@ export type Register_BusinessMutationVariables = Exact<{
 }>;
 
 
-export type Register_BusinessMutation = { __typename?: 'Mutation', createStore?: { __typename?: 'CreateStore', ok?: boolean | null, errors?: Array<{ __typename?: 'CustomErrorType', messages: string, field: string } | null> | null, store?: { __typename?: 'StoreType', uuid: any, tenant: { __typename?: 'TenantType', domains: Array<{ __typename?: 'DomainType', domain: string, url?: string | null }> } } | null } | null };
+export type Register_BusinessMutation = { __typename?: 'Mutation', createStore?: { __typename?: 'CreateStore', ok?: boolean | null, errors?: Array<{ __typename?: 'CustomErrorType', messages: string, field: string } | null> | null, store?: { __typename?: 'StoreType', uuid: any, name?: string | null, domains?: Array<{ __typename?: 'DomainType', domain: string, url?: string | null } | null> | null } | null } | null };
 
 export type PhonenumberverificationMutationVariables = Exact<{
   code: Scalars['String'];
@@ -2385,7 +3184,7 @@ export type LoginMutationVariables = Exact<{
 }>;
 
 
-export type LoginMutation = { __typename?: 'Mutation', tokenAuth?: { __typename?: 'CustomJSONWebToken', token: string, refreshToken: string, refreshExpiresIn: number, payload: any, user?: { __typename?: 'UserType', id: string, firstName: string, lastName: string, dateJoined: any, email: string, phoneVerified: boolean, phoneNumber?: string | null, tenants: Array<{ __typename?: 'TenantType', id: string, businessName?: string | null, domains: Array<{ __typename?: 'DomainType', id: string, domain: string, isPrimary: boolean, url?: string | null }> }> } | null } | null };
+export type LoginMutation = { __typename?: 'Mutation', tokenAuth?: { __typename?: 'CustomJSONWebToken', token: string, refreshToken: string, refreshExpiresIn: number, payload: any, user?: { __typename?: 'UserType', id: string, firstName: string, lastName: string, dateJoined: any, email: string, phoneVerified: boolean, phoneNumber?: string | null, stores?: Array<{ __typename?: 'StoreType', id: string, name?: string | null, domains?: Array<{ __typename?: 'DomainType', id: string, domain: string, isPrimary: boolean, url?: string | null } | null> | null } | null> | null } | null } | null };
 
 export type Create_UserMutationVariables = Exact<{
   input: CreateUserInput;
@@ -2405,11 +3204,10 @@ export const Register_BusinessDocument = gql`
     }
     store {
       uuid
-      tenant {
-        domains {
-          domain
-          url
-        }
+      name
+      domains {
+        domain
+        url
       }
     }
   }
@@ -2566,9 +3364,9 @@ export const LoginDocument = gql`
       email
       phoneVerified
       phoneNumber
-      tenants {
+      stores {
         id
-        businessName
+        name
         domains {
           id
           domain

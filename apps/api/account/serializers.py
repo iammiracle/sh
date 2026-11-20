@@ -2,22 +2,17 @@
 Account serializers
 """
 from django.conf.global_settings import LANGUAGES
-from django.db import connection
-from django.utils.translation import gettext_lazy as _
 from django.contrib.auth.password_validation import validate_password
-
-from django_tenants.utils import get_public_schema_name
-
-from rest_framework import serializers
-from rest_framework.validators import UniqueValidator
-
-from account.models import User, Address, Customer
-from account.constants import UserType
+from django.db import connection
 from django_countries.serializer_fields import CountryField
+from django_tenants.utils import get_public_schema_name
+from rest_framework import serializers
 
-from account.utils import set_new_password_in_all_tenants
+from account.constants import UserType
+from account.models import User
 from common.constants import Timezones
 from common.validators import ChoicesValidator
+from customer.models import Address, Customer
 
 
 class CustomerSerializer(serializers.ModelSerializer):
@@ -183,9 +178,6 @@ class UpdateUserSerializer(serializers.ModelSerializer):
         if password:
             self.instance.set_password(password)
             self.instance.save()
-            set_new_password_in_all_tenants(
-                self.instance, password, connection.schema_name
-            )
 
         return self.instance
 

@@ -1,32 +1,24 @@
+import uuid as uuid_generator
 from decimal import Decimal
 from operator import attrgetter
-from re import match
 from typing import Optional
-from uuid import uuid4
-import uuid as uuid_generator
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
-from django.db import connection, models
-from django.db.models import JSONField  # type: ignore
-from django.db.models import Max
+from django.db import models
 from django.utils.timezone import now
 from django_measurement.models import MeasurementField
 from measurement.measures import Weight
 
-from .constants import OrderStatus, FulfillmentStatus, DiscountValueType
-from sh_config.enums import OrderPermissions
-from sh_config.models import ModelWithMetadata
-from sh_config.units import WeightUnits
-from product.models import Product
-from shipping.models import Shipping
-import decimal
-
 # Create your models here.
-from order.querysets import OrderQueryset, OrderLineQueryset
+from order.querysets import OrderLineQueryset, OrderQueryset
+from product.constants import ProductType
+from product.models import Product
+from sh_config.enums import OrderPermissions
+from sh_config.units import WeightUnits
 
-from django.core.exceptions import ValidationError
-
+from .constants import DiscountValueType, OrderStatus
 
 
 def get_order_number():
@@ -63,7 +55,7 @@ class Order(models.Model):
         on_delete=models.SET_NULL,
     )
     customer = models.ForeignKey(
-        'account.Customer',
+        'customer.Customer',
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
@@ -78,14 +70,14 @@ class Order(models.Model):
     tracking_id = models.CharField(max_length=36, blank=True, editable=False, null=True)
 
     billing_address = models.ForeignKey(
-        'account.Address',
+        'customer.Address',
         related_name="+",
         editable=False,
         null=True,
         on_delete=models.SET_NULL,
     )
     shipping_address = models.ForeignKey(
-        'account.Address',
+        'customer.Address',
         related_name="+",
         editable=False,
         null=True,
@@ -149,19 +141,21 @@ class Order(models.Model):
         return "#%s" % (self.number,)
 
     def get_last_payment(self):
-        payments = [
-            payment for payment in self.payments.all() if not payment.partial
-        ]
-        return max(payments, default=None, key=attrgetter("pk"))
+        return max(self.payments.all(), default=None, key=attrgetter("pk"))
 
     def is_shipping_required(self):
         return any(line.is_shipping_required for line in self.lines.all())
 
     def get_total_price(self):
-        total_price = sum([x.price_subtotal for x in self.lines.all()])
+        total_price = sum(
+            (line.price_subtotal for line in self.lines.all()),
+            Decimal("0.00"),
+        )
+        if self.shipping_id and self.shipping and self.shipping.price is not None:
+            total_price += Decimal(str(self.shipping.price))
+        self.total_price = total_price
         self.save(update_fields=["total_price"])
         return total_price
-
 
     def get_total_quantity(self):
         return sum([line.quantity for line in self.lines.all()])
@@ -169,15 +163,14 @@ class Order(models.Model):
     def is_draft(self):
         return self.status == OrderStatus.DRAFT
 
-
     def get_total_weight(self, _lines=None):
         return self.weight
-    
+
     def delete(self, *args, **kwargs):
-        if self.status == OrderStatus.DRAFT or self.status == OrderStatus.CANCELED:
-            super(Order, self).delete()
-        raise ValidationError("Can not delete this order")
-        
+        if self.status in (OrderStatus.DRAFT, OrderStatus.CANCELED):
+            return super().delete(*args, **kwargs)
+        raise ValidationError("Cannot delete a confirmed or fulfilled order")
+
     # def save(self, *args, **kwargs):
     #     total_price = sum([x.price_subtotal for x in self.lines.all()])
     #     self.total_price = decimal.Decimal(total_price)
@@ -246,14 +239,14 @@ class OrderLine(models.Model):
 
     @property
     def is_digital(self) -> Optional[bool]:
-        """Check if a variant is digital and contains digital content."""
-        if not self.variant:
+        """Whether the ordered product is a digital product."""
+        if self.product is None:
             return None
-        is_digital = self.variant.is_digital()
-        has_digital = hasattr(self.variant, "digital_content")
-        return is_digital and has_digital
+        return self.product.type == ProductType.DIGITAL
 
     def delete(self, *args, **kwargs):
-        if self.order.status == OrderStatus.DRAFT or self.order.status != OrderStatus.CANCELED:
-            super(Order, self).delete()
-        raise ValidationError("Can not delete this order")
+        if self.order.status not in (OrderStatus.DRAFT, OrderStatus.CANCELED):
+            raise ValidationError(
+                "Cannot delete a line from a confirmed or fulfilled order"
+            )
+        return super().delete(*args, **kwargs)

@@ -1,4 +1,6 @@
 """
 SEO Schema
 """
-from .inputs import *
+from .inputs import SEOInput
+
+__all__ = ["SEOInput"]

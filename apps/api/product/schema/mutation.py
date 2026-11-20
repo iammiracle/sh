@@ -2,76 +2,71 @@
 Product mutation
 """
 import graphene
-from rest_framework import serializers
-from django.shortcuts import get_object_or_404
-from django.utils.translation import gettext_lazy as _
-from graphene_django.types import ErrorType
+from django.db import IntegrityError
 from graphql_jwt.decorators import login_required
+from rest_framework import serializers
 
-from account.decorators import client_required
+from account.decorators import merchant_required
 from common.data_classes import MutationGenerator
 from common.generators import (
     generate_create_mutation,
-    generate_update_mutation,
     generate_delete_mutation,
+    generate_update_mutation,
 )
-from common.mutation import BaseMutation
 from product.models import (
-    Product,
-    Category,
-    PriceList,
-    CollectionProduct,
-    Collection,
-    ProductMedia,
     Attribute,
     AttributeValue,
-    ProductVariant,
+    Category,
+    Collection,
+    CollectionProduct,
+    PriceList,
+    Product,
     ProductAttributeLine,
-    ProductRate
+    ProductMedia,
+    ProductRate,
+    ProductVariant,
 )
-from product.schema import CategoryType
 from product.schema.inputs import (
-    CategoryInput,
-    PriceListInput,
-    ProductInput,
-    CollectionProductInput,
-    CollectionInput,
-    ProductMediaInput,
     AttributeInput,
     AttributeValueInput,
-    ProductVariantInput,
-    ProductAttributeLineInput,
-    ProductRateInput,
+    CategoryInput,
+    CollectionInput,
+    CollectionProductInput,
     ListCollectionProductInput,
+    PriceListInput,
+    ProductAttributeLineInput,
+    ProductInput,
+    ProductMediaInput,
+    ProductRateInput,
+    ProductVariantInput,
 )
 from product.schema.types import (
-    PriceListType,
-    ProductGraphqlType,
-    CollectionProductType,
-    CollectionType,
-    ProductMediaGraphql,
     AttributeType,
     AttributeValueType,
-    ProductVariantType,
+    CategoryType,
+    CollectionProductType,
+    CollectionType,
+    PriceListType,
     ProductAttributeLineType,
+    ProductGraphqlType,
+    ProductMediaGraphql,
     ProductRateType,
-    ListCollectionProductType,
+    ProductVariantType,
 )
 from product.serializers import (
-    CategorySerializer,
-    PriceListSerializer,
-    ProductSerializer,
-    CollectionProductSerializer,
-    CollectionSerializer,
-    ProductMediaSerializer,
     AttributeSerializer,
     AttributeValueSerializer,
-    ProductVariantSerializer,
-    ProductAttributeLineSerializer,
-    ProductRateSerializer,
+    CategorySerializer,
+    CollectionProductSerializer,
+    CollectionSerializer,
     ListCollectionProductSerializer,
+    PriceListSerializer,
+    ProductAttributeLineSerializer,
+    ProductMediaSerializer,
+    ProductRateSerializer,
+    ProductSerializer,
+    ProductVariantSerializer,
 )
-
 
 category_generator = MutationGenerator(
     serializer_class=CategorySerializer,
@@ -100,6 +95,7 @@ price_list_generator = MutationGenerator(
     input_class=PriceListInput,
     output_object='price_list',
     output_type=PriceListType,
+    only_client=True,
     model_class=PriceList,
     pk_field='uuid'
 )
@@ -156,6 +152,7 @@ list_collection_product_generator = MutationGenerator(
     input_class=ListCollectionProductInput,
     output_object='list_collection_product',
     output_type=CollectionProductType,
+    only_client=True,
     model_class=CollectionProduct,
     pk_field='uuid'
 )
@@ -170,6 +167,7 @@ collection_product_generator = MutationGenerator(
     input_class=CollectionProductInput,
     output_object='collection_product',
     output_type=CollectionProductType,
+    only_client=True,
     model_class=CollectionProduct,
     pk_field='uuid'
 )
@@ -212,6 +210,7 @@ product_media_generator = MutationGenerator(
     input_class=ProductMediaInput,
     output_object='product_media',
     output_type=ProductMediaGraphql,
+    only_client=True,
     model_class=ProductMedia,
     pk_field='uuid'
 )
@@ -316,6 +315,8 @@ class ListCreateCollectionProductMutation(graphene.Mutation):
     list_collection_product = graphene.List(CollectionProductType)
 
     @classmethod
+    @merchant_required
+    @login_required
     def mutate(cls, root, info, **kwargs):
         collection_product_list = kwargs["collection_product_list"]
         collection_product_list_return = []
@@ -324,20 +325,24 @@ class ListCreateCollectionProductMutation(graphene.Mutation):
                 product_instance = Product.objects.get(uuid=collection_product.product)
             except Product.DoesNotExist as e:
                 raise serializers.ValidationError('Invalid product instance id') from e
-            
+
             try:
                 collection_instance = Collection.objects.get(uuid=collection_product.collection)
             except Collection.DoesNotExist as e:
                 raise serializers.ValidationError('Invalid collection instance id') from e
-            
+
             try:
-                collection_product_instance = CollectionProduct.objects.create(collection=collection_instance,product=product_instance)
+                collection_product_instance = CollectionProduct.objects.create(
+                    collection=collection_instance,
+                    product=product_instance,
+                )
                 collection_product_list_return.append(collection_product_instance)
-            except :
-                pass
-            
+            except IntegrityError:
+                # The pair already exists; the mutation is idempotent.
+                continue
+
         return ListCreateCollectionProductMutation(collection_product_list_return)
-    
+
 class ProductMutation(graphene.ObjectType):
     create_category = CreateCategory.Field()
     update_category = UpdateCategory.Field()
@@ -369,8 +374,8 @@ class ProductMutation(graphene.ObjectType):
     create_product_attribute_line = CreateProductAttributeLine.Field()
     update_product_attribute_line = UpdateProductAttributeLine.Field()
     delete_product_attribute_line = DeleteProductAttributeLine.Field()
-    
+
     create_product_rate = CreateProductRate.Field()
     create_collection_product_list = ListCreateCollectionProductMutation.Field()
-    
-    
+
+

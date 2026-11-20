@@ -1,4 +1,6 @@
 """
 Sh config
 """
-from .inputs import *
+from .inputs import ModelWithMetadataInput, SortableInput
+
+__all__ = ["ModelWithMetadataInput", "SortableInput"]
