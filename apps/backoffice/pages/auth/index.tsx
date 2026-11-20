@@ -65,7 +65,8 @@ const Auth = () => {
 
   useEffect(() => {
     if (!ref.current) {
-      const code = window.location.pathname.split('/auth/')[1]
+      // Fragment, not path: the code is never sent to nginx or a proxy.
+      const code = window.location.hash.replace(/^#/, '')
       if (code) {
         // Scrub the single-use code from the browser address bar immediately
         window.history.replaceState({}, '', '/store/auth')

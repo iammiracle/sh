@@ -1,34 +1,56 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# SellHustle onboarding (web)
 
-## Getting Started
+This app is the **merchant onboarding frontend**: sign-up, login, phone
+verification and first-store creation. It is a static Next.js export served by
+nginx. It is a client of the Django GraphQL API, not a separate authentication
+backend.
 
-First, run the development server:
+Identity is owned by [`apps/api`](../api) (`account` app, shared `public`
+schema): users, JWTs, refresh tokens, password reset and phone/email
+verification all live there. This app never issues or validates a token.
 
-```bash
-npm run dev
-# or
-yarn dev
+## Flow
+
+```
+marketing → /register → /phone-verification → /business
+          → short-lived auth code → <store>.DOMAIN/store/auth#<code>
+          → backoffice exchanges the code for its own JWTs
 ```
 
-Open [http://localhost:3001](http://localhost:3001) with your browser to see the result.
+The exchange code is single-use, expires after 60 seconds, and is carried in the
+URL **fragment** so it is not sent to nginx or reverse-proxy access logs.
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+## Development
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3001/api/hello](http://localhost:3001/api/hello). This endpoint can be edited in `pages/api/hello.js`.
+Use the root pnpm workspace; do not run `npm install` or `yarn` inside this app.
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+```bash
+cp .env.example .env.local
+pnpm install
+pnpm dev:auth        # http://localhost:3001
+```
 
-## Learn More
+The public GraphQL endpoint is `NEXT_PUBLIC_API_URL` (default
+`http://localhost:8000/graphql/`). `NEXT_PUBLIC_*` values are baked into the
+browser bundle at build time, so they are build arguments in the Dockerfile.
 
-To learn more about Next.js, take a look at the following resources:
+## Build
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Static export, then nginx:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+```bash
+pnpm build
+docker build -f apps/auth/Dockerfile -t sh-auth .
+```
 
-## Deploy on Vercel
+## Boundaries
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Do not** add server-side secrets or privileged API calls here; the output is
+  public JavaScript.
+- **Do not** turn this into a separate auth microservice. If the identity
+  boundary ever needs to be extracted, use an OIDC provider rather than
+  hand-rolling one.
+- The backoffice and storefront have their own login surfaces because they run
+  on tenant subdomains; they use the same global identity in the API.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+See [ADR 003](../../docs/adr/003-auth-boundary.md) for the decision record.

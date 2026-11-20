@@ -57,9 +57,13 @@ export const useLogin = () => {
         }
         Message({ value: "Login successful", type: "SUCCESS" });
 
-        location.href = (data.tokenAuth.user?.stores?.[0]?.domains?.[0]?.url +
-          "/store/auth/" +
-          data.tokenAuth.authCode) as string;
+        const storeUrl = data.tokenAuth.user?.stores?.[0]?.domains?.[0]?.url;
+        if (!storeUrl || !data.tokenAuth.authCode) {
+          Message.error("Your store is not ready yet. Please contact support.");
+          return;
+        }
+        // The code is a URL fragment, so nginx/proxy access logs never see it.
+        location.href = `${storeUrl}/store/auth#${data.tokenAuth.authCode}`;
       }
     },
   });

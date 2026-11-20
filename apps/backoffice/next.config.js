@@ -3,8 +3,8 @@ const path = require('path')
 
 /** @type {import('next').NextConfig} */
 module.exports = {
-  // Node server with only the files it needs: redirects, basePath and the
-  // dynamic /auth/[token] page need a server, so not a static export.
+  // Node server with only the files it needs: redirects and basePath need a
+  // server, so not a static export.
   output: 'standalone',
   // pnpm keeps packages in the repo root's node_modules: trace from there.
   outputFileTracingRoot: path.join(__dirname, '../../'),

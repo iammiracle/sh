@@ -13,9 +13,13 @@ export const useCreateStore = () => {
       if (data.createStore?.ok) {
         Message.success("Business created successfully!");
 
-        location.href = (data.createStore.store?.domains![0]!.url +
-          "/store/auth/" +
-          data.createStore.authCode) as string;
+        const storeUrl = data.createStore.store?.domains?.[0]?.url;
+        if (!storeUrl || !data.createStore.authCode) {
+          Message.error("Your store is not ready yet. Please contact support.");
+          return;
+        }
+        // Fragment, not path: the exchange code never reaches access logs.
+        location.href = `${storeUrl}/store/auth#${data.createStore.authCode}`;
       }
     },
   });

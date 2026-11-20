@@ -43,7 +43,7 @@ SellHustle let a merchant sign up, create a store on their own subdomain, list p
 | [`apps/api`](apps/api) | Core GraphQL API. Each merchant (tenant) gets its own PostgreSQL schema. Handles products, variants, collections, orders, payments, payouts, shipping and accounts. | Django, django-tenants, Graphene, Celery |
 | [`apps/backoffice`](apps/backoffice) | Merchant admin (the back office of each store): manage products, orders, customers and store settings | Next.js, Apollo, Redux, antd |
 | [`apps/storefront`](apps/storefront) | Customer shop: browse, cart, checkout and pay | Next.js, Apollo, Redux, Bootstrap |
-| [`apps/auth`](apps/auth) | Merchant sign-up, login, phone verification and store onboarding | Next.js, Apollo, antd |
+| [`apps/auth`](apps/auth) | Merchant onboarding UI: sign-up, login, phone verification and store creation. Static client; identity lives in `apps/api`. | Next.js, Apollo, antd |
 | [`apps/marketing`](apps/marketing) | Public marketing website | Next.js, Tailwind |
 
 ---
@@ -62,6 +62,7 @@ SellHustle let a merchant sign up, create a store on their own subdomain, list p
 Architecture docs:
 - [ADR 001: Domain Model, Naming, and Multi-Tenant Identity](docs/adr/001-domain-model-and-tenancy.md)
 - [ADR 002: GraphQL Schema Exposure, Authorization, and Payment Integrity](docs/adr/002-graphql-security-and-payment-integrity.md)
+- [ADR 003: Authentication Is a Module, Not a Separate Service](docs/adr/003-auth-boundary.md)
 - [API Hardening & Production Readiness (Phase 1)](docs/architecture/api-hardening-phase-1.md)
 
 Coming as the DevOps work progresses: `infra/` (Kubernetes, Terraform).
@@ -109,7 +110,7 @@ docker compose ps                     # migrate shows "Exited (0)"; the others a
 | `api` | Django on Daphne, port 8000. Starts after `migrate` has succeeded. |
 | `worker` | Celery worker: emails and image uploads. |
 | `marketing` | Public website, port 3000: where a merchant starts. Its buttons link to auth. Static export on nginx. |
-| `auth` | Sign-up and login pages, port 3001. Static export on nginx. |
+| `auth` | Merchant onboarding (sign-up, login, phone verification, store creation), port 3001. Static export on nginx; it is a client, not the identity backend. |
 | `storefront` | Each store's shop. Node server (pages rendered per request). No published port: the API forwards page requests to it. |
 | `backoffice` | Merchant admin at `/store/...`. Node server, reached through the API and the storefront. |
 
@@ -234,6 +235,7 @@ Port 5000 is avoided on purpose: on macOS 12+ it is taken by AirPlay Receiver.
 
 - The storefront is built on a purchased e-commerce template. Its assets must be replaced before the repository can be made public.
 - The storefront signs guest-order state in the browser with a public key (`apps/storefront/hooks/common/jwt.tsx`). It is obfuscation, not authentication; replace it with a server-issued token.
+- The onboarding and backoffice apps keep refresh tokens in browser storage. An XSS can steal them; moving to HttpOnly cookies needs an API/BFF that owns the cookie (see ADR 003).
 - Automated tests cover the health checks, auth middleware, payment verification, schema contract and server-owned order pricing. Coverage of the remaining GraphQL mutations is still being expanded.
 
 ---

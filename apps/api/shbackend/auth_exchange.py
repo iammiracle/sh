@@ -1,7 +1,7 @@
 """
 Short-lived, single-use authorization exchange codes for cross-subdomain
 SSO handoff between apps/auth (accounts.sellhustle.com) and merchant
-backoffice subdomains (<store>.sellhustle.com/store/auth/<code>).
+backoffice subdomains (<store>.sellhustle.com/store/auth#<code>).
 
 This prevents long-lived refresh tokens from ever appearing in URLs,
 browser history, Referer headers, or reverse-proxy access logs.
