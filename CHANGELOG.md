@@ -26,6 +26,7 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - ADR 003 records why identity stays a module in `apps/api` and why `apps/auth` is a static onboarding client, not a separate auth service. `apps/auth/README.md` now explains the boundary and the SSO handoff.
 
 ### Fixed
+- **api:** a guest order UUID remains readable after payment, so the confirmation page shows the confirmed order instead of a "not found" state.
 - **api:** added the clean-room storefront's page routes (`/order`, `/about`, `/contact`, `/privacy`, `/terms`) to the Next.js proxy allowlist.
 - **api:** order creation set the required `OrderLine.currency` (checkout previously failed with an integrity error); order-line deletion now uses the correct `super()` and recalculates the order.
 - **api:** restored the GraphQL fields the storefront and backoffice already query (customer/address/orders, category products, product images and attributes) with explicit allowlists.
