@@ -120,3 +120,11 @@ class GuestOrderQueryTests(TenantTestCase):
             self.query.resolve_get_guest_customer_order(
                 self._info(AnonymousUser()), uuid=self.authenticated_order.uuid
             )
+
+    def test_guest_can_still_read_the_order_after_payment(self):
+        self.guest_order.status = "confirmed"
+        self.guest_order.save(update_fields=["status"])
+        order = self.query.resolve_get_guest_customer_order(
+            self._info(AnonymousUser()), uuid=self.guest_order.uuid
+        )
+        self.assertEqual(order, self.guest_order)

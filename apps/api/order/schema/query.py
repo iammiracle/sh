@@ -117,19 +117,16 @@ class OrderQuery(graphene.ObjectType):
 
     def resolve_get_guest_customer_order(self, info, uuid):
         user = info.context.user
-        order = Order.objects.filter(
-            status=OrderStatus.DRAFT, uuid=uuid
-        ).first()
+        order = Order.objects.filter(uuid=uuid).first()
         if order is None:
             return None
         if is_store_merchant(user, getattr(info.context, "tenant", None)):
             return order
-        if user and user.is_authenticated:
-            if order.user_id == user.id:
-                return order
-            raise PermissionError("This order does not belong to the user")
-        # A guest order has no user; its UUID is the guest session capability.
+        # A guest order has no user; its unguessable UUID is the capability.
+        # It stays valid after payment so the guest can see the confirmation.
         if order.user_id is None:
+            return order
+        if user and user.is_authenticated and order.user_id == user.id:
             return order
         raise PermissionError("This order does not belong to the user")
 
