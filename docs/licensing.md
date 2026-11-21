@@ -11,7 +11,9 @@ would have been a licence breach.
 
 The storefront is now an **original clean-room implementation** written for this
 project. The theme code, design, demo content and bundled assets were removed,
-not merely hidden or renamed.
+not merely hidden or renamed. The old storefront path was also removed from git
+history, so making the repository public does not republish the theme through
+older commits.
 
 ## What was removed
 
@@ -47,6 +49,7 @@ git grep -niE 'evara|alithemes|fontawesome|uicons|flaticon' -- \
   ':!CHANGELOG.md' ':!docs/licensing.md' ':!README.md' \
   ':!apps/storefront/README.md'
 find apps/storefront/public -type f
+git log --all --oneline -- apps/storefront/public/static-assets
 ```
 
 `apps/storefront/public` contains only the project's own favicon. If either
