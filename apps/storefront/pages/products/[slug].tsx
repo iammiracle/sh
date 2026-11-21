@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link'
+import { useRouter } from 'next/router'
 import type { GetServerSideProps } from 'next'
 import { useState } from 'react'
 import { StoreHead } from '@/components/Layout'
@@ -15,6 +16,7 @@ export default function ProductPage({
   products
 }: CatalogProps & { product: Product }) {
   const cart = useCart()
+  const router = useRouter()
   const [quantity, setQuantity] = useState(1)
   const [activeImage, setActiveImage] = useState(0)
   const [adding, setAdding] = useState(false)
@@ -35,6 +37,14 @@ export default function ProductPage({
     setAdding(true)
     await cart.add(product, quantity)
     setAdding(false)
+  }
+
+  const buyNow = async () => {
+    setAdding(true)
+    await cart.add(product, quantity)
+    cart.closeCart()
+    setAdding(false)
+    await router.push('/checkout')
   }
 
   return (
@@ -73,7 +83,7 @@ export default function ProductPage({
                     <button
                       key={`${image.imagekitUrl}-${index}`}
                       type="button"
-                      className="gallery-thumb"
+                      className={`gallery-thumb ${activeImage === index ? 'is-active' : ''}`}
                       aria-label={`View image ${index + 1}`}
                       onClick={() => setActiveImage(index)}
                     >
@@ -87,7 +97,12 @@ export default function ProductPage({
             <div className="product-info">
               {product.category?.name ? <p className="eyebrow">{product.category.name}</p> : null}
               <h1>{product.name}</h1>
-              <p className="price-line">{money(product.price, currency)}</p>
+              <p className="price-line">
+                {money(product.price, currency)}
+                {product.rating ? (
+                  <span className="product-rating">★ {product.rating.toFixed(1)}</span>
+                ) : null}
+              </p>
               <p className="stock-line">
                 {outOfStock
                   ? 'Currently sold out'
@@ -122,19 +137,47 @@ export default function ProductPage({
                 >
                   {outOfStock ? 'Sold out' : adding ? 'Adding…' : 'Add to cart'}
                 </button>
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  onClick={buyNow}
+                  disabled={adding || outOfStock}
+                >
+                  Buy now
+                </button>
               </div>
 
-              {product.description ? (
-                <div className="prose" style={{ marginTop: '1.6rem' }}>
-                  <p style={{ whiteSpace: 'pre-line' }}>{product.description}</p>
-                </div>
-              ) : null}
+              <ul className="product-assurances">
+                <li>Secure checkout with Flutterwave</li>
+                <li>Delivery options shown at checkout</li>
+                <li>Questions? Talk to the shop directly</li>
+              </ul>
 
-              {product.sku ? (
-                <p className="muted" style={{ marginTop: '1.4rem', fontSize: '0.85rem' }}>
-                  SKU: {product.sku}
-                </p>
-              ) : null}
+              <div className="product-accordions">
+                {product.description ? (
+                  <details open>
+                    <summary>Description</summary>
+                    <p style={{ whiteSpace: 'pre-line' }}>{product.description}</p>
+                  </details>
+                ) : null}
+                <details>
+                  <summary>Delivery &amp; returns</summary>
+                  <p>
+                    Delivery is calculated at checkout. Contact the shop within 14
+                    days if something is damaged, wrong or not as described.
+                  </p>
+                </details>
+                {product.sku || product.category ? (
+                  <details>
+                    <summary>Details</summary>
+                    <p>
+                      {product.sku ? `SKU: ${product.sku}` : ''}
+                      {product.sku && product.category ? ' · ' : ''}
+                      {product.category ? `Category: ${product.category.name}` : ''}
+                    </p>
+                  </details>
+                ) : null}
+              </div>
             </div>
           </div>
         </div>

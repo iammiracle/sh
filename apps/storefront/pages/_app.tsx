@@ -11,7 +11,11 @@ import '@/styles/globals.css'
 export default function App({ Component, pageProps }: AppProps) {
   return (
     <ApolloProvider client={client}>
-      <StoreProvider store={pageProps.store || null}>
+      <StoreProvider
+        store={pageProps.store || null}
+        categories={pageProps.categories || []}
+        shipping={pageProps.shipping || []}
+      >
         <CartProvider>
           <Layout>
             <Component {...pageProps} />

@@ -3187,7 +3187,7 @@ export type StoreCoreQuery = { __typename?: 'Query', getStoreInfo?: { __typename
 export type StoreCatalogQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type StoreCatalogQuery = { __typename?: 'Query', getStoreInfo?: { __typename?: 'StoreType', uuid: any, name?: string | null, city?: string | null, state?: string | null, phoneNumber?: string | null, businessEmail?: string | null, street?: string | null, postalZipCode?: string | null, storeCurrency?: string | null, imagekitFaviconUrl: string, imagekitLogoUrl: string, homepageBannerImagekitUrl: string, brandColor?: string | null, openingHour?: any | null, closingHour?: any | null, facebookUrl?: string | null, instagramUrl?: string | null, twitterUrl?: string | null, tiktokUrl?: string | null, youtubeUrl?: string | null, whatsappUrl?: string | null, country?: { __typename?: 'Country', name?: string | null } | null } | null, allProducts?: Array<{ __typename?: 'ProductGraphqlType', id: string, uuid: any, name: string, description?: string | null, seoTitle?: string | null, seoDescription?: string | null, slug: string, price?: number | null, qtyOnHand?: number | null, stock: number, rating?: number | null, type: ProductProductTypeChoices, unit?: ProductProductUnitChoices | null, sku?: string | null, chargeTaxes: boolean, category?: { __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string } | null, media: Array<{ __typename?: 'ProductMediaGraphql', imagekitUrl: string }>, tags: Array<{ __typename?: 'TagType', id: string, tag: string }> }> | null, allCategories?: Array<{ __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string, imagekitUrl: string, children: Array<{ __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string, imagekitUrl: string }> }> | null, allCollection?: Array<{ __typename?: 'CollectionType', id: string, uuid: any, name: string, slug: string, description?: string | null, imagekitUrl: string }> | null, allShipping?: Array<{ __typename?: 'ShippingType', uuid: any, name: string, description?: string | null, price?: number | null, visibleOnCheckout: boolean }> | null };
+export type StoreCatalogQuery = { __typename?: 'Query', getStoreInfo?: { __typename?: 'StoreType', uuid: any, name?: string | null, city?: string | null, state?: string | null, phoneNumber?: string | null, businessEmail?: string | null, street?: string | null, postalZipCode?: string | null, storeCurrency?: string | null, imagekitFaviconUrl: string, imagekitLogoUrl: string, homepageBannerImagekitUrl: string, brandColor?: string | null, openingHour?: any | null, closingHour?: any | null, facebookUrl?: string | null, instagramUrl?: string | null, twitterUrl?: string | null, tiktokUrl?: string | null, youtubeUrl?: string | null, whatsappUrl?: string | null, country?: { __typename?: 'Country', name?: string | null } | null } | null, allProducts?: Array<{ __typename?: 'ProductGraphqlType', id: string, uuid: any, name: string, description?: string | null, seoTitle?: string | null, seoDescription?: string | null, slug: string, price?: number | null, qtyOnHand?: number | null, stock: number, rating?: number | null, type: ProductProductTypeChoices, createdAt: any, unit?: ProductProductUnitChoices | null, sku?: string | null, chargeTaxes: boolean, collections: Array<{ __typename?: 'CollectionType', id: string, uuid: any, name: string, slug: string }>, category?: { __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string } | null, media: Array<{ __typename?: 'ProductMediaGraphql', imagekitUrl: string }>, tags: Array<{ __typename?: 'TagType', id: string, tag: string }> }> | null, allCategories?: Array<{ __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string, imagekitUrl: string, children: Array<{ __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string, imagekitUrl: string }> }> | null, allCollection?: Array<{ __typename?: 'CollectionType', id: string, uuid: any, name: string, slug: string, description?: string | null, imagekitUrl: string }> | null, allShipping?: Array<{ __typename?: 'ShippingType', uuid: any, name: string, description?: string | null, price?: number | null, visibleOnCheckout: boolean }> | null };
 
 export type SessionQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -3400,6 +3400,13 @@ export const StoreCatalogDocument = gql`
     stock
     rating
     type
+    createdAt
+    collections {
+      id
+      uuid
+      name
+      slug
+    }
     unit
     sku
     chargeTaxes
