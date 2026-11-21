@@ -55,8 +55,9 @@ are not returned in JSON. Cookie-authenticated mutations must send an allowed
 other origin get `403`. This list is deliberately separate from CORS because
 store subdomains are tenant-controlled. The onboarding-to-store handoff uses
 the 60-second single-use auth code, so no parent-domain cookie is needed.
-Logout clears both cookies and revokes the database-backed refresh token; access
-tokens last 15 minutes. GraphQL mutations are rate-limited from the cache
+Logout clears both cookies, revokes the database-backed refresh token and
+records the current access token in the cache until it expires; access tokens
+last 15 minutes. GraphQL mutations are rate-limited from the cache
 (Redis outside `DEBUG`), queries are capped at 12 fields deep and 300 fields
 wide, and schema introspection is disabled when `DEBUG=False`. Behind a trusted
 proxy, set `TRUST_X_FORWARDED_FOR=True` so limits key on the client address.
