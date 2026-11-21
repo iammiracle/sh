@@ -91,13 +91,6 @@ query StoreCatalog {
     stock
     rating
     type
-    createdAt
-    collections {
-      id
-      uuid
-      name
-      slug
-    }
     unit
     sku
     chargeTaxes

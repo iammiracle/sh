@@ -38,12 +38,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <Link href={`/products/${product.slug}`} className="product-name">
           {product.name}
         </Link>
-        <p className="product-price">
-          {money(product.price, currency)}
-          {product.rating ? (
-            <span className="product-rating">★ {product.rating.toFixed(1)}</span>
-          ) : null}
-        </p>
+        <p className="product-price">{money(product.price, currency)}</p>
         <button
           type="button"
           className="button button-small"

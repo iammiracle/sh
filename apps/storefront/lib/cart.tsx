@@ -30,9 +30,6 @@ interface CartContextValue {
   itemCount: number
   busy: boolean
   hydrated: boolean
-  isOpen: boolean
-  openCart: () => void
-  closeCart: () => void
   add: (product: Product, quantity?: number) => Promise<void>
   setQuantity: (line: CartLine, quantity: number) => Promise<void>
   remove: (line: CartLine) => Promise<void>
@@ -87,7 +84,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [orderTotal, setOrderTotal] = useState(0)
   const [busy, setBusy] = useState(false)
   const [hydrated, setHydrated] = useState(false)
-  const [isOpen, setIsOpen] = useState(false)
 
   const [createOrder] = useCreateOrderMutation()
   const [createOrderLine] = useCreateOrderLineMutation()
@@ -194,7 +190,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
             )
           )
           if (updated?.order?.totalPrice) setOrderTotal(Number(updated.order.totalPrice))
-          setIsOpen(true)
           return
         }
 
@@ -218,7 +213,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
           setOrderNumber(created.number)
           setOrderTotal(Number(created.totalPrice || 0))
           setLines(created.lines.map((line) => lineFromServer(line, product)))
-          setIsOpen(true)
           return
         }
 
@@ -238,7 +232,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (result.orderLine.order?.totalPrice) {
           setOrderTotal(Number(result.orderLine.order.totalPrice))
         }
-        setIsOpen(true)
       } catch (error) {
         toast.error(error instanceof Error ? error.message : 'Could not update the cart.')
       } finally {
@@ -344,9 +337,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [orderUuid, updateOrder]
   )
 
-  const openCart = useCallback(() => setIsOpen(true), [])
-  const closeCart = useCallback(() => setIsOpen(false), [])
-
   const value: CartContextValue = {
     lines,
     orderUuid,
@@ -358,9 +348,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     itemCount,
     busy,
     hydrated,
-    isOpen,
-    openCart,
-    closeCart,
     add,
     setQuantity,
     remove,

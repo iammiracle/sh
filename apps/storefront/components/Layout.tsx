@@ -3,7 +3,6 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { FormEvent, ReactNode, useState } from 'react'
-import CartDrawer from './CartDrawer'
 import { useCart } from '@/lib/cart'
 import { initials, money, safeUrl } from '@/lib/format'
 import { useCategories, useShipping, useStore } from '@/lib/store'
@@ -18,7 +17,6 @@ export function StoreHead({
   const store = useStore()
   const name = store?.name || 'SellHustle store'
   const pageTitle = title ? `${title} | ${name}` : name
-  const favicon = safeUrl(store?.imagekitFaviconUrl)
 
   return (
     <Head>
@@ -28,8 +26,8 @@ export function StoreHead({
         content={description || `Shop online at ${name}.`}
       />
       <meta name="viewport" content="width=device-width, initial-scale=1" />
-      {favicon ? (
-        <link rel="icon" href={favicon} />
+      {safeUrl(store?.imagekitFaviconUrl) ? (
+        <link rel="icon" href={safeUrl(store?.imagekitFaviconUrl)} />
       ) : (
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       )}
@@ -50,21 +48,17 @@ export default function Layout({ children }: { children: ReactNode }) {
   const cheapestShipping = shipping
     .filter((option) => option.visibleOnCheckout)
     .sort((a, b) => Number(a.price || 0) - Number(b.price || 0))[0]
-
   const instagram = safeUrl(store?.instagramUrl)
   const facebook = safeUrl(store?.facebookUrl)
   const twitter = safeUrl(store?.twitterUrl)
   const whatsapp = safeUrl(store?.whatsappUrl)
+  const navCategories = categories.slice(0, 7)
 
   const submitSearch = (event: FormEvent) => {
     event.preventDefault()
     const query = search.trim()
     void router.push(query ? `/products?q=${encodeURIComponent(query)}` : '/products')
   }
-
-  const navCategories = categories.slice(0, 7)
-  const opening = store?.openingHour?.slice(0, 5)
-  const closing = store?.closingHour?.slice(0, 5)
 
   return (
     <div className="site" style={{ '--brand': brand } as React.CSSProperties}>
@@ -142,15 +136,14 @@ export default function Layout({ children }: { children: ReactNode }) {
             <Link className="header-action" href="/account">
               <span className="action-label">Account</span>
             </Link>
-            <button
-              type="button"
-              className="header-action cart-button"
-              aria-label={`Open cart, ${cart.itemCount} items`}
-              onClick={cart.openCart}
+            <Link
+              className="cart-link"
+              href="/cart"
+              aria-label={`Cart, ${cart.itemCount} items`}
             >
-              <span className="action-label">Cart</span>
+              <span>Cart</span>
               <span className="cart-count">{cart.itemCount}</span>
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -189,26 +182,19 @@ export default function Layout({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <CartDrawer />
-
       <footer className="site-footer">
         <div className="shell footer-grid">
-          <div className="footer-about">
+          <div>
             <p className="footer-brand">{store?.name || 'Your store'}</p>
-            <p>
+            <p className="muted">
               {store?.street || 'Independent shop'}
               {store?.city ? `, ${store.city}` : ''}
               {store?.state ? `, ${store.state}` : ''}
             </p>
-            {store?.phoneNumber ? <p>{store.phoneNumber}</p> : null}
+            {store?.phoneNumber ? <p className="muted">{store.phoneNumber}</p> : null}
             {store?.businessEmail ? (
-              <p>
+              <p className="muted">
                 <a href={`mailto:${store.businessEmail}`}>{store.businessEmail}</a>
-              </p>
-            ) : null}
-            {opening && closing ? (
-              <p className="footer-hours">
-                Open {opening} – {closing}
               </p>
             ) : null}
           </div>
@@ -216,22 +202,14 @@ export default function Layout({ children }: { children: ReactNode }) {
           <div>
             <p className="footer-heading">Shop</p>
             <Link href="/products">All products</Link>
-            {categories.slice(0, 4).map((category) => (
-              <Link
-                key={category.uuid}
-                href={`/products?category=${category.slug}`}
-              >
-                {category.name}
-              </Link>
-            ))}
+            <Link href="/cart">Cart</Link>
+            <Link href="/account">Orders</Link>
           </div>
 
           <div>
-            <p className="footer-heading">Help</p>
-            <Link href="/account">Your account</Link>
-            <Link href="/cart">Cart</Link>
-            <Link href="/contact">Contact</Link>
+            <p className="footer-heading">Information</p>
             <Link href="/about">About</Link>
+            <Link href="/contact">Contact</Link>
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
           </div>
@@ -258,24 +236,12 @@ export default function Layout({ children }: { children: ReactNode }) {
                 WhatsApp
               </a>
             ) : null}
-            <p className="footer-note">
-              Secure payments by Flutterwave. Card details never touch this
-              store.
-            </p>
           </div>
         </div>
 
         <div className="shell footer-bottom">
-          <span>
-            © {new Date().getFullYear()} {store?.name || 'This store'}
-          </span>
-          <span className="footer-bottom-links">
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
-            <a href={process.env.NEXT_PUBLIC_MARKETING_URL || '#'}>
-              Powered by SellHustle
-            </a>
-          </span>
+          <span>© {new Date().getFullYear()} {store?.name || 'This store'}</span>
+          <a href={process.env.NEXT_PUBLIC_MARKETING_URL || '#'}>Powered by SellHustle</a>
         </div>
       </footer>
     </div>
