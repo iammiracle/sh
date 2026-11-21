@@ -294,6 +294,26 @@ class BrowserAuthCookieTests(TenantTestCase):
     def test_token_auth_sets_http_only_cookies_and_hides_tokens(self):
         self._login()
 
+    def test_introspection_is_disabled_outside_debug(self):
+        response = self._post("{ __schema { queryType { name } } }")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(
+            "introspection",
+            response.json()["errors"][0]["message"].lower(),
+        )
+
+    def test_deep_queries_are_rejected_before_execution(self):
+        nested = (
+            "{ allProducts { category "
+            + "{ children " * 12
+            + "{ name }"
+            + " }" * 12
+            + " } }"
+        )
+        response = self._post(nested)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("too deep", response.json()["errors"][0]["message"])
+
     def test_cookie_authenticates_a_graphql_query(self):
         self._login()
         response = self._post("{ myUserInfo { email } }")
