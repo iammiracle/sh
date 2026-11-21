@@ -62,8 +62,9 @@ docker build -f apps/storefront/Dockerfile -t sh-storefront .
 - Flutterwave verification is server-side. Local checkout can open the payment
   modal only with a real test public key, and `/verify-payment` calls the API,
   which verifies the transaction with Flutterwave using the secret key.
-- A guest order is addressed by its unguessable UUID. The confirmation page
-  reads it from local storage instead of putting it in the URL.
+- A guest order is addressed by its unguessable UUID plus the customer email
+  saved at checkout. The confirmation page reads both from local storage
+  instead of putting them in the URL.
 - Catalog pages load the tenant's product list in one query. Add server-side
   pagination or search before using this with a large catalog.
 - The storefront server is reached through the API in Compose and should not be
