@@ -15,6 +15,11 @@ not merely hidden or renamed. The old storefront path was also removed from git
 history, so making the repository public does not republish the theme through
 older commits.
 
+> **Publish from a fresh repository.** A force-push removes the old commits from
+> the branch, but hosting providers can keep unreachable objects reachable by
+> SHA until they garbage-collect. Do not flip the old repository to public;
+> push this clean history to a new repository and keep the old one private.
+
 ## What was removed
 
 | Item | Resolution |
