@@ -1,0 +1,405 @@
+# Storefront operations. Every operation is tenant-scoped by the store host
+# that the page is served on; the API never trusts a store id from the client.
+
+query StoreCore {
+  getStoreInfo {
+    uuid
+    name
+    city
+    state
+    country {
+      name
+    }
+    phoneNumber
+    businessEmail
+    street
+    postalZipCode
+    storeCurrency
+    imagekitFaviconUrl
+    imagekitLogoUrl
+    homepageBannerImagekitUrl
+    brandColor
+    openingHour
+    closingHour
+    facebookUrl
+    instagramUrl
+    twitterUrl
+    tiktokUrl
+    youtubeUrl
+    whatsappUrl
+  }
+  allCategories {
+    id
+    uuid
+    name
+    slug
+    imagekitUrl
+    children {
+      id
+      uuid
+      name
+      slug
+      imagekitUrl
+    }
+  }
+  allShipping {
+    uuid
+    name
+    description
+    price
+    visibleOnCheckout
+  }
+}
+
+query StoreCatalog {
+  getStoreInfo {
+    uuid
+    name
+    city
+    state
+    country {
+      name
+    }
+    phoneNumber
+    businessEmail
+    street
+    postalZipCode
+    storeCurrency
+    imagekitFaviconUrl
+    imagekitLogoUrl
+    homepageBannerImagekitUrl
+    brandColor
+    openingHour
+    closingHour
+    facebookUrl
+    instagramUrl
+    twitterUrl
+    tiktokUrl
+    youtubeUrl
+    whatsappUrl
+  }
+  allProducts {
+    id
+    uuid
+    name
+    description
+    seoTitle
+    seoDescription
+    slug
+    price
+    qtyOnHand
+    stock
+    rating
+    type
+    unit
+    sku
+    chargeTaxes
+    category {
+      id
+      uuid
+      name
+      slug
+    }
+    media {
+      imagekitUrl
+    }
+    tags {
+      id
+      tag
+    }
+  }
+  allCategories {
+    id
+    uuid
+    name
+    slug
+    imagekitUrl
+    children {
+      id
+      uuid
+      name
+      slug
+      imagekitUrl
+    }
+  }
+  allCollection {
+    id
+    uuid
+    name
+    slug
+    description
+    imagekitUrl
+  }
+  allShipping {
+    uuid
+    name
+    description
+    price
+    visibleOnCheckout
+  }
+}
+
+query Session {
+  myUserInfo {
+    uuid
+    email
+    firstName
+    lastName
+    phoneNumber
+    customer {
+      id
+      uuid
+      addressSet {
+        uuid
+        streetAddress
+        city
+        state
+        postalCode
+        addressType
+        country {
+          name
+        }
+      }
+    }
+    orders {
+      id
+      uuid
+      number
+      status
+      totalPrice
+      updatedAt
+      trackingId
+    }
+  }
+}
+
+mutation Login($email: String!, $password: String!) {
+  tokenAuth(email: $email, password: $password) {
+    user {
+      uuid
+      email
+      firstName
+      lastName
+      phoneNumber
+      customer {
+        id
+        uuid
+      }
+    }
+  }
+}
+
+mutation Register($input: CreateUserInput!) {
+  createUser(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    uuid
+    email
+    firstName
+    lastName
+    phoneNumber
+  }
+}
+
+mutation Logout {
+  logout {
+    ok
+  }
+}
+
+mutation CreateOrder($input: OrderInput!) {
+  createOrder(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    order {
+      id
+      uuid
+      number
+      totalPrice
+      lines {
+        uuid
+        quantity
+        priceSubtotal
+        product {
+          id
+          uuid
+          name
+          slug
+          price
+          qtyOnHand
+          media {
+            imagekitUrl
+          }
+        }
+      }
+    }
+  }
+}
+
+mutation CreateOrderLine($input: OrderLineInput!) {
+  createOrderLine(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    orderLine {
+      uuid
+      quantity
+      priceSubtotal
+      product {
+        id
+        uuid
+        qtyOnHand
+      }
+      order {
+        id
+        uuid
+        number
+        totalPrice
+      }
+    }
+  }
+}
+
+mutation UpdateOrderLine($uuid: UUID!, $input: OrderLineInput!) {
+  updateOrderLine(uuid: $uuid, input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    orderLine {
+      uuid
+      quantity
+      priceSubtotal
+      order {
+        id
+        uuid
+        number
+        totalPrice
+      }
+    }
+  }
+}
+
+mutation DeleteOrderLine($uuid: UUID!) {
+  deleteOrderLine(uuid: $uuid) {
+    ok
+    errors {
+      field
+      messages
+    }
+  }
+}
+
+mutation UpdateOrder($uuid: UUID!, $input: OrderInput!) {
+  updateOrder(uuid: $uuid, input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    order {
+      id
+      uuid
+      number
+      totalPrice
+      shipping {
+        uuid
+        price
+      }
+    }
+  }
+}
+
+mutation CreateCustomer($input: CustomerInput!) {
+  createCustomer(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    customer {
+      id
+      uuid
+      email
+    }
+  }
+}
+
+mutation CreateAddress($input: AddressInput!) {
+  createAddress(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    address {
+      id
+      uuid
+    }
+  }
+}
+
+mutation CreatePayment($input: PaymentInput!) {
+  createPayment(input: $input) {
+    ok
+    errors {
+      field
+      messages
+    }
+    payment {
+      id
+      status
+      total
+      currency
+    }
+  }
+}
+
+query GuestOrder($uuid: UUID!) {
+  getGuestCustomerOrder(uuid: $uuid) {
+    uuid
+    number
+    status
+    totalPrice
+    lines {
+      uuid
+      quantity
+      priceSubtotal
+      product {
+        id
+        uuid
+        name
+        slug
+        price
+        media {
+          imagekitUrl
+        }
+      }
+    }
+    customer {
+      uuid
+      email
+      firstName
+      lastName
+      phoneNumber
+    }
+    shippingAddress {
+      streetAddress
+      city
+      state
+      postalCode
+      country {
+        name
+      }
+    }
+  }
+}
