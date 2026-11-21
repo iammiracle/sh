@@ -254,7 +254,11 @@ AUTHENTICATION_BACKENDS = [
 GRAPHQL_JWT = {
     "JWT_VERIFY_EXPIRATION": True,
     "JWT_LONG_RUNNING_REFRESH_TOKEN": True,
-    "JWT_EXPIRATION_DELTA": timedelta(minutes=500),
+    # Short-lived access token: the browser silently refreshes with the
+    # HttpOnly refresh cookie, so a stolen access token has a small window.
+    "JWT_EXPIRATION_DELTA": timedelta(
+        minutes=env.int("JWT_ACCESS_MINUTES", default=15)
+    ),
     "JWT_REFRESH_EXPIRATION_DELTA": timedelta(days=7),
     # Browser clients never receive tokens in JSON. The GraphQL view is
     # wrapped with graphql_jwt.decorators.jwt_cookie, which sets both cookies
