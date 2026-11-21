@@ -5,8 +5,9 @@ import datetime
 
 import graphene
 import graphql_jwt
-from graphql_jwt.exceptions import PermissionDenied
-from graphql_jwt.refresh_token.shortcuts import create_refresh_token
+from django.conf import settings
+from graphql_jwt.exceptions import JSONWebTokenError, PermissionDenied
+from graphql_jwt.refresh_token.shortcuts import create_refresh_token, get_refresh_token
 from graphql_jwt.shortcuts import get_token
 from graphql_jwt.utils import jwt_payload
 
@@ -131,6 +132,17 @@ class Logout(graphene.Mutation):
     @classmethod
     def mutate(cls, root, info):
         context = info.context
+        refresh_token = context.COOKIES.get(
+            settings.GRAPHQL_JWT["JWT_REFRESH_TOKEN_COOKIE_NAME"]
+        )
+        if refresh_token:
+            try:
+                # Revoke the database-backed token as well as clearing the
+                # cookie, so a copied cookie cannot be refreshed after logout.
+                get_refresh_token(refresh_token, context).revoke(context)
+            except JSONWebTokenError:
+                # Already rotated, revoked or expired: clearing is enough.
+                pass
         context.delete_jwt_cookie = True
         context.delete_refresh_token_cookie = True
         return cls(ok=True)

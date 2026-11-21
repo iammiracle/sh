@@ -270,6 +270,21 @@ class BrowserAuthCookieTests(TenantTestCase):
         self.assertEqual(self.client.cookies["sh_access"].value, "")
         self.assertEqual(self.client.cookies["sh_refresh"].value, "")
 
+    def test_logout_revokes_the_refresh_token(self):
+        login = self._login()
+        refresh = login.cookies["sh_refresh"].value
+        self._post("mutation { logout { ok } }")
+
+        # Put the old cookie back and try to use it after logout.
+        self.client.cookies["sh_refresh"] = refresh
+        response = self._post("mutation { refreshToken { payload } }")
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.json()["data"]["refreshToken"])
+        self.assertIn(
+            "Invalid refresh token",
+            [error["message"] for error in response.json()["errors"]],
+        )
+
 
 class GraphQLSchemaSecurityTests(SimpleTestCase):
     """
