@@ -6,13 +6,13 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 from django.views.decorators.csrf import csrf_exempt
-from graphene_file_upload.django import FileUploadGraphQLView
 from graphql_jwt.decorators import jwt_cookie
 
 from payment.views import flutterwave_webhook
+from shbackend.graphql import StorefrontGraphQLView
 
 graphql_view = jwt_cookie(
-    FileUploadGraphQLView.as_view(graphiql=settings.DEBUG)
+    StorefrontGraphQLView.as_view(graphiql=settings.DEBUG)
 )
 
 urlpatterns = [

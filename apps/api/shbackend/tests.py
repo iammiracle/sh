@@ -13,6 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from django.conf import settings
+from django.core.cache import cache
 from django.db import models
 from django.http import HttpResponse
 from django.test import RequestFactory, SimpleTestCase, override_settings
@@ -29,6 +30,12 @@ from payment.flutterwave import (
 from payment.views import flutterwave_webhook
 from shbackend.auth_exchange import consume_auth_code, issue_auth_code
 from shbackend.celery import app as celery_app
+from shbackend.graphql import (
+    DepthLimitRule,
+    FieldLimitRule,
+    NoIntrospectionRule,
+    validation_rules,
+)
 from shbackend.middleware import AuthCheckIat, HealthCheckMiddleware
 from shbackend.schema import schema
 from tenant.models import Store
@@ -163,10 +170,89 @@ class AuthCheckIatTests(SimpleTestCase):
         mock_decode.assert_not_called()
 
 
+class GraphQLValidationTests(SimpleTestCase):
+    def test_depth_limit_rejects_deep_documents(self):
+        document = parse("{ myUserInfo { customer { addressSet { city } } } }")
+        shallow = type(
+            "ShallowDepthLimitRule", (DepthLimitRule,), {"max_depth": 2}
+        )
+        errors = validate(
+            schema.graphql_schema,
+            document,
+            [shallow],
+        )
+        self.assertTrue(errors)
+        self.assertIn("too deep", errors[0].message)
+
+    def test_field_limit_rejects_wide_documents(self):
+        document = parse("{ myUserInfo { email firstName lastName } }")
+        limited = type("TwoFieldLimitRule", (FieldLimitRule,), {"max_fields": 2})
+        errors = validate(schema.graphql_schema, document, [limited])
+        self.assertTrue(errors)
+        self.assertIn("too many fields", errors[0].message.lower())
+
+    def test_introspection_rule_rejects_schema_fields(self):
+        document = parse("{ __schema { queryType { name } } }")
+        errors = validate(
+            schema.graphql_schema,
+            document,
+            [NoIntrospectionRule],
+        )
+        self.assertTrue(errors)
+        self.assertIn("introspection", errors[0].message.lower())
+
+    def test_production_rules_disable_introspection(self):
+        # The test runner forces DEBUG=False, matching production.
+        self.assertIn(NoIntrospectionRule, validation_rules())
+        with override_settings(DEBUG=True):
+            self.assertNotIn(NoIntrospectionRule, validation_rules())
+
+
+class GraphQLRateLimitTests(TenantTestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(
+            email="rate-limit@example.com",
+            password="Password!123",
+        )
+        self.host = self.domain.domain
+        self.origin = f"http://{self.host}"
+
+    def _login(self):
+        return self.client.post(
+            "/graphql/",
+            data=json.dumps(
+                {
+                    "operationName": "Login",
+                    "query": (
+                        'mutation Login($email: String!, $password: String!) { '
+                        "tokenAuth(email: $email, password: $password) { "
+                        "user { email } } }"
+                    ),
+                    "variables": {
+                        "email": "rate-limit@example.com",
+                        "password": "Password!123",
+                    },
+                }
+            ),
+            content_type="application/json",
+            HTTP_HOST=self.host,
+            HTTP_ORIGIN=self.origin,
+        )
+
+    def test_login_attempts_are_rate_limited_per_address(self):
+        for _ in range(20):
+            self.assertEqual(self._login().status_code, 200)
+        response = self._login()
+        self.assertEqual(response.status_code, 429)
+        self.assertIn("Too many attempts", response.json()["detail"])
+
+
 class BrowserAuthCookieTests(TenantTestCase):
     """The browser auth path uses HttpOnly cookies, not JSON tokens."""
 
     def setUp(self):
+        cache.clear()
         self.user = User.objects.create_user(
             email="browser-auth@example.com",
             password="Password!123",

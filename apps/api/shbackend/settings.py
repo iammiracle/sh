@@ -36,6 +36,11 @@ CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 # otherwise clients could pick another store's schema by sending the header.
 USE_X_FORWARDED_HOST = env.bool("USE_X_FORWARDED_HOST", default=False)
 
+# Only trust X-Forwarded-For for rate-limit keys when a trusted proxy
+# overwrites it; otherwise a client can spoof its address.
+TRUST_X_FORWARDED_FOR = env.bool("TRUST_X_FORWARDED_FOR", default=False)
+RATE_LIMIT_ENABLED = env.bool("RATE_LIMIT_ENABLED", default=True)
+
 if not DEBUG:
     if SECRET_KEY == "change-me" or len(SECRET_KEY) < 32:
         raise ImproperlyConfigured(
@@ -132,6 +137,7 @@ MIDDLEWARE = [
     "django.middleware.locale.LocaleMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "shbackend.middleware.CookieAuthCSRFMiddleware",
+    "shbackend.rate_limit.GraphQLRateLimitMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -286,6 +292,33 @@ DEFAULT_AUTH_URL = env("DEFAULT_AUTH_URL")
 COOKIE_AUTH_TRUSTED_ORIGINS = env.list(
     "COOKIE_AUTH_TRUSTED_ORIGINS", default=[]
 ) or [DEFAULT_AUTH_URL]
+
+if not DEBUG:
+    # A credentialed CORS policy must never be open, and every browser-facing
+    # origin must use TLS. These checks fail fast instead of leaking cookies or
+    # silently accepting an insecure production configuration.
+    if CORS_ALLOW_ALL_ORIGINS:
+        raise ImproperlyConfigured(
+            "CORS_ALLOW_ALL_ORIGINS must be False when DEBUG=False"
+        )
+    if not DEFAULT_AUTH_URL.startswith("https://"):
+        raise ImproperlyConfigured(
+            "DEFAULT_AUTH_URL must use https when DEBUG=False"
+        )
+    insecure_origins = [
+        origin
+        for origin in (
+            CORS_ALLOWED_ORIGINS
+            + CSRF_TRUSTED_ORIGINS
+            + COOKIE_AUTH_TRUSTED_ORIGINS
+        )
+        if not origin.startswith("https://")
+    ]
+    if insecure_origins:
+        raise ImproperlyConfigured(
+            "Browser-facing origins must use https when DEBUG=False: "
+            + ", ".join(insecure_origins)
+        )
 
 NEXTJS_SETTINGS = {
     "nextjs_server_url": env("NEXTJS_URL"),
