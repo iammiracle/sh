@@ -25,6 +25,7 @@ from payment.schema import (
 )
 from product.schema import ProductMutation, ProductQuery, product_types
 from shbackend.auth_exchange import consume_auth_code, issue_auth_code
+from shbackend.token_revocation import revoke_access_token
 from shipping.schema import ShippingMutation, ShippingQuery, shipping_types
 from tenant.schema import StoreMutation, StoreQuery, tenant_types
 
@@ -132,6 +133,7 @@ class Logout(graphene.Mutation):
     @classmethod
     def mutate(cls, root, info):
         context = info.context
+        revoke_access_token(context)
         refresh_token = context.COOKIES.get(
             settings.GRAPHQL_JWT["JWT_REFRESH_TOKEN_COOKIE_NAME"]
         )

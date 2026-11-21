@@ -6,9 +6,10 @@ from django.db import connection
 from django.http import HttpResponse, JsonResponse
 from django_tenants.middleware.main import TenantMainMiddleware
 from graphql_jwt.exceptions import PermissionDenied
-from graphql_jwt.utils import get_http_authorization, jwt_decode
+from graphql_jwt.utils import jwt_decode
 
 from account.constants import UserType
+from shbackend.token_revocation import access_token, is_access_token_revoked
 
 
 class HealthCheckMiddleware:
@@ -136,9 +137,11 @@ class AuthCheckIat:
 
     @staticmethod
     def _verify_token_iat(context):
-        token = get_http_authorization(context)
+        token = access_token(context)
         if not token:
             return
+        if is_access_token_revoked(context):
+            raise PermissionDenied("Use the new token")
 
         user = getattr(context, "user", None)
         if not user or not user.is_authenticated:

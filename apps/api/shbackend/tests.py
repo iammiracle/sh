@@ -119,7 +119,7 @@ class AuthCheckIatTests(SimpleTestCase):
         return SimpleNamespace(context=context)
 
     @patch("shbackend.middleware.jwt_decode")
-    @patch("shbackend.middleware.get_http_authorization", return_value="fake-jwt")
+    @patch("shbackend.token_revocation.access_token", return_value="fake-jwt")
     def test_rejects_stale_token_for_client_user(self, _mock_auth, mock_decode):
         now = datetime.datetime(2026, 11, 20, 12, 0, 0, tzinfo=datetime.timezone.utc)
         older = now - datetime.timedelta(minutes=5)
@@ -137,7 +137,7 @@ class AuthCheckIatTests(SimpleTestCase):
             middleware.resolve(lambda *a, **kw: "ok", None, info)
 
     @patch("shbackend.middleware.jwt_decode")
-    @patch("shbackend.middleware.get_http_authorization", return_value="fake-jwt")
+    @patch("shbackend.token_revocation.access_token", return_value="fake-jwt")
     def test_allows_fresh_token_and_caches_per_request(self, _mock_auth, mock_decode):
         now = datetime.datetime(2026, 11, 20, 12, 0, 0, tzinfo=datetime.timezone.utc)
         mock_decode.return_value = {"origIat": now.timestamp()}
@@ -156,7 +156,7 @@ class AuthCheckIatTests(SimpleTestCase):
         self.assertEqual(mock_decode.call_count, 1)
 
     @patch("shbackend.middleware.jwt_decode")
-    @patch("shbackend.middleware.get_http_authorization", return_value="fake-jwt")
+    @patch("shbackend.token_revocation.access_token", return_value="fake-jwt")
     def test_skips_customer_users(self, _mock_auth, mock_decode):
         user = SimpleNamespace(
             is_authenticated=True,
@@ -375,6 +375,19 @@ class BrowserAuthCookieTests(TenantTestCase):
         self.assertTrue(response.json()["data"]["logout"]["ok"])
         self.assertEqual(self.client.cookies["sh_access"].value, "")
         self.assertEqual(self.client.cookies["sh_refresh"].value, "")
+
+    def test_logout_revokes_the_access_token(self):
+        login = self._login()
+        access = login.cookies["sh_access"].value
+        self._post("mutation { logout { ok } }")
+
+        self.client.cookies["sh_access"] = access
+        response = self._post("{ myUserInfo { email } }")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            "Use the new token",
+            [error["message"] for error in response.json()["errors"]],
+        )
 
     def test_logout_revokes_the_refresh_token(self):
         login = self._login()
