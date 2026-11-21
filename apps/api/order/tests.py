@@ -12,6 +12,7 @@ from django_tenants.test.cases import TenantTestCase
 from rest_framework import serializers as drf_serializers
 
 from account.models import User
+from customer.models import Customer
 from order.models import Order
 from order.schema.query import OrderQuery
 from order.serializers import OrderSerializer
@@ -102,6 +103,17 @@ class GuestOrderQueryTests(TenantTestCase):
             status="draft",
             user=self.user,
         )
+        self.customer = Customer.objects.create(
+            email="guest@example.com",
+            first_name="Guest",
+            last_name="Shopper",
+            phone_number="+2348011111111",
+        )
+        self.linked_order = Order.objects.create(
+            currency="NGN",
+            status="draft",
+            customer=self.customer,
+        )
         self.query = OrderQuery()
 
     def _info(self, user):
@@ -120,6 +132,26 @@ class GuestOrderQueryTests(TenantTestCase):
             self.query.resolve_get_guest_customer_order(
                 self._info(AnonymousUser()), uuid=self.authenticated_order.uuid
             )
+
+    def test_linked_guest_order_requires_the_customer_email(self):
+        with self.assertRaises(PermissionError):
+            self.query.resolve_get_guest_customer_order(
+                self._info(AnonymousUser()), uuid=self.linked_order.uuid
+            )
+        with self.assertRaises(PermissionError):
+            self.query.resolve_get_guest_customer_order(
+                self._info(AnonymousUser()),
+                uuid=self.linked_order.uuid,
+                email="wrong@example.com",
+            )
+
+    def test_linked_guest_order_accepts_the_customer_email(self):
+        order = self.query.resolve_get_guest_customer_order(
+            self._info(AnonymousUser()),
+            uuid=self.linked_order.uuid,
+            email="  GUEST@example.com ",
+        )
+        self.assertEqual(order, self.linked_order)
 
     def test_guest_can_still_read_the_order_after_payment(self):
         self.guest_order.status = "confirmed"

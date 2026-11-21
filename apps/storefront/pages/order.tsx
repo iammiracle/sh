@@ -10,6 +10,7 @@ interface LastOrder {
   uuid: string
   number?: string
   guest?: boolean
+  email?: string
 }
 
 export default function OrderPage({ store }: CoreProps) {
@@ -33,7 +34,10 @@ export default function OrderPage({ store }: CoreProps) {
 
   const isGuestOrder = Boolean(lastOrder?.uuid) && lastOrder?.guest !== false
   const { data, loading, error } = useGuestOrderQuery({
-    variables: { uuid: lastOrder?.uuid || '00000000-0000-0000-0000-000000000000' },
+    variables: {
+      uuid: lastOrder?.uuid || '00000000-0000-0000-0000-000000000000',
+      email: lastOrder?.email || null
+    },
     skip: !isGuestOrder,
     fetchPolicy: 'network-only',
     errorPolicy: 'all'

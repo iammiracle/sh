@@ -158,6 +158,7 @@ export default function CheckoutPage({ store, shipping }: CoreProps) {
           input: {
             billingAddress: address.address.uuid,
             shippingAddress: address.address.uuid,
+            customer: customerUuid,
             ...(selectedShipping ? { shipping: selectedShipping.uuid } : {})
           }
         }
@@ -176,7 +177,8 @@ export default function CheckoutPage({ store, shipping }: CoreProps) {
         JSON.stringify({
           uuid: cart.orderUuid,
           number: updated.order.number,
-          guest: !user
+          guest: !user,
+          email: details.email
         })
       )
 

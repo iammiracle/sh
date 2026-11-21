@@ -2519,7 +2519,7 @@ export type Query = {
   /** Get store customer accounts */
   getCustomersAccounts?: Maybe<Array<Maybe<UserType>>>;
   getEmailSubscribers?: Maybe<Array<Maybe<EmailSubscribersType>>>;
-  /** Get a draft guest order by its unguessable UUID */
+  /** Get a guest order by its UUID and customer email */
   getGuestCustomerOrder?: Maybe<OrderType>;
   getLanguages?: Maybe<Array<Maybe<OptionType>>>;
   /** Get my addresses */
@@ -2601,6 +2601,7 @@ export type QueryGetCustomerByEmailArgs = {
 
 
 export type QueryGetGuestCustomerOrderArgs = {
+  email?: InputMaybe<Scalars['String']>;
   uuid: Scalars['UUID'];
 };
 
@@ -3273,6 +3274,7 @@ export type CreatePaymentMutation = { __typename?: 'Mutation', createPayment?: {
 
 export type GuestOrderQueryVariables = Exact<{
   uuid: Scalars['UUID'];
+  email?: InputMaybe<Scalars['String']>;
 }>;
 
 
@@ -4026,8 +4028,8 @@ export type CreatePaymentMutationHookResult = ReturnType<typeof useCreatePayment
 export type CreatePaymentMutationResult = Apollo.MutationResult<CreatePaymentMutation>;
 export type CreatePaymentMutationOptions = Apollo.BaseMutationOptions<CreatePaymentMutation, CreatePaymentMutationVariables>;
 export const GuestOrderDocument = gql`
-    query GuestOrder($uuid: UUID!) {
-  getGuestCustomerOrder(uuid: $uuid) {
+    query GuestOrder($uuid: UUID!, $email: String) {
+  getGuestCustomerOrder(uuid: $uuid, email: $email) {
     uuid
     number
     status
@@ -4080,6 +4082,7 @@ export const GuestOrderDocument = gql`
  * const { data, loading, error } = useGuestOrderQuery({
  *   variables: {
  *      uuid: // value for 'uuid'
+ *      email: // value for 'email'
  *   },
  * });
  */

@@ -364,8 +364,8 @@ mutation CreatePayment($input: PaymentInput!) {
   }
 }
 
-query GuestOrder($uuid: UUID!) {
-  getGuestCustomerOrder(uuid: $uuid) {
+query GuestOrder($uuid: UUID!, $email: String) {
+  getGuestCustomerOrder(uuid: $uuid, email: $email) {
     uuid
     number
     status

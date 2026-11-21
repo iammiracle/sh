@@ -49,7 +49,10 @@ class OrderQuery(graphene.ObjectType):
     get_guest_customer_order = graphene.Field(
         OrderType,
         uuid=graphene.UUID(required=True),
-        description=_("Get a draft guest order by its unguessable UUID"),
+        email=graphene.String(
+            description=_("Customer email for a guest order with a linked customer")
+        ),
+        description=_("Get a guest order by its UUID and customer email"),
     )
     dashboard_report = graphene.Field(OrderReportType)
 
@@ -115,7 +118,7 @@ class OrderQuery(graphene.ObjectType):
             ],
         }
 
-    def resolve_get_guest_customer_order(self, info, uuid):
+    def resolve_get_guest_customer_order(self, info, uuid, email=None):
         user = info.context.user
         order = Order.objects.filter(uuid=uuid).first()
         if order is None:
@@ -125,6 +128,16 @@ class OrderQuery(graphene.ObjectType):
         # A guest order has no user; its unguessable UUID is the capability.
         # It stays valid after payment so the guest can see the confirmation.
         if order.user_id is None:
+            if order.customer_id is not None:
+                # New guest orders also link the customer record. Require the
+                # email as a second factor if the UUID leaks.
+                if (
+                    not email
+                    or order.customer.email.lower() != email.strip().lower()
+                ):
+                    raise PermissionError(
+                        "The customer email is required for this order"
+                    )
             return order
         if user and user.is_authenticated and order.user_id == user.id:
             return order

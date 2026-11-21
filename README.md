@@ -259,7 +259,7 @@ values are compiled into the browser bundle; never put a private key there.
 
 - The storefront UI is an original clean-room implementation after removing the purchased Evara theme; see [docs/licensing.md](docs/licensing.md). No template assets or icon fonts are shipped.
 - Checkout has been exercised end to end against a local order and a Flutterwave test modal, but not against live Flutterwave keys in CI.
-- Guest checkout uses the draft order's unguessable UUID as a bearer capability in the storefront's browser storage. It is not a signed token; a server-issued, scoped guest token would be stronger.
+- Guest checkout uses the draft order's unguessable UUID as a bearer capability in the storefront's browser storage. New guest orders also require the customer email, but a server-issued, scoped guest token would be stronger.
 - The API rate-limits and bounds GraphQL queries, but a public deployment should still put a WAF or ingress-level limit in front of it. The catalog query loads all of a tenant's products until server-side pagination is added.
 - Automated tests cover the health checks, auth middleware, payment verification, schema contract and server-owned order pricing. Coverage of the remaining GraphQL mutations is still being expanded.
 

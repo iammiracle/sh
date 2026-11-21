@@ -170,8 +170,12 @@ class OrderSerializer(serializers.ModelSerializer):
         validated_data.pop("total_price", None)
         validated_data.pop("currency", None)
         validated_data.pop("user", None)
-        if not is_merchant:
-            validated_data.pop("customer", None)
+        customer = validated_data.pop("customer", None)
+        # A guest may link the customer created during checkout to their
+        # ownerless draft order. Ownership of the order does not change, and a
+        # merchant can still correct it.
+        if customer is not None and (is_merchant or instance.user_id is None):
+            validated_data["customer"] = customer
 
         new_status = validated_data.get("status")
         if new_status and new_status != instance.status:

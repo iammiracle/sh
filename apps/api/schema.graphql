@@ -1922,8 +1922,13 @@ type Query {
   """Get order line by id or uuid"""
   getOrderLine(id: UUID, uuid: UUID): OrderLineType
 
-  """Get a draft guest order by its unguessable UUID"""
-  getGuestCustomerOrder(uuid: UUID!): OrderType
+  """Get a guest order by its UUID and customer email"""
+  getGuestCustomerOrder(
+    uuid: UUID!
+
+    """Customer email for a guest order with a linked customer"""
+    email: String
+  ): OrderType
   dashboardReport: OrderReportType
   myPayments: [PaymentType!]
 
