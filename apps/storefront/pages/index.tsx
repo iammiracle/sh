@@ -3,79 +3,94 @@ import Link from 'next/link'
 import type { GetServerSideProps } from 'next'
 import ProductCard from '@/components/ProductCard'
 import { StoreHead } from '@/components/Layout'
-import { money, initials, safeUrl } from '@/lib/format'
+import { initials, money, safeUrl } from '@/lib/format'
 import { catalogProps, CatalogProps } from '@/lib/server'
 
-export default function Home({ store, products, categories, shipping }: CatalogProps) {
-  const featured = products.slice(0, 8)
+export default function Home({
+  store,
+  products,
+  categories,
+  shipping
+}: CatalogProps) {
   const currency = store.storeCurrency || 'NGN'
-  const banner = safeUrl(store.homepageBannerImagekitUrl)
   const heroProduct = products[2] || products[0]
   const heroImage =
-    banner || safeUrl(heroProduct?.media?.[0]?.imagekitUrl) || undefined
+    safeUrl(store.homepageBannerImagekitUrl) ||
+    safeUrl(heroProduct?.media?.[0]?.imagekitUrl)
+  const promoImage =
+    safeUrl(products[1]?.media?.[0]?.imagekitUrl) ||
+    safeUrl(products[0]?.media?.[0]?.imagekitUrl)
+  const featured = products.slice(0, 8)
   const cheapestShipping = shipping
     .filter((option) => option.visibleOnCheckout)
     .sort((a, b) => Number(a.price || 0) - Number(b.price || 0))[0]
+
+  const countFor = (slug: string) =>
+    products.filter((product) => product.category?.slug === slug).length
+
+  const imageForCategory = (slug: string) =>
+    safeUrl(categories.find((category) => category.slug === slug)?.imagekitUrl) ||
+    safeUrl(
+      products.find((product) => product.category?.slug === slug)?.media?.[0]
+        ?.imagekitUrl
+    )
 
   return (
     <>
       <StoreHead description={`Shop ${store.name} online.`} />
 
-      <section className="home-hero">
-        <div className="shell hero-editorial">
-          <div className="hero-copy-panel">
-            <div className="hero-kicker">
-              <span>Independent shop</span>
-              <span>
-                {store.city || 'Lagos'} / {store.country?.name || 'Nigeria'}
-              </span>
-            </div>
-            <h1>Everyday objects, considered.</h1>
-            <p className="lead">
-              {store.city
-                ? `Small-batch pieces chosen in ${store.city} and packed by hand, for homes that are lived in.`
-                : 'Small-batch pieces, chosen for homes that are lived in and packed by hand.'}
+      <section className="v6-hero">
+        {heroImage ? (
+          <img className="v6-hero-bg" src={heroImage} alt="" />
+        ) : (
+          <div className="v6-hero-bg v6-hero-fallback">
+            {initials(store.name)}
+          </div>
+        )}
+        <div className="v6-hero-shade" />
+        <div className="shell v6-hero-inner">
+          <div className="v6-hero-copy">
+            <p className="v6-kicker">
+              Independent shop <span>/</span> {store.city || 'Lagos'}
             </p>
-            <div className="hero-actions">
-              <Link className="button" href="/products">
+            <h1>Good things for everyday living.</h1>
+            <p>
+              {store.city
+                ? `Small-batch pieces chosen in ${store.city}, packed by hand and sent with care.`
+                : 'Small-batch pieces, chosen with care and packed by hand.'}
+            </p>
+            <div className="v6-hero-actions">
+              <Link className="v6-button v6-button-light" href="/products">
                 Shop the collection
               </Link>
-              <Link className="button button-secondary" href="/about">
+              <Link className="v6-button v6-button-outline" href="/about">
                 Our story
               </Link>
             </div>
-            {categories.length ? (
-              <div className="hero-category-links">
-                {categories.slice(0, 3).map((category) => (
-                  <Link
-                    key={category.uuid}
-                    href={`/products?category=${category.slug}`}
-                  >
-                    {category.name} <span>→</span>
-                  </Link>
-                ))}
-              </div>
-            ) : null}
           </div>
 
-          <Link
-            className="hero-image"
-            href={heroProduct ? `/products/${heroProduct.slug}` : '/products'}
-          >
-            {heroImage ? (
-              <img src={heroImage} alt={heroProduct?.name || store.name || ''} />
-            ) : (
-              <div className="hero-image-fallback">{initials(store.name)}</div>
-            )}
-            <div className="hero-image-caption">
+          <div className="v6-hero-foot">
+            <div className="v6-hero-feature">
               <span>Featured piece</span>
               <strong>{heroProduct?.name || store.name}</strong>
               {heroProduct ? <em>{money(heroProduct.price, currency)}</em> : null}
             </div>
-          </Link>
+            <div className="v6-hero-categories">
+              {categories.slice(0, 3).map((category) => (
+                <Link
+                  key={category.uuid}
+                  href={`/products?category=${category.slug}`}
+                >
+                  {category.name} <span>→</span>
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
+      </section>
 
-        <div className="shell hero-meta">
+      <section className="v6-proof">
+        <div className="shell v6-proof-grid">
           <div>
             <span>Dispatch</span>
             <strong>{store.city ? `From ${store.city}` : 'Packed by hand'}</strong>
@@ -99,44 +114,58 @@ export default function Home({ store, products, categories, shipping }: CatalogP
         </div>
       </section>
 
-      {categories.length > 0 ? (
-        <section className="section-tight">
+      {categories.length ? (
+        <section className="v6-section">
           <div className="shell">
-            <div className="spread" style={{ marginBottom: '1rem' }}>
-              <p className="eyebrow" style={{ margin: 0 }}>
-                Browse by category
-              </p>
-              <Link href="/products" className="muted">
-                View everything
+            <div className="v6-section-head">
+              <div>
+                <p className="v6-label">Shop by category</p>
+                <h2>Find your corner of the shop.</h2>
+              </div>
+              <Link className="v6-arrow-link" href="/products">
+                All products →
               </Link>
             </div>
-            <div className="chip-row">
-              {categories.slice(0, 8).map((category) => (
-                <Link
-                  key={category.uuid}
-                  className="chip"
-                  href={`/products?category=${encodeURIComponent(category.slug)}`}
-                >
-                  {category.name}
-                </Link>
-              ))}
+            <div className="v6-category-grid">
+              {categories.slice(0, 4).map((category) => {
+                const image = imageForCategory(category.slug)
+                return (
+                  <Link
+                    className="v6-category"
+                    key={category.uuid}
+                    href={`/products?category=${category.slug}`}
+                  >
+                    {image ? (
+                      <img src={image} alt="" />
+                    ) : (
+                      <div className="v6-category-fallback">
+                        {initials(category.name)}
+                      </div>
+                    )}
+                    <div className="v6-category-copy">
+                      <span>{countFor(category.slug)} pieces</span>
+                      <h3>{category.name}</h3>
+                      <em>Explore →</em>
+                    </div>
+                  </Link>
+                )
+              })}
             </div>
           </div>
         </section>
       ) : null}
 
-      <section className="section">
+      <section className="v6-section v6-new-in">
         <div className="shell">
-          <div className="section-head">
+          <div className="v6-section-head">
             <div>
-              <p className="eyebrow">Fresh picks</p>
-              <h2>New in the shop</h2>
+              <p className="v6-label">Just landed</p>
+              <h2>New in the shop.</h2>
             </div>
-            <Link className="button button-secondary" href="/products">
-              All products
+            <Link className="v6-arrow-link" href="/products">
+              Shop everything →
             </Link>
           </div>
-
           {featured.length ? (
             <div className="product-grid">
               {featured.map((product) => (
@@ -152,30 +181,91 @@ export default function Home({ store, products, categories, shipping }: CatalogP
         </div>
       </section>
 
-      <section className="section-tight">
+      <section className="v6-section">
+        <div className="v6-editorial">
+          <div className="v6-editorial-copy">
+            <p className="v6-label">The shop</p>
+            <h2>Fewer things. Better chosen.</h2>
+            <p>
+              We stock a small edit of useful, beautiful objects for the home.
+              Every order is packed by hand and sent with care.
+            </p>
+            <Link className="v6-button v6-button-light" href="/contact">
+              Talk to the shop
+            </Link>
+          </div>
+          {promoImage ? (
+            <div className="v6-editorial-image">
+              <img src={promoImage} alt="" />
+            </div>
+          ) : (
+            <div className="v6-editorial-mark">{initials(store.name)}</div>
+          )}
+        </div>
+      </section>
+
+      {featured.length ? (
+        <section className="v6-section">
+          <div className="shell">
+            <div className="v6-section-head">
+              <div>
+                <p className="v6-label">Customer favourites</p>
+                <h2>Most wanted.</h2>
+              </div>
+              <Link className="v6-arrow-link" href="/products">
+                Shop all →
+              </Link>
+            </div>
+            <div className="v6-list">
+              {featured.map((product) => (
+                <Link
+                  className="v6-list-item"
+                  key={product.uuid}
+                  href={`/products/${product.slug}`}
+                >
+                  <span className="v6-list-image">
+                    {safeUrl(product.media?.[0]?.imagekitUrl) ? (
+                      <img
+                        src={safeUrl(product.media?.[0]?.imagekitUrl)}
+                        alt={product.name}
+                      />
+                    ) : (
+                      <em>{product.name.slice(0, 1)}</em>
+                    )}
+                  </span>
+                  <span className="v6-list-copy">
+                    <span>{product.category?.name || 'Shop'}</span>
+                    <strong>{product.name}</strong>
+                    <em>{money(product.price, currency)}</em>
+                  </span>
+                  <span className="v6-list-arrow">→</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="v6-section">
         <div className="shell">
-          <div className="panel">
-            <div className="footer-grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
-              <div>
-                <p className="eyebrow">Delivery</p>
-                <p className="muted" style={{ margin: 0 }}>
-                  {cheapestShipping
-                    ? `Shipping from ${money(cheapestShipping.price, currency)}.`
-                    : 'Delivery options are shown at checkout.'}
-                </p>
-              </div>
-              <div>
-                <p className="eyebrow">Payment</p>
-                <p className="muted" style={{ margin: 0 }}>
-                  Secure card, mobile money and USSD checkout.
-                </p>
-              </div>
-              <div>
-                <p className="eyebrow">Questions</p>
-                <p className="muted" style={{ margin: 0 }}>
-                  {store.phoneNumber || store.businessEmail || 'Contact the shop any time.'}
-                </p>
-              </div>
+          <div className="v6-contact">
+            <div>
+              <p className="v6-label">Questions?</p>
+              <h2>We are a message away.</h2>
+              <p>
+                Order questions, delivery notes, or help choosing a gift — the
+                shop replies personally.
+              </p>
+            </div>
+            <div className="v6-contact-actions">
+              {store.businessEmail ? (
+                <a className="v6-button" href={`mailto:${store.businessEmail}`}>
+                  Email the shop
+                </a>
+              ) : null}
+              <Link className="v6-button v6-button-dark" href="/contact">
+                Contact page
+              </Link>
             </div>
           </div>
         </div>
