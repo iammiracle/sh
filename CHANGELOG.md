@@ -25,6 +25,9 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **api:** payment records keep their history when a customer is deleted (`SET_NULL` instead of `CASCADE`).
 - **onboarding:** the cross-subdomain SSO exchange code now travels in the URL fragment (`/store/auth#<code>`) instead of the path, so nginx and reverse-proxy access logs never receive it. The backoffice route is `/store/auth` and reads the fragment.
 
+### Changed
+- **storefront:** redesigned the home page around a full-bleed retail hero, a left masthead with centered search, image-led category tiles, a new-arrivals grid, an editorial brand block, a compact favourites list and a dark footer. The previous split-panel hero was removed.
+
 ### Documentation
 - ADR 003 records why identity stays a module in `apps/api` and why `apps/auth` is a static onboarding client, not a separate auth service. `apps/auth/README.md` now explains the boundary and the SSO handoff.
 
