@@ -58,6 +58,10 @@ class GraphQLRateLimitMiddleware:
         ):
             return self.get_response(request)
 
+        # Do not read multipart bodies here: the upload handler owns that
+        # stream. Only JSON GraphQL requests are inspected.
+        if not request.content_type.startswith("application/json"):
+            return self.get_response(request)
         try:
             payload = json.loads(request.body or b"{}")
         except (ValueError, UnicodeDecodeError):
