@@ -193,6 +193,11 @@ export default function LoginRegisterPage({ store }: CoreProps) {
                     onChange={(event) => setPassword(event.target.value)}
                   />
                 </div>
+                {mode === 'login' ? (
+                  <p className="muted" style={{ textAlign: 'right' }}>
+                    <Link href="/forgot-password">Forgot your password?</Link>
+                  </p>
+                ) : null}
 
                 <button
                   type="submit"

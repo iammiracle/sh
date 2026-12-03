@@ -31,6 +31,24 @@ const REFRESH = gql`
   }
 `
 
+// Refresh tokens rotate on every use, so concurrent expired requests must
+// share one refresh. Without this, the loser of the race gets a revoked token
+// and the user is signed out.
+let refreshInFlight: Promise<boolean> | null = null
+
+const refreshSession = (): Promise<boolean> => {
+  if (!refreshInFlight) {
+    refreshInFlight = client
+      .mutate({ mutation: REFRESH })
+      .then(({ data, errors }) => !errors?.length && Boolean(data?.refreshToken))
+      .catch(() => false)
+      .finally(() => {
+        refreshInFlight = null
+      })
+  }
+  return refreshInFlight
+}
+
 const AUTH_ERRORS = new Set([
   'You do not have permission to perform this action',
   'Signature has expired',
@@ -63,8 +81,8 @@ const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) 
   return new Observable<FetchResult>((observer) => {
     void (async () => {
       try {
-        const { data, errors } = await client.mutate({ mutation: REFRESH })
-        if (errors?.length || !data?.refreshToken) {
+        const refreshed = await refreshSession()
+        if (!refreshed) {
           observer.error(new Error('Your session has expired. Please sign in again.'))
           return
         }
