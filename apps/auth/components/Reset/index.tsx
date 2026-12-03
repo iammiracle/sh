@@ -7,7 +7,9 @@ const ResetContainer = () => {
   const [request, { loading }] = useRequestresetpasswordMutation({
     onCompleted: (data) => {
       if (data.requestResetPassword?.ok) {
-        Message.success("Reset password request sent successfully!");
+        Message.success(
+          "If that email is registered, a reset link is on its way."
+        );
       }
       if (data?.requestResetPassword?.errors) {
         Message.error(data.requestResetPassword.errors[0]?.messages as string);

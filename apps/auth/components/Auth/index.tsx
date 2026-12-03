@@ -22,7 +22,7 @@ const AuthComponent = ({ children }: AuthComponentProps) => {
   useEffect(() => {
     const rawUser = localStorage.getItem("user");
     if (!rawUser) {
-      router.replace("/register");
+      router.replace("/login");
       return;
     }
 
@@ -44,7 +44,7 @@ const AuthComponent = ({ children }: AuthComponentProps) => {
       setAllowed(true);
     } catch {
       localStorage.removeItem("user");
-      router.replace("/register");
+      router.replace("/login");
     }
   }, [dispatch, router]);
 

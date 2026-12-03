@@ -1,25 +1,21 @@
-import React from "react";
-import NavbarHome from "../components/Home/NavbarHome";
-import BannerHome from "../components/Home/BannerHome";
-function Home() {
+import Link from "next/link";
+import { useEffect } from "react";
+import { useRouter } from "next/router";
+
+/**
+ * The marketing site is the public entry point; the onboarding app starts at
+ * sign-in, so `/` only forwards to the login screen.
+ */
+export default function Home() {
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace("/login");
+  }, [router]);
+
   return (
-    <div className="bg-white lg:grid  md:grid grid-cols-12 ">
-      <div className=" md:h-screen lg:h-screen col-span-7 px-6 lg:pl-12 md:pl-12  pt-6 pb-8  lg:pr-12 md:pr-12 ">
-        <NavbarHome />
-      </div>
-      <div className=" col-span-5 bg-primary-blue_light_6 pt-6">
-        <BannerHome />
-      </div>
-    </div>
+    <p className="p-8">
+      Redirecting to <Link href="/login">sign in</Link>…
+    </p>
   );
 }
-
-export default Home;
-
-// export default function Home() {
-//   return (
-//     <div className="flex items-center justify-center h-screen w-full bg-slate-200">
-//       <h1 className="text-9xl">HOME</h1>
-//     </div>
-//   );
-// }

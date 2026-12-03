@@ -35,10 +35,10 @@ const ValidationSchema = Yup.object({
   checked: Yup.boolean().oneOf([true, null]),
   password: Yup.string()
     .required("Please enter your password")
-    .min(8)
+    .min(8, "Use at least 8 characters")
     .matches(
-      /\S*(S*([a-zA-Z]S*[0-9])|([0-9]S*[a-zA-Z]))S*/,
-      "Password should only contain letters and numbers"
+      /^(?=.*[A-Za-z])(?=.*\d).+$/,
+      "Use at least one letter and one number"
     ),
   phoneNumber: Yup.string().required("Please enter your phone number"),
   phoneCode: Yup.string().required("Please enter your country phone code"),

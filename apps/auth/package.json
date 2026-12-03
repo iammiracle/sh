@@ -8,30 +8,23 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "codegen": "graphql-codegen --config ./graphql/shgraphql/codegen.yml -r dotenv/config",
-    "postbuild": "next-sitemap"
+    "codegen": "graphql-codegen --config ./graphql/shgraphql/codegen.yml -r dotenv/config"
   },
   "dependencies": {
     "@apollo/client": "^3.14.1",
-    "@heroicons/react": "^1.0.6",
     "@reduxjs/toolkit": "^2.14.0",
     "antd": "^6.7.0",
     "formik": "^2.2.9",
     "graphql": "^16.5.0",
-    "moment": "^2.29.4",
     "next": "16.4.5",
-    "next-sitemap": "^3.1.21",
     "react": "19.3.1",
     "react-country-region-selector": "^3.4.0",
     "react-dom": "19.3.1",
-    "react-modern-drawer": "^1.1.2",
     "react-otp-input": "^2.4.0",
     "react-redux": "^9.3.1",
     "react-select": "^5.10.2",
     "redux": "^5.0.1",
-    "redux-persist": "^6.0.0",
     "sass": "^1.54.0",
-    "swiper": "^14.4.0",
     "yup": "^0.32.11"
   },
   "devDependencies": {

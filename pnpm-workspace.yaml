@@ -4,4 +4,3 @@ packages:
   - "apps/*"
 allowBuilds:
   '@parcel/watcher': false
-  swiper: false

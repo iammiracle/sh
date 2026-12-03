@@ -39,44 +39,23 @@
     @apply hidden lg:block self-start lg:w-[55%];
     height: 100%;
     justify-self: center;
+    background: linear-gradient(160deg, #021342 0%, #123a7a 55%, #2b5fb3 100%);
+    color: #ffffff;
 
     h4 {
       font-weight: 600;
       font-size: 24px;
-      color: #021342;
+      color: #ffffff;
     }
 
     p {
       font-weight: 400;
       font-size: 14px;
+      color: rgba(255, 255, 255, 0.85);
     }
   }
 
   &__slider {
     position: relative;
-
-    img {
-      width: 100%;
-      height: 473px;
-      position: relative;
-      left: -40px;
-      transform: scale(0.88);
-    }
-  }
-
-  &__swiper {
-    overflow-y: revert !important;
-    overflow-x: clip !important;
-    width: 100%;
-    margin: auto;
-    position: relative;
-    top: 100px;
-
-    .swiper-horizontal > .swiper-pagination-bullets,
-    .swiper-pagination-bullets.swiper-pagination-horizontal,
-    .swiper-pagination-custom,
-    .swiper-pagination-fraction {
-      bottom: -31px;
-    }
   }
 }

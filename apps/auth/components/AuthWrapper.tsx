@@ -1,17 +1,12 @@
 import { ReactNode } from "react";
-import Link from "next/link";
-import { Swiper, SwiperSlide } from "swiper/react";
-
-// Import Swiper styles
-import "swiper/css";
-import "swiper/css/pagination";
-
-// import required modules
-import { Pagination } from "swiper/modules";
 
 type Props = {
   children: ReactNode;
 };
+
+// Logo and footer links point at the marketing site, where the journey starts.
+const marketingUrl = process.env.NEXT_PUBLIC_MARKETING_URL || "/";
+
 const AuthWrapper = ({ children }: Props) => {
   return (
     <div className="auth__wrapper">
@@ -20,13 +15,10 @@ const AuthWrapper = ({ children }: Props) => {
         <footer className="auth__wrapper__footer text-center">
           <ul className="auth__wrapper__footer__nav">
             <li className="text-secondary font-xs">
-              <Link href="#">Terms & Conditions</Link>
+              <a href={`${marketingUrl}/about`}>About</a>
             </li>
             <li className="text-secondary font-xs">
-              <Link href="#">Privacy Policy</Link>
-            </li>
-            <li className="text-secondary font-xs">
-              <Link href="#">Help</Link>
+              <a href={`${marketingUrl}/pricing`}>Pricing</a>
             </li>
           </ul>
           <p className="mt-6 font-xs">
@@ -38,54 +30,15 @@ const AuthWrapper = ({ children }: Props) => {
         </footer>
       </div>
       <div className="auth__wrapper__bg">
-        <Swiper
-          pagination={true}
-          modules={[Pagination]}
-          className="auth__wrapper__swiper"
-        >
-          <SwiperSlide>
-            <div className="auth__wrapper__slider text-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/slider/one.png" alt="Dashboard" />
-
-              <div className="-mt-3">
-                <h4>SellHustle</h4>
-                <p className="text-secondary mt-2 w-[430px] mx-auto">
-                  You can start to create your products easily with its
-                  user-friendly design & most completed responsive layout
-                </p>
-              </div>
-            </div>
-          </SwiperSlide>
-          <SwiperSlide>
-            <div className="auth__wrapper__slider text-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/slider/one.png" alt="Dashboard" />
-
-              <div className="-mt-3">
-                <h4>SellHustle</h4>
-                <p className="text-secondary mt-2 w-[430px] mx-auto">
-                  You can start to create your products easily with its
-                  user-friendly design & most completed responsive layout
-                </p>
-              </div>
-            </div>
-          </SwiperSlide>
-          <SwiperSlide>
-            <div className="auth__wrapper__slider text-center">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/slider/one.png" alt="Dashboard" />
-
-              <div className="-mt-3">
-                <h4>SellHustle</h4>
-                <p className="text-secondary mt-2 w-[430px] mx-auto">
-                  You can start to create your products easily with its
-                  user-friendly design & most completed responsive layout
-                </p>
-              </div>
-            </div>
-          </SwiperSlide>
-        </Swiper>
+        <div className="auth__wrapper__slider text-center mt-32 px-10">
+          <div className="-mt-3">
+            <h4>SellHustle</h4>
+            <p className="mt-2 w-full max-w-[430px] mx-auto">
+              Create your store, list your products and get paid in the currency
+              your customers use.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

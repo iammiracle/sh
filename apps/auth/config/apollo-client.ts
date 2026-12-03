@@ -80,11 +80,22 @@ const client = new ApolloClient({
   link: from([errorLink, httpLink]),
 });
 
-const getnewToken = async (): Promise<boolean> => {
-  const { data, errors } = await client.mutate({
-    mutation: REFRESHTOKEN,
-  });
-  return Boolean(data?.refreshToken) && !errors;
+// Refresh tokens rotate on every use, so concurrent expired requests must
+// share one refresh. Without this, the loser of the race gets a revoked token
+// and the user is logged out.
+let refreshInFlight: Promise<boolean> | null = null;
+
+const getnewToken = (): Promise<boolean> => {
+  if (!refreshInFlight) {
+    refreshInFlight = client
+      .mutate({ mutation: REFRESHTOKEN })
+      .then(({ data, errors }) => Boolean(data?.refreshToken) && !errors)
+      .catch(() => false)
+      .finally(() => {
+        refreshInFlight = null;
+      });
+  }
+  return refreshInFlight;
 };
 
 const REFRESHTOKEN = gql`

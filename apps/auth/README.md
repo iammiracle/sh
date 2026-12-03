@@ -21,6 +21,11 @@ marketing → /register → /phone-verification → /business
 The exchange code is single-use, expires after 60 seconds, and is carried in the
 URL **fragment** so it is not sent to nginx or reverse-proxy access logs.
 
+Password reset and email verification follow the same rule: they are static
+pages that read `uid` and `token` from the fragment (`/reset-password#...`,
+`/verify-email#...`). The API builds those links, so the token never appears in
+a server log.
+
 ## Development
 
 Use the root pnpm workspace; do not run `npm install` or `yarn` inside this app.

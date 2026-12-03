@@ -3,25 +3,22 @@ import {
   usePhonenumberverificationMutation,
   useResendphoneverificationotpMutation,
 } from "@/graphql/shgraphql/schema";
-import { useAppSelector } from "@/redux/hooks/hooks";
 import { useRouter } from "next/router";
 
 export const usePhoneVerification = () => {
   const router = useRouter();
-  const { tenants } = useAppSelector((state) => state.auth);
 
   const [verify, { loading }] = usePhonenumberverificationMutation({
     onError: (error) => {
       Message.error(error.message);
     },
     onCompleted: (data) => {
-      // If user has no tenants, route to business
+      // Log in again after verification. The login response decides whether
+      // this merchant already has a store, so a page reload cannot send an
+      // existing merchant to store creation.
       if (data.checkPhoneNumber?.ok) {
-        if (tenants.length !== 0) {
-          router.push("/login");
-          return;
-        }
-        router.push("/business");
+        router.push("/login");
+        return;
       }
 
       if (!data.checkPhoneNumber?.errors && !data.checkPhoneNumber?.ok) {
