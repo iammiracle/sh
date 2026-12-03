@@ -21,6 +21,12 @@ updates:
     groups:
       node:
         patterns: ["*"]
+        update-types: [minor, patch]
+    # Major bumps (Apollo 4, GraphQL 17, yup 1) are breaking changes and are
+    # upgraded deliberately, not in a weekly PR.
+    ignore:
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: uv
     directory: /apps/api
@@ -30,12 +36,20 @@ updates:
     groups:
       python:
         patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
       day: monday
+    # A PostgreSQL major needs a dump/restore, not a tag bump.
+    ignore:
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: docker
     directory: /apps/api
