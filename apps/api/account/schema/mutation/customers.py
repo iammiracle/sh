@@ -1,6 +1,8 @@
 """
 Customer mutations, including superuser account administration.
 """
+from typing import cast
+
 import graphene
 from django.shortcuts import get_object_or_404
 from graphql_jwt.decorators import login_required, user_passes_test
@@ -41,7 +43,7 @@ class UpdateCustomerAccount(BaseMutation):
         }
         serializer = UpdateUserSerializer(**serializer_kwargs)
         if serializer.is_valid():
-            customer: User = serializer.save()
+            customer = cast(User, serializer.save())
             return cls(ok=True, customer=customer)
         errors = CustomErrorType.from_errors(serializer.errors)
 

@@ -116,7 +116,7 @@ const ShippingAddresses = ({
         {addresses.length < 3 && (
           <div
             onClick={() => dispatch(openCustomerDetailsAddressModal())}
-            className="w-[30%] h-[250px] m-1 min-w-[150px] flex items-center min-h-[220px] justify-center  h-full relative py-4  bg-primary-blue_light_2 rounded-md outline-dashed  outline-1 outline-offset-1 outline-primary-grey hover:outline-primary-grey_light hover:cursor-pointer"
+            className="w-[30%] m-1 min-w-[150px] flex items-center min-h-[220px] justify-center h-full relative py-4  bg-primary-blue_light_2 rounded-md outline-dashed  outline-1 outline-offset-1 outline-primary-grey hover:outline-primary-grey_light hover:cursor-pointer"
           >
             <i className="fa fa-plus mr-2" aria-hidden="true" />
             <span>New Address</span>

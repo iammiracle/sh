@@ -1,6 +1,8 @@
 """
 User creation, update and self-deletion mutations.
 """
+from typing import cast
+
 from django.db import connection, transaction
 from django.db.models.deletion import ProtectedError
 from django_tenants.utils import get_public_schema_name
@@ -26,7 +28,7 @@ class CreateUser(BaseSerializerMutation):
     @classmethod
     @transaction.atomic
     def perform_mutate(cls, serializer, info):
-        obj: User = serializer.save()
+        obj = cast(User, serializer.save())
 
         kwargs = {
             f: field.to_representation(obj)
