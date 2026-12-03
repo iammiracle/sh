@@ -14,7 +14,6 @@
     "dev:marketing": "pnpm --filter @sh/marketing dev",
     "build": "pnpm -r build",
     "lint": "pnpm -r --if-present lint",
-    "smoke": "bash scripts/smoke.sh",
     "backup": "bash scripts/backup.sh",
     "restore": "bash scripts/restore.sh"
   }

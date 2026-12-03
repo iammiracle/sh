@@ -54,7 +54,7 @@ SellHustle let a merchant sign up, create a store on their own subdomain, list p
 .
 ├── apps/               # everything that gets deployed, one folder per service
 ├── docs/               # architecture notes and Architecture Decision Records (ADRs)
-├── scripts/            # smoke checks and operational helpers
+├── scripts/            # backup and restore helpers
 ├── docker-compose.yml  # the whole stack: every app, plus PostgreSQL and Redis
 ├── CHANGELOG.md        # dated releases (CalVer, Keep a Changelog)
 └── README.md
@@ -173,7 +173,6 @@ docker compose logs -f api worker     # follow the logs
 docker compose logs migrate           # what the last migration run did
 docker compose down                   # stop; data is kept
 docker compose down -v                # stop and delete the database (fresh start)
-pnpm smoke                            # health-check every running service
 pnpm backup                           # dump every schema to backups/
 ```
 
