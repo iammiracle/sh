@@ -2,7 +2,7 @@
 #   docker build -f apps/backoffice/Dockerfile -t sh-backoffice .
 
 ### DEPENDENCIES ###
-FROM node:24-alpine AS deps
+FROM node:25-alpine AS deps
 
 WORKDIR /sh
 
@@ -36,7 +36,7 @@ RUN pnpm --filter @sh/backoffice build
 
 ### RUNTIME ###
 # Renders pages on the server, so it needs Node (auth and marketing don't).
-FROM node:24-alpine AS runtime
+FROM node:25-alpine AS runtime
 
 WORKDIR /sh
 
