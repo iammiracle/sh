@@ -1,36 +1,18 @@
-import Table, { ColumnsType } from 'antd/lib/table'
-import Router from 'next/router'
+import Table from 'antd/lib/table'
 import Header from './Header'
 
-import Image from 'next/image'
-import { Dropdown } from 'antd'
 import { useEffect, useState } from 'react'
 import TableRender from '@/components/Common/Tables/TableRender'
-import dayjs from 'dayjs'
-import relativeTime from 'dayjs/plugin/relativeTime'
-dayjs.extend(relativeTime)
+import { getCustomerColumns } from './customerColumns'
+import type { CustomerDataType } from './customerList.types'
 
-interface DataType {
-  id: number | string
-  uuid: string
-
-  fullName: string
-  firstName: string
-  lastName: string
-  email: string
-  country: string
-  phone: string | number
-  lastOrder: string
-
-  price: number
-}
 interface CustomersListProps {
-  customers: DataType[]
+  customers: CustomerDataType[]
   handleDelete: (uuid: string) => void
 }
 
 const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
-  const [dataSource, setDataSource] = useState<DataType[]>([])
+  const [dataSource, setDataSource] = useState<CustomerDataType[]>([])
   useEffect(() => {
     setDataSource(customers || [])
   }, [customers])
@@ -41,228 +23,13 @@ const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
       <TableRender
         title="All Customers"
         render={({ rowSelection, selectedRowKeys, setSelectedRowKeys }) => {
-          const columns: ColumnsType<DataType> = [
-            {
-              title: 'Customer Name',
-              dataIndex: 'fullName',
-              width: 200,
-              render: (fullName, record) => {
-                return (
-                  <>
-                    <div className="cm__table__info">
-                      <div className="cm__table__name">
-                        {record.firstName?.substring(0, 1)}
-                        {record.lastName?.substring(0, 1)}
-                      </div>
-                      <div>
-                        <button
-                          type="button"
-                          className="font-base text-primary-blue_dark_1 ml-3"
-                          style={{
-                            fontWeight: 400
-                          }}
-                          onClick={() =>
-                            Router.push(
-                              '/customer/details?uuid=' +
-                                encodeURIComponent(record.uuid)
-                            )
-                          }
-                        >
-                          {fullName}
-                        </button>
-                        <span
-                          className="text-secondary font-xs ml-3 -mt-[3px] block"
-                          style={{
-                            fontSize: '11.5px',
-                            textTransform: 'lowercase'
-                          }}
-                        >
-                          {record.email}
-                        </span>
-                      </div>
-                    </div>
-                  </>
-                )
-              }
-            },
-            {
-              title: 'Country',
-              dataIndex: 'country',
-              width: 150,
-              render: (country) => {
-                return (
-                  <span className="text-secondary font-base ml-1 capitalize">
-                    {country}
-                  </span>
-                )
-              }
-            },
-            {
-              title: 'Phone',
-              dataIndex: 'phone',
-              width: 150,
-              render: (phone) => {
-                return (
-                  <span className="text-secondary font-base ml-1">{phone}</span>
-                )
-              }
-            },
-            {
-              title: 'Spent',
-              dataIndex: 'price',
-              width: 135,
-              render: (price) => {
-                return (
-                  <>
-                    <span
-                      className="font-xs text-primary-blue_dark_1"
-                      style={{
-                        fontWeight: 500
-                      }}
-                    >
-                      ₦ {price}
-                    </span>
-                  </>
-                )
-              }
-            },
-            {
-              title: 'Last Order',
-              dataIndex: 'lastOrder',
-              width: 135,
-              render: (lastOrder: string) => {
-                return (
-                  <>
-                    <div className="flex items-center">
-                      <span className="text-secondary font-base ml-1">
-                        {lastOrder !== 'Unknown'
-                          ? dayjs(lastOrder).fromNow().toString()
-                          : 'Unknown'}
-                      </span>
-                    </div>
-                  </>
-                )
-              }
-            },
-            {
-              title: (
-                <Dropdown
-                  trigger={['click']}
-                  popupRender={() =>
-                    <>
-                      <div className="cm__table__dropdown" key="dropdown">
-                        <button className="cm__table__dropdown__item">
-                          <Image
-                            src="/store/static-assets/icons/mail-dark.png"
-                            alt="Send Email"
-                            height={16}
-                            width={16}
-                            style={{ objectFit: 'contain' }}
-                          />
-                          <span className="ml-2">Send email to all</span>
-                        </button>
-                        <button
-                          className="cm__table__dropdown__item"
-                          onClick={() => {
-                            if (selectedRowKeys.length > 0) {
-                              const newData = dataSource.filter(
-                                (item) =>
-                                  selectedRowKeys.includes(item.id) === false
-                              )
-                              setDataSource(newData)
-                              setSelectedRowKeys([])
-                            }
-                          }}
-                        >
-                          <Image
-                            src="/store/static-assets/icons/remove.png"
-                            alt="Remove"
-                            height={16}
-                            width={16}
-                            style={{ objectFit: 'contain' }}
-                          />
-                          <span className="ml-2">Remove Selected</span>
-                        </button>
-                      </div>
-                    </>
-                  }
-                  placement="bottom"
-                >
-                  <div className="flex relative items-center">
-                    <div className="mb-1 relative  -right-[35px]">
-                      <button className="text-secondary ">
-                        <i className="fa fa-ellipsis-h" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </div>
-                </Dropdown>
-              ),
-              key: 'operation',
-              width: 98,
-              className: 'cm__table__action',
-              render: (_, record) => {
-                return (
-                  <div className="text-center ">
-                    <Dropdown
-                      trigger={['click']}
-                      popupRender={() =>
-                        <>
-                          <div className="cm__table__dropdown" key="dropdown">
-                            <button
-                              className="cm__table__dropdown__item"
-                              onClick={() => handleDelete(record.uuid)}
-                            >
-                              <Image
-                                src="/store/static-assets/icons/remove.png"
-                                alt="Delete"
-                                height={16}
-                                width={16}
-                                style={{ objectFit: 'contain' }}
-                              />
-                              <span className="ml-2">Remove Selected</span>
-                            </button>
-                            <button className="cm__table__dropdown__item">
-                              <Image
-                                src="/store/static-assets/icons/mail-dark.png"
-                                alt="Mail"
-                                height={16}
-                                width={16}
-                                style={{ objectFit: 'contain' }}
-                              />
-                              <span className="ml-2">Send email to all</span>
-                            </button>
-                          </div>
-                        </>
-                      }
-                      placement="bottom"
-                    >
-                      <div className="flex relative items-center">
-                        <div className="cm__table__action__icons cm__table__action__icons__mail">
-                          <div className="mr-5">
-                            <Image
-                              src="/store/static-assets/icons/mail.png"
-                              alt="Mail"
-                              height={16}
-                              width={16}
-                              style={{ objectFit: 'contain' }}
-                            />
-                          </div>
-                        </div>
-                        <div className="mb-1 relative  -right-[35px]">
-                          <button className="text-secondary ">
-                            <i
-                              className="fa fa-ellipsis-h"
-                              aria-hidden="true"
-                            />
-                          </button>
-                        </div>
-                      </div>
-                    </Dropdown>
-                  </div>
-                )
-              }
-            }
-          ]
+          const columns = getCustomerColumns({
+            dataSource,
+            setDataSource,
+            selectedRowKeys,
+            setSelectedRowKeys,
+            handleDelete
+          })
 
           return (
             <Table

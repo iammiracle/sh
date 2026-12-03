@@ -1,30 +1,15 @@
 import Image from 'next/image'
 import { Timeline } from 'antd'
+import TimelineStepContent from './TimelineStep'
+import { Status, type OrderTimeLineProps } from './OrderTimeline.status'
 
-export const Status = {
-  PACKED: 3,
-  SHIPPED: 4,
-  DELIVERED: 5,
-  CONFIRMED: 1,
-  DRAFT: 0,
-  CANCELED: -1,
-  RETURNED: -2
-}
+export { Status } from './OrderTimeline.status'
+export type { OrderStatus } from './OrderTimeline.status'
 
-interface OrderTimeLine {
-  orderStatus:
-    | 'PACKED'
-    | 'SHIPPED'
-    | 'DELIVERED'
-    | 'CONFIRMED'
-    | 'DRAFT'
-    | 'CANCELED'
-    | 'RETURNED'
-
-  handleUpdateOrder: (status: string) => void
-}
-
-const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
+const OrderTimeline = ({
+  orderStatus,
+  handleUpdateOrder
+}: OrderTimeLineProps) => {
   const status: number = Status[orderStatus]
 
   return (
@@ -48,33 +33,11 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
             </>
           }
         >
-          <div className="ml-4 relative -top-2 flex items-center  h-11">
-            <div className="flex items-center    ">
-              <h4 className="font-base text-primary-blue_dark_1 ">
-                Order Placed
-              </h4>
-              {/* <p className="font-xs mt-1">25 July 2022</p> */}
-            </div>
-            <div className="ml-3 pt-1">
-              {status >= Status.DRAFT ? (
-                <Image
-                  src="/store/static-assets/icons/check-light.png"
-                  alt="Placed"
-                  height={16}
-                  width={16}
-                  style={{ objectFit: 'contain' }}
-                />
-              ) : (
-                <Image
-                  src="/store/static-assets/icons/check-dark.png"
-                  alt="Placed"
-                  height={16}
-                  width={16}
-                  style={{ objectFit: 'contain' }}
-                />
-              )}
-            </div>
-          </div>
+          <TimelineStepContent
+            title="Order Placed"
+            passed={status >= Status.DRAFT}
+            checkAlt="Placed"
+          />
         </Timeline.Item>
         <br />
         <Timeline.Item
@@ -112,33 +75,11 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
             </>
           }
         >
-          <div className="ml-4 relative -top-2 flex items-center  h-11">
-            <div className="flex items-center    ">
-              <h4 className="font-base text-primary-blue_dark_1  ">
-                Order Confirmed
-              </h4>
-              {/* <p className="font-xs mt-1">25 July 2022</p> */}
-            </div>
-            <div className="ml-3 pt-1">
-              {status > Status.DRAFT ? (
-                <Image
-                  src="/store/static-assets/icons/check-light.png"
-                  alt="Placed"
-                  height={16}
-                  width={16}
-                  style={{ objectFit: 'contain' }}
-                />
-              ) : (
-                <Image
-                  src="/store/static-assets/icons/check-dark.png"
-                  alt="Placed"
-                  height={16}
-                  width={16}
-                  style={{ objectFit: 'contain' }}
-                />
-              )}
-            </div>
-          </div>
+          <TimelineStepContent
+            title="Order Confirmed"
+            passed={status > Status.DRAFT}
+            checkAlt="Placed"
+          />
         </Timeline.Item>
         <br />
         <Timeline.Item
@@ -164,43 +105,17 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
             </>
           }
         >
-          <div className="ml-4 relative -top-2 flex items-center  h-11">
-            <div className="flex items-center    ">
-              <h4 className="font-base text-primary-blue_dark_1">
-                Order Packed
-              </h4>
-              {/* <p className="font-xs mt-1">28 July 2022</p> */}
-            </div>
-            <div className="ml-3 pt-1">
-              {status > Status.CONFIRMED ? (
-                <Image
-                  src="/store/static-assets/icons/check-light.png"
-                  alt="Packed"
-                  height={16}
-                  width={16}
-                  style={{ objectFit: 'contain' }}
-                />
-              ) : (
-                <div
-                  className="hover:cursor-pointer"
-                  onClick={() => {
-                    if (status < Status.CONFIRMED) {
-                      return
-                    }
-                    handleUpdateOrder('packed')
-                  }}
-                >
-                  <Image
-                    src="/store/static-assets/icons/check-dark.png"
-                    alt="Packed"
-                    height={16}
-                    width={16}
-                    style={{ objectFit: 'contain' }}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
+          <TimelineStepContent
+            title="Order Packed"
+            passed={status > Status.CONFIRMED}
+            checkAlt="Packed"
+            onActivate={() => {
+              if (status < Status.CONFIRMED) {
+                return
+              }
+              handleUpdateOrder('packed')
+            }}
+          />
         </Timeline.Item>
         <br />
         <Timeline.Item
@@ -226,41 +141,17 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
             </>
           }
         >
-          <div className="ml-4 relative -top-2 flex items-center  h-11">
-            <div className="flex items-center    ">
-              <h4 className="font-base text-primary-blue_dark_1">Shipped</h4>
-              {/* <p className="font-xs mt-1">30 July 2022</p> */}
-            </div>
-            <div className="ml-3 pt-1">
-              {status > Status.PACKED ? (
-                <Image
-                  src="/store/static-assets/icons/check-light.png"
-                  alt="Shipped"
-                  height={16}
-                  width={16}
-                  style={{ objectFit: 'contain' }}
-                />
-              ) : (
-                <div
-                  className="hover:cursor-pointer"
-                  onClick={() => {
-                    if (status < Status.PACKED) {
-                      return
-                    }
-                    handleUpdateOrder('shipped')
-                  }}
-                >
-                  <Image
-                    src="/store/static-assets/icons/check-dark.png"
-                    alt="Shipped"
-                    height={16}
-                    width={16}
-                    style={{ objectFit: 'contain' }}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
+          <TimelineStepContent
+            title="Shipped"
+            passed={status > Status.PACKED}
+            checkAlt="Shipped"
+            onActivate={() => {
+              if (status < Status.PACKED) {
+                return
+              }
+              handleUpdateOrder('shipped')
+            }}
+          />
         </Timeline.Item>
         <br />
         <Timeline.Item
@@ -286,42 +177,18 @@ const OrderTimeline = ({ orderStatus, handleUpdateOrder }: OrderTimeLine) => {
             </>
           }
         >
-          <div className="ml-4 relative -top-2 flex items-center  h-11">
-            <div className="flex items-center    ">
-              <h4 className="font-base text-primary-blue_dark_1">Delivered</h4>
-              {/* <p className="font-xs mt-1">31 July 2022</p> */}
-            </div>
-            <div className="ml-3 pt-1">
-              {status > Status.SHIPPED ? (
-                <Image
-                  src="/store/static-assets/icons/check-light.png"
-                  alt="Delivered"
-                  height={16}
-                  width={16}
-                  style={{ objectFit: 'contain' }}
-                />
-              ) : (
-                <div
-                  className="hover:cursor-pointer"
-                  onClick={() => {
-                    if (status < Status.SHIPPED) {
-                      return
-                    }
+          <TimelineStepContent
+            title="Delivered"
+            passed={status > Status.SHIPPED}
+            checkAlt="Delivered"
+            onActivate={() => {
+              if (status < Status.SHIPPED) {
+                return
+              }
 
-                    handleUpdateOrder('delivered')
-                  }}
-                >
-                  <Image
-                    src="/store/static-assets/icons/check-dark.png"
-                    alt="Delivered"
-                    height={16}
-                    width={16}
-                    style={{ objectFit: 'contain' }}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
+              handleUpdateOrder('delivered')
+            }}
+          />
         </Timeline.Item>
       </Timeline>
     </div>

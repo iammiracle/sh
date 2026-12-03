@@ -65,7 +65,7 @@ proxy, set `TRUST_X_FORWARDED_FOR=True` so limits key on the client address.
 ## GraphQL schema
 
 `apps/api/schema.graphql` is the committed SDL snapshot used by the frontend codegen and by the
-contract test in `shbackend/tests.py`. Regenerate it after changing a GraphQL type:
+contract test in `shbackend/tests/`. Regenerate it after changing a GraphQL type:
 
 ```bash
 make schema

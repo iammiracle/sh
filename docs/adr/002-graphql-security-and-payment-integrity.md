@@ -51,5 +51,5 @@ A security audit of the revived 2022 Django + Graphene codebase uncovered five *
 
 ## 3. Verification
 Automated regression coverage:
-- `apps/api/shbackend/tests.py`: schema allowlist assertions, Flutterwave underpayment/`tx_ref` rejection, webhook signature enforcement, `Store.owner` `PROTECT`/`auto_drop_schema=False`, and a contract test that validates every frontend `.gql` document against the live GraphQL schema.
+- `apps/api/shbackend/tests/`: schema allowlist assertions, Flutterwave underpayment/`tx_ref` rejection, webhook signature enforcement, `Store.owner` `PROTECT`/`auto_drop_schema=False`, and a contract test that validates every frontend `.gql` document against the live GraphQL schema.
 - `apps/api/order/tests.py`: tenant-schema tests proving that server pricing wins over a forged client `unit_price`, the store currency wins over a client `currency`, shipping is included in the total, and products without a price or with a mismatched currency are rejected.

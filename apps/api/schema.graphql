@@ -1453,8 +1453,8 @@ type ProductGraphqlType {
   stock: Int!
   tags: [TagType!]!
   uuid: UUID!
-  collections: [CollectionType!]!
   variants: [ProductVariantType!]!
+  collections: [CollectionType!]!
   media: [ProductMediaGraphql!]!
   qtyOnHand: Float
   averageRate: Float
@@ -2186,7 +2186,7 @@ type Mutation {
   deleteCustomer(uuid: UUID!): DeleteCustomer
   tokenAuth(email: String!, password: String!): CustomJSONWebToken
   verifyToken(token: String): Verify
-  refreshToken(refreshToken: String): CustomRefresh
+  refreshToken(refreshToken: String): Refresh
 
   """
   Exchange a short-lived, single-use authCode for HttpOnly browser cookies.
@@ -3219,7 +3219,7 @@ type Verify {
   payload: GenericScalar!
 }
 
-type CustomRefresh {
+type Refresh {
   payload: GenericScalar!
   refreshExpiresIn: Int!
 }

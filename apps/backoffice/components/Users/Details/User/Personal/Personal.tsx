@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import Image from 'next/image'
 import PersonalModal from './PersonalModal'
+import PersonalBasicInfo from './PersonalBasicInfo'
+import PersonalPreferences from './PersonalPreferences'
+import { PersonalUserData } from './personal.types'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks/hooks'
 import getLanguagesTimezonesCountries from '@/utils/timezonesCountriesLanguages'
 import { handleUserModal } from '@/redux/users/users.reducer'
@@ -9,20 +11,7 @@ interface PersonalProps {
   handleUpdate: () => void
   handleCancel: () => void
   loading: boolean
-  userData: {
-    firstName: string
-    lastName: string
-    email: string
-
-    phoneNumber: string
-    country: string
-    language: string
-    displayName: string
-    timezone: string
-    state: string
-    street: string
-    city: string
-  }
+  userData: PersonalUserData
 }
 const Personal = ({
   handleCancel,
@@ -62,6 +51,11 @@ const Personal = ({
       setFormattedCountry(countries[index]?.name || country)
     }
   }, [userData.country])
+
+  const handleEdit = () => {
+    dispatch(handleUserModal(true))
+  }
+
   return (
     <>
       <PersonalModal
@@ -89,168 +83,16 @@ const Personal = ({
         </div>
 
         <div className="user__personal__content mt-6">
-          <header className="flex items-center justify-between">
-            <h6
-              className="font-xs"
-              style={{
-                fontSize: '11.6px',
-                color: '#848B95'
-              }}
-            >
-              BASIC INFO
-            </h6>
-            <div className="user__personal__icon">
-              <button
-                onClick={() => {
-                  dispatch(handleUserModal(true))
-                }}
-              >
-                <Image
-                  src="/store/static-assets/icons/pen.png"
-                  alt="Edit User"
-                  height={14}
-                  width={14}
-                />
-              </button>
-            </div>
-          </header>
-
-          <div className="user__personal__body mt-6 pl-4">
-            <div className="user__personal__item">
-              <h6 className="font-xs">Full Name</h6>
-              <h5
-                className="font-base"
-                style={{
-                  color: '#414141'
-                }}
-              >
-                {userData.firstName + ' ' + userData.lastName}
-              </h5>
-            </div>
-            <div className="user__personal__item">
-              <h6>Display Name</h6>
-              <h5
-                className="font-base"
-                style={{
-                  color: '#414141'
-                }}
-              >
-                {userData.displayName}
-              </h5>
-            </div>
-            <div className="user__personal__item">
-              <h6>Email</h6>
-              <h5
-                className="font-base"
-                style={{
-                  color: '#414141'
-                }}
-              >
-                {userData.email}
-              </h5>
-            </div>
-            <div className="user__personal__item">
-              <h6>Phone Number</h6>
-              <h5
-                className="font-base"
-                style={{
-                  color: '#414141'
-                }}
-              >
-                {userData.phoneNumber}
-              </h5>
-            </div>
-            {/* Temporarily disable dob */}
-            {/* <div className="user__personal__item">
-              <h6>Date of Birth</h6>
-              <h5
-                className="font-base"
-                style={{
-                  color: '#414141'
-                }}
-              >
-                {userData.dob}
-              </h5>
-            </div> */}
-            <div className="user__personal__item">
-              <h6>Address</h6>
-              <h5
-                className="font-base"
-                style={{
-                  color: '#414141'
-                }}
-              >
-                {userData.street +
-                  ' ' +
-                  ' ' +
-                  userData.state +
-                  (formattedCountry && ', ') +
-                  formattedCountry}
-              </h5>
-            </div>
-          </div>
-
-          <header className="flex items-center justify-between mt-10">
-            <h6
-              className="font-xs"
-              style={{
-                fontSize: '11.6px',
-                color: '#848B95'
-              }}
-            >
-              PREFERENCES
-            </h6>
-            <div className="user__personal__icon">
-              <button
-                onClick={() => {
-                  dispatch(handleUserModal(true))
-                }}
-              >
-                <Image
-                  src="/store/static-assets/icons/pen.png"
-                  alt="Edit User"
-                  height={14}
-                  width={14}
-                />
-              </button>
-            </div>
-          </header>
-
-          <div className="user__personal__body mt-6 pl-4">
-            <div className="user__personal__item">
-              <h6 className="font-xs">Language</h6>
-              <h5
-                className="font-base"
-                style={{
-                  color: '#414141'
-                }}
-              >
-                {language}
-              </h5>
-            </div>
-            <div className="user__personal__item">
-              <h6 className="font-xs">Date Format</h6>
-              <h5
-                className="font-base"
-                style={{
-                  color: '#414141'
-                }}
-              >
-                MM,DD,YYYY
-              </h5>
-            </div>
-            <div className="user__personal__item">
-              <h6 className="font-xs">Timezone</h6>
-              <h5
-                className="font-base"
-                style={{
-                  color: '#414141'
-                }}
-              >
-                {userData.timezone}
-              </h5>
-            </div>
-          </div>
+          <PersonalBasicInfo
+            userData={userData}
+            formattedCountry={formattedCountry}
+            onEdit={handleEdit}
+          />
+          <PersonalPreferences
+            userData={userData}
+            language={language}
+            onEdit={handleEdit}
+          />
         </div>
       </div>
     </>

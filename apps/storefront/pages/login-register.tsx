@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 import type { GetServerSideProps } from 'next'
 import { FormEvent, useState } from 'react'
+import AuthFormPanel from '@/components/auth/AuthFormPanel'
+import type { AuthMode } from '@/components/auth/AuthFormPanel'
 import { StoreHead } from '@/components/Layout'
 import {
   useLoginMutation,
@@ -9,15 +11,12 @@ import {
   useSessionQuery
 } from '@/graphql/shbackend/gen/schema'
 import client from '@/lib/apollo'
+import { errorText, safeNextPath } from '@/lib/auth'
 import { CoreProps, coreProps } from '@/lib/server'
-
-const errorText = (
-  errors: Array<{ messages?: string | null } | null> | null | undefined
-) => errors?.map((error) => error?.messages).find(Boolean) || ''
 
 export default function LoginRegisterPage({ store }: CoreProps) {
   const router = useRouter()
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [mode, setMode] = useState<AuthMode>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [firstName, setFirstName] = useState('')
@@ -30,12 +29,7 @@ export default function LoginRegisterPage({ store }: CoreProps) {
     errorPolicy: 'ignore'
   })
 
-  const next =
-    typeof router.query.next === 'string' &&
-    router.query.next.startsWith('/') &&
-    !router.query.next.startsWith('//')
-      ? router.query.next
-      : '/account'
+  const next = safeNextPath(router.query.next)
 
   const [login, { loading: loggingIn }] = useLoginMutation()
   const [register, { loading: registering }] = useRegisterMutation()
@@ -100,145 +94,27 @@ export default function LoginRegisterPage({ store }: CoreProps) {
               </Link>
             </div>
           ) : (
-            <div className="panel">
-              <div className="tabs" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === 'login'}
-                  onClick={() => {
-                    setMode('login')
-                    setError('')
-                  }}
-                >
-                  Sign in
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === 'register'}
-                  onClick={() => {
-                    setMode('register')
-                    setError('')
-                  }}
-                >
-                  Create account
-                </button>
-              </div>
-
-              {error ? <div className="alert">{error}</div> : null}
-
-              <form onSubmit={submit} className="stack">
-                {mode === 'register' ? (
-                  <div className="form-grid">
-                    <div className="field">
-                      <label htmlFor="firstName">First name</label>
-                      <input
-                        id="firstName"
-                        className="input"
-                        value={firstName}
-                        autoComplete="given-name"
-                        required
-                        onChange={(event) => setFirstName(event.target.value)}
-                      />
-                    </div>
-                    <div className="field">
-                      <label htmlFor="lastName">Last name</label>
-                      <input
-                        id="lastName"
-                        className="input"
-                        value={lastName}
-                        autoComplete="family-name"
-                        required
-                        onChange={(event) => setLastName(event.target.value)}
-                      />
-                    </div>
-                    <div className="field field-full">
-                      <label htmlFor="phone">Phone number</label>
-                      <input
-                        id="phone"
-                        className="input"
-                        type="tel"
-                        value={phone}
-                        autoComplete="tel"
-                        required
-                        onChange={(event) => setPhone(event.target.value)}
-                      />
-                    </div>
-                  </div>
-                ) : null}
-
-                <div className="field">
-                  <label htmlFor="email">Email</label>
-                  <input
-                    id="email"
-                    className="input"
-                    type="email"
-                    value={email}
-                    autoComplete="email"
-                    required
-                    onChange={(event) => setEmail(event.target.value)}
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor="password">Password</label>
-                  <input
-                    id="password"
-                    className="input"
-                    type="password"
-                    value={password}
-                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                    required
-                    minLength={8}
-                    onChange={(event) => setPassword(event.target.value)}
-                  />
-                </div>
-                {mode === 'login' ? (
-                  <p className="muted" style={{ textAlign: 'right' }}>
-                    <Link href="/forgot-password">Forgot your password?</Link>
-                  </p>
-                ) : null}
-
-                <button
-                  type="submit"
-                  className="button"
-                  style={{ width: '100%' }}
-                  disabled={loggingIn || registering}
-                >
-                  {loggingIn || registering
-                    ? 'Please wait…'
-                    : mode === 'login'
-                      ? 'Sign in'
-                      : 'Create account'}
-                </button>
-              </form>
-
-              <p className="muted text-center" style={{ margin: '1rem 0 0', fontSize: '0.85rem' }}>
-                {mode === 'login' ? (
-                  <>
-                    New here?{' '}
-                    <button
-                      type="button"
-                      className="button-ghost"
-                      onClick={() => setMode('register')}
-                    >
-                      Create an account
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    Already have an account?{' '}
-                    <button
-                      type="button"
-                      className="button-ghost"
-                      onClick={() => setMode('login')}
-                    >
-                      Sign in
-                    </button>
-                  </>
-                )}
-              </p>
-            </div>
+            <AuthFormPanel
+              mode={mode}
+              email={email}
+              password={password}
+              firstName={firstName}
+              lastName={lastName}
+              phone={phone}
+              error={error}
+              submitting={loggingIn || registering}
+              onTabChange={(nextMode) => {
+                setMode(nextMode)
+                setError('')
+              }}
+              onModeChange={setMode}
+              onSubmit={submit}
+              onEmailChange={setEmail}
+              onPasswordChange={setPassword}
+              onFirstNameChange={setFirstName}
+              onLastNameChange={setLastName}
+              onPhoneChange={setPhone}
+            />
           )}
         </div>
       </section>
