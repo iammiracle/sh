@@ -58,12 +58,12 @@ address_generator_update = MutationGenerator(
 UpdateAddress = generate_update_mutation(
     'UpdateAddress',
     address_generator_update,
-    classmethod(object_validation),
+    object_validation,
 )
 
 
 DeleteAddress = generate_delete_mutation(
     mutation_name='DeleteAddress',
     mutation_generator=address_generator_update,
-    object_validation=classmethod(object_validation),
+    object_validation=object_validation,
 )

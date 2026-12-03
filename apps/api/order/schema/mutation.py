@@ -79,13 +79,13 @@ CreateOrder = generate_create_mutation(
 UpdateOrder = generate_update_mutation(
     "UpdateOrder",
     order_write_generator,
-    object_validation=classmethod(order_object_validation),
+    object_validation=order_object_validation,
 )
 
 DeleteOrder = generate_delete_mutation(
     "DeleteOrder",
     mutation_generator=order_write_generator,
-    object_validation=classmethod(order_object_validation),
+    object_validation=order_object_validation,
 )
 
 
@@ -117,13 +117,13 @@ CreateOrderLine = generate_create_mutation(
 UpdateOrderLine = generate_update_mutation(
     "UpdateOrderLine",
     order_line_write_generator,
-    object_validation=classmethod(order_line_object_validation),
+    object_validation=order_line_object_validation,
 )
 
 DeleteOrderLine = generate_delete_mutation(
     "DeleteOrderLine",
     mutation_generator=order_line_write_generator,
-    object_validation=classmethod(order_line_object_validation),
+    object_validation=order_line_object_validation,
 )
 
 

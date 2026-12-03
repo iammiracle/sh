@@ -58,13 +58,13 @@ CreatePayment = generate_create_mutation(
 UpdatePayment = generate_update_mutation(
     "UpdatePayment",
     payment_admin_generator,
-    classmethod(merchant_only_validation),
+    merchant_only_validation,
 )
 
 DeletePayment = generate_delete_mutation(
     "DeletePayment",
     payment_admin_generator,
-    object_validation=classmethod(merchant_only_validation),
+    object_validation=merchant_only_validation,
 )
 
 
@@ -95,13 +95,13 @@ CreatePayout = generate_create_mutation(
 UpdatePayout = generate_update_mutation(
     "UpdatePayout",
     payout_generator,
-    classmethod(merchant_only_validation),
+    merchant_only_validation,
 )
 
 DeletePayout = generate_delete_mutation(
     "DeletePayout",
     payout_generator,
-    object_validation=classmethod(merchant_only_validation),
+    object_validation=merchant_only_validation,
 )
 
 
