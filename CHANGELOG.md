@@ -29,6 +29,8 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **onboarding:** the cross-subdomain SSO exchange code now travels in the URL fragment (`/store/auth#<code>`) instead of the path, so nginx and reverse-proxy access logs never receive it. The backoffice route is `/store/auth` and reads the fragment.
 
 ### Changed
+- **compose:** every container rotates its logs (10 MB × 3); app containers run with `no-new-privileges`, `api` and `worker` use `init`, the worker has a Celery healthcheck and 30 seconds to finish tasks on shutdown.
+- **ops:** `scripts/backup.sh` / `scripts/restore.sh` (also `pnpm backup`) dump and restore every tenant schema through the `db` container; restore is destructive and requires `--yes`.
 - **ci:** pull requests now build every image without publishing it and run `next build` for each Next.js app, so Dockerfile, config and prerender failures are caught before merge. Workflows cancel superseded runs and have job timeouts.
 - **storefront:** redesigned the home page around a full-bleed retail hero, a left masthead with centered search, image-led category tiles, a new-arrivals grid, an editorial brand block, a compact favourites list and a dark footer. The previous split-panel hero was removed.
 - **ci:** images are published to GitHub Container Registry (`ghcr.io/iammiracle/...`) instead of Docker Hub. The build workflow authenticates with the built-in `GITHUB_TOKEN` and `packages: write`, so there is no registry token to store or rotate. New packages are private by default; make them public to allow anonymous `docker compose pull`.

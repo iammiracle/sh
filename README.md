@@ -174,7 +174,25 @@ docker compose logs migrate           # what the last migration run did
 docker compose down                   # stop; data is kept
 docker compose down -v                # stop and delete the database (fresh start)
 pnpm smoke                            # health-check every running service
+pnpm backup                           # dump every schema to backups/
 ```
+
+Each container rotates its logs (10 MB per file, 3 files). App containers run
+with `no-new-privileges`; `api` and `worker` use `init` to reap child processes,
+and the worker gets 30 seconds to finish in-flight tasks on shutdown.
+
+### Backups
+
+`scripts/backup.sh` runs `pg_dump` inside the `db` container, so the host needs
+no PostgreSQL client. Every tenant schema goes into one custom-format dump:
+
+```bash
+pnpm backup                                              # backups/sellhustle-<timestamp>.dump
+bash scripts/restore.sh backups/sellhustle-<timestamp>.dump --yes
+```
+
+Restore stops `api` and `worker`, drops and recreates the database, restores the
+dump, then starts them again. It destroys current data and requires `--yes`.
 
 If you already have a `sh-pg-data` volume from before the migration squash,
 `migrate` can fail with `InconsistentMigrationHistory`. Use a fresh volume

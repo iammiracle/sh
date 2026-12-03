@@ -42,6 +42,7 @@ coverage/
 
 # --- Local data (never in version control) ----------------------------------
 # Postgres is the real database; uploads go to object storage later.
+backups/
 *.sqlite3
 *.sqlite3-journal
 media/
