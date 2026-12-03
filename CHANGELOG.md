@@ -12,6 +12,8 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **ci:** Dependabot covers GitHub Actions, the pnpm workspace, `uv` and Docker images; CodeQL analyzes Python and TypeScript on push, pull request and a weekly schedule; and a scheduled `security` workflow runs `pnpm audit` and `pip-audit` against the lockfiles. `SECURITY.md` documents private vulnerability reporting.
 
 ### Security
+- **api:** `requestResetPassword` always reports success, so it cannot be used to enumerate registered addresses.
+- **auth:** password reset and email verification use single-use tokens in URL fragments on static pages instead of dynamic server paths.
 - **web:** browser authentication now uses host-only HttpOnly cookies for both access and refresh tokens. Tokens are never returned in GraphQL JSON or stored in browser storage; the onboarding, backoffice and storefront clients authenticate with `credentials: include`. The auth-code handoff remains for moving between the onboarding origin and each store origin.
 - **api:** cookie-authenticated GraphQL mutations require an allowed `Origin` (the API's own origin, or `COOKIE_AUTH_TRUSTED_ORIGINS`, which defaults to the onboarding app); missing/foreign origins get `403`. A request header cannot bypass the check, logout clears both cookies, revokes the database-backed refresh token and records the current access token in the cache until it expires; browser access tokens now last 15 minutes instead of 500.
 - **deps:** removed the unused Swiper package from the backoffice (`GHSA-hmx5-qpq5-p643`); `pnpm audit --prod` and `pip-audit --local` report no known vulnerabilities.
@@ -29,6 +31,10 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **onboarding:** the cross-subdomain SSO exchange code now travels in the URL fragment (`/store/auth#<code>`) instead of the path, so nginx and reverse-proxy access logs never receive it. The backoffice route is `/store/auth` and reads the fragment.
 
 ### Changed
+- **auth:** added the missing password-reset and email-verification pages, fixed the password rule, made phone verification return to sign-in, added a single-flight token refresh, and removed the duplicate landing page, Swiper carousel, template images and CDN fonts.
+- **storefront:** added forgot-password and reset-password pages and a single-flight token refresh.
+- **backoffice:** added a single-flight token refresh and fixed the favicon path.
+- **api:** `/store/auth` is proxied to the storefront, so the onboarding handoff works through the API; the stale token-in-path auth routes were removed.
 - **compose:** every container rotates its logs (10 MB × 3); app containers run with `no-new-privileges`, `api` and `worker` use `init`, the worker has a Celery healthcheck and 30 seconds to finish tasks on shutdown.
 - **ops:** `scripts/backup.sh` / `scripts/restore.sh` (also `pnpm backup`) dump and restore every tenant schema through the `db` container; restore is destructive and requires `--yes`.
 - **ci:** pull requests now build every image without publishing it and run `next build` for each Next.js app, so Dockerfile, config and prerender failures are caught before merge. Workflows cancel superseded runs and have job timeouts.
@@ -39,6 +45,7 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - ADR 003 records why identity stays a module in `apps/api` and why `apps/auth` is a static onboarding client, not a separate auth service. `apps/auth/README.md` now explains the boundary and the SSO handoff.
 
 ### Fixed
+- **api:** refresh no longer bumps `last_jwt_iat`, so two sessions cannot invalidate each other in a loop; `get_base_url` no longer truncates hosts that end in a character from `graphql/`.
 - **api:** a guest order UUID remains readable after payment, so the confirmation page shows the confirmed order instead of a "not found" state.
 - **api:** added the clean-room storefront's page routes (`/order`, `/about`, `/contact`, `/privacy`, `/terms`) to the Next.js proxy allowlist.
 - **api:** order creation set the required `OrderLine.currency` (checkout previously failed with an integrity error); order-line deletion now uses the correct `super()` and recalculates the order.

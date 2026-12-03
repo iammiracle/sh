@@ -45,6 +45,16 @@ older commits.
   are build output (`apps/api/staticfiles/`), not tracked in git, and are
   licensed under Font Awesome Free.
 
+## Other apps
+
+The 2022 import also brought assets into the other frontends. Their status:
+
+| App | Status |
+|---|---|
+| `apps/auth` | **Cleaned.** The unused dashboard slider, app-store badges, background and Twitter logo were removed, along with the duplicate landing page and the Google Fonts / Font Awesome CDN links. Only the project logo and favicon remain. |
+| `apps/marketing` | **Not audited.** `public/` contains demo photos (`about-bg.jpg`, `demo-dashboard.jpg`, `images/*`, `demo-img.png`) and the page loads Plus Jakarta Sans from Google Fonts. Confirm their licences or replace them before treating the repository as fully cleared. |
+| `apps/backoffice` | **Not audited.** `public/static-assets` (98 icons plus demo images) comes from the original 2022 admin template. The app also loads Google Fonts, Font Awesome 5 and Google Maps. Confirm the template licence permits redistribution, or replace the assets. |
+
 ## Verification
 
 The repository should contain no Evara or theme assets:
