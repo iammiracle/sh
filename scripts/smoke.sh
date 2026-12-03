@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Smoke-test a running Compose stack. It checks the public health endpoints and
-# the two Node services that are intentionally not published to the host.
+# Smoke-test a running Compose stack from the host: this exercises the
+# published ports, which the in-container healthchecks cannot prove.
 set -euo pipefail
 
 API_URL="${API_URL:-http://localhost:8000}"
@@ -14,16 +14,9 @@ check_url() {
   printf '%-14s %s\n' "$name" "$body"
 }
 
-check_body() {
-  local name="$1" body="$2"
-  printf '%-14s %s\n' "$name" "$body"
-}
-
 check_url marketing "${MARKETING_URL}/healthz"
 check_url auth "${AUTH_URL}/healthz"
 check_url api "${API_URL}/healthz"
 check_url api-ready "${API_URL}/readyz"
-check_body storefront "$(docker compose exec -T storefront wget -qO- http://127.0.0.1:3000/api/healthz)"
-check_body backoffice "$(docker compose exec -T backoffice wget -qO- http://127.0.0.1:3000/store/api/healthz)"
 
 echo "smoke: ok"
