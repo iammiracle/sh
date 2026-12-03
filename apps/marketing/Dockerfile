@@ -38,7 +38,7 @@ RUN pnpm --filter @sh/marketing build
 
 ### RUNTIME ###
 # Static files only: nginx, no Node. Runs as non-root on port 8080.
-FROM nginxinc/nginx-unprivileged:1.29-alpine AS runtime
+FROM nginxinc/nginx-unprivileged:1.31-alpine AS runtime
 
 COPY apps/marketing/nginx.conf /etc/nginx/conf.d/default.conf
 
