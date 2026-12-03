@@ -62,7 +62,7 @@ services:
         condition: service_completed_successfully
 
   db:
-    image: postgres:18
+    image: postgres:19
     restart: unless-stopped
     environment:
       # Read from ./.env; compose stops with an error if any are missing.
