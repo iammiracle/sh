@@ -142,7 +142,8 @@ class Store(TenantMixin):
 
     @admin.display(description=_("Admin link"))
     def get_admin_link(self) -> str:
-        return f"{self.get_primary_domain().url}/admin/"
+        domain = self.get_primary_domain()
+        return f"{domain.url}/admin/" if domain else ""
 
 
 class StoreMembership(models.Model):

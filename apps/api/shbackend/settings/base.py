@@ -5,13 +5,17 @@ Configured for multi-tenancy via django-tenants (one PostgreSQL schema per store
 and Twelve-Factor environment-driven configuration via django-environ.
 """
 from pathlib import Path
+from typing import Any
 
 import environ
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-env = environ.Env(
+# django-environ reads values lazily and types every accessor loosely, so the
+# keyword-argument overloads do not survive static analysis. Treat settings as
+# dynamic values and declare the concrete types where they matter.
+env: Any = environ.Env(
     DEBUG=(bool, False),
     ALLOWED_HOSTS=(list, []),
 )

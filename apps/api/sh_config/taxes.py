@@ -35,18 +35,17 @@ def zero_taxed_money(currency: str) -> TaxedMoney:
 
 def get_display_price(
     base: Union[TaxedMoney, TaxedMoneyRange], display_gross: bool = False
-) -> Money:
+) -> Union[Money, MoneyRange]:
     """Return the price amount that should be displayed based on settings."""
     # if not display_gross:
     #     display_gross = display_gross_prices()
     if isinstance(base, TaxedMoneyRange):
         if display_gross:
-            base = MoneyRange(start=base.start.gross, stop=base.stop.gross)
-        else:
-            base = MoneyRange(start=base.start.net, stop=base.stop.net)
+            return MoneyRange(start=base.start.gross, stop=base.stop.gross)
+        return MoneyRange(start=base.start.net, stop=base.stop.net)
 
     if isinstance(base, TaxedMoney):
-        base = base.gross if display_gross else base.net
+        return base.gross if display_gross else base.net
     return base
 
 

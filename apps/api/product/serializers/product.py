@@ -32,7 +32,9 @@ class ProductSerializer(serializers.ModelSerializer):
             try:
                 collection_instance = Collection.objects.get(uuid=collection)
             except Collection.DoesNotExist:
-                raise ""
+                raise serializers.ValidationError(
+                    'Unknown collection'
+                ) from None
             collections_.append(collection_instance)
         return collections_
 

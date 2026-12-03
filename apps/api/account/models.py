@@ -4,6 +4,7 @@ Global User models (SHARED_APPS — public schema only).
 Store-scoped Customer and Address models live in customer.models (TENANT_APPS).
 """
 import uuid as uuid_generator
+from typing import Any
 
 from django.conf.global_settings import LANGUAGES
 from django.contrib.auth.models import AbstractUser
@@ -27,7 +28,8 @@ class User(AbstractUser):
     (via tenant.StoreMembership) and also shop as a Customer on any Store.
     """
 
-    username = None
+    # AbstractUser assumes a `username` login field; this project uses email.
+    username: Any = None
     email = models.EmailField(_("email address"), unique=True)
     phone_number = models.CharField(
         _("phone number"),
@@ -69,7 +71,9 @@ class User(AbstractUser):
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
 
-    objects = CustomUserManager()
+    # The manager is custom (email-based), so it does not match the stub type
+    # for AbstractUser's default UserManager.
+    objects: Any = CustomUserManager()
 
     class Meta:
         verbose_name = _("user")

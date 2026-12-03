@@ -1,6 +1,8 @@
 """
 Common tupes
 """
+from typing import Any
+
 import graphene
 from graphene_django.settings import graphene_settings
 from graphene_django.utils import camelize
@@ -90,9 +92,12 @@ class CustomErrorType(graphene.ObjectType):
     field = graphene.String(required=True)
     messages = graphene.String(required=True)
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
     @classmethod
-    def from_errors(cls, errors):
-        data = (
+    def from_errors(cls, errors: Any) -> list["CustomErrorType"]:
+        data: Any = (
             camelize(errors) if graphene_settings.CAMELCASE_ERRORS else errors
         )
         return [

@@ -2,6 +2,7 @@
 Root GraphQL schema for SellHustle API.
 """
 import datetime
+from typing import Any
 
 import graphene
 import graphql_jwt
@@ -58,6 +59,9 @@ class CustomJSONWebToken(graphql_jwt.JSONWebTokenMutation):
         description="Short-lived, single-use exchange code for cross-subdomain SSO."
     )
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
     @classmethod
     def resolve(cls, root, info, **kwargs):
         return cls(
@@ -89,6 +93,9 @@ class ExchangeAuthCode(graphene.Mutation):
 
     user = graphene.Field(UserType)
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
     @classmethod
     def mutate(cls, root, info, code: str):
         user_id = consume_auth_code(code)
@@ -116,6 +123,9 @@ class Logout(graphene.Mutation):
     """Clear both HttpOnly auth cookies."""
 
     ok = graphene.Boolean(required=True)
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
 
     @classmethod
     def mutate(cls, root, info):

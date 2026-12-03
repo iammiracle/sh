@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.core.serializers.json import DjangoJSONEncoder
 from django.core.serializers.json import Serializer as JsonSerializer
 from draftjs_sanitizer import SafeJSONEncoder
@@ -9,18 +11,18 @@ MONEY_TYPE = "Money"
 
 class Serializer(JsonSerializer):
     def _init_options(self):
-        super()._init_options()
+        super()._init_options()  # pyright: ignore[reportAttributeAccessIssue]
         self.json_kwargs["cls"] = CustomJsonEncoder
 
 
 class CustomJsonEncoder(DjangoJSONEncoder):
-    def default(self, obj):
-        if isinstance(obj, Money):
-            return {"_type": MONEY_TYPE, "amount": obj.amount, "currency": obj.currency}
+    def default(self, o: Any) -> Any:
+        if isinstance(o, Money):
+            return {"_type": MONEY_TYPE, "amount": o.amount, "currency": o.currency}
         # Mirror implementation of django_measurement.MeasurementField.value_to_string
-        if isinstance(obj, Weight):
-            return "%s:%s" % (obj.value, obj.unit)
-        return super().default(obj)
+        if isinstance(o, Weight):
+            return "%s:%s" % (o.value, o.unit)
+        return super().default(o)
 
 
 class HTMLSafeJSON(SafeJSONEncoder, DjangoJSONEncoder):

@@ -1,5 +1,6 @@
 """Payment webhook tests, including tenant-schema resolution."""
 import json
+from typing import Any, cast
 from unittest.mock import patch
 
 from django.test import RequestFactory, override_settings
@@ -22,7 +23,7 @@ class FlutterwaveWebhookTests(TenantTestCase):
     def _request(self, *, include_store=True):
         meta = {"order_uuid": str(self.order.uuid)}
         if include_store:
-            meta["store_uuid"] = str(self.tenant.uuid)
+            meta["store_uuid"] = str(cast(Any, self.tenant).uuid)
         payload = {
             "event": "charge.completed",
             "data": {

@@ -2,7 +2,7 @@
 Attribute and variant serializers.
 """
 from functools import reduce
-from typing import List
+from typing import List, cast
 
 from django.db.models import Count
 from rest_framework import serializers
@@ -77,8 +77,8 @@ class ProductAttributeLineSerializer(serializers.ModelSerializer):
         old_combination_of_values = set(
             get_values_combination(instance.attribute_values.all())
         )
-        instance: ProductAttributeLine = super().update(
-            instance, validated_data
+        instance = cast(
+            ProductAttributeLine, super().update(instance, validated_data)
         )
         new_combination_of_values = set(
             get_values_combination(instance.attribute_values.all())

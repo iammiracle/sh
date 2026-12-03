@@ -1,6 +1,8 @@
 """
 Marketing mutations (public opt-in, merchant-only deletion).
 """
+from typing import cast
+
 import graphene
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_lazy as _
@@ -35,7 +37,7 @@ class CreateEmailSubscriber(BaseMutation):
             context={"request": info.context},
         )
         if serializer.is_valid():
-            subscribers: EmailSubscribers = serializer.save()
+            subscribers = cast(EmailSubscribers, serializer.save())
             return cls(ok=True, subscribers=subscribers)
         errors = CustomErrorType.from_errors(serializer.errors)
         return cls(errors=errors)
@@ -54,7 +56,9 @@ class CreateStockNotification(BaseMutation):
             context={"request": info.context},
         )
         if serializer.is_valid():
-            stock_notification: StockNotification = serializer.save()
+            stock_notification = cast(
+                StockNotification, serializer.save()
+            )
             return cls(ok=True, stock_notification=stock_notification)
         errors = CustomErrorType.from_errors(serializer.errors)
         return cls(errors=errors)

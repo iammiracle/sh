@@ -25,7 +25,7 @@ from common.mutation import (
 def generate_create_mutation(
     mutation_name: str,
     mutation_generator: MutationGenerator,
-    override_functions: dict = None,
+    override_functions: dict | None = None,
 ):
     if override_functions is None:
         override_functions = {}
@@ -62,19 +62,21 @@ def generate_create_mutation(
 def generate_update_mutation(
     mutation_name: str,
     mutation_generator: MutationGenerator,
-    object_validation: Callable = None,
+    object_validation: Callable | None = None,
 ):
     if mutation_generator.pk_field == 'uuid':
-
-        class MutationArgument:
-            uuid = graphene.UUID(required=True)
-            input = mutation_generator.input_class(required=True)
-
+        pk_arguments = {'uuid': graphene.UUID(required=True)}
     else:  # For id
+        pk_arguments = {'id': graphene.ID(required=True)}
 
-        class MutationArgument:
-            id = graphene.ID(required=True)
-            input = mutation_generator.input_class(required=True)
+    MutationArgument = type(
+        'MutationArgument',
+        (),
+        {
+            **pk_arguments,
+            'input': mutation_generator.input_class(required=True),
+        },
+    )
 
     def handle_success(cls, serializer):
         obj = serializer.save()
@@ -109,7 +111,7 @@ def generate_update_mutation(
 def generate_delete_mutation(
     mutation_name: str,
     mutation_generator: MutationGenerator,
-    object_validation: Callable = None,
+    object_validation: Callable | None = None,
 ):
     """
     Create delete mutation class based on BaseDeleteMutation
@@ -123,14 +125,11 @@ def generate_delete_mutation(
     """
 
     if mutation_generator.pk_field == 'uuid':
-
-        class MutationArgument:
-            uuid = graphene.UUID(required=True)
-
+        pk_arguments = {'uuid': graphene.UUID(required=True)}
     else:  # For id
+        pk_arguments = {'id': graphene.ID(required=True)}
 
-        class MutationArgument:
-            id = graphene.ID(required=True)
+    MutationArgument = type('MutationArgument', (), pk_arguments)
 
     attributes = {
         'Arguments': MutationArgument,

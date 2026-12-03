@@ -3,7 +3,7 @@ User creation, update and self-deletion mutations.
 """
 from typing import cast
 
-from django.db import connection, transaction
+from django.db import transaction
 from django.db.models.deletion import ProtectedError
 from django_tenants.utils import get_public_schema_name
 from graphql_jwt.decorators import login_required
@@ -13,6 +13,7 @@ from account.models import User
 from account.phone_verification import get_phone_verifier
 from account.serializers import CreateUserSerializer, UpdateUserSerializer
 from common.mutation import BaseMutation, BaseSerializerMutation
+from common.schema import current_schema
 from common.tenant_collector import delete_tenant_instance
 
 
@@ -38,7 +39,7 @@ class CreateUser(BaseSerializerMutation):
             if not field.write_only
         }
 
-        if connection.schema_name == get_public_schema_name():
+        if current_schema() == get_public_schema_name():
             # Phone verification
             verifier = get_phone_verifier()
             verifier.send_verification(obj.phone_number)

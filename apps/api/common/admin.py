@@ -62,7 +62,7 @@ class HideInPublicMixin:
 
     def has_delete_permission(self, request, obj=None):
         return (
-            in_public()
+            not in_public()
             and 'delete' in self.model._meta.default_permissions
             and super().has_delete_permission(request, obj)
         )

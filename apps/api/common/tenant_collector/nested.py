@@ -1,6 +1,11 @@
 """
 Nested deletion graph used by the Django admin confirmation page.
+
+Adapted from Django's `NestedObjects`; the overrides deliberately differ from
+the collector's signature, which django-stubs does not model.
 """
+# pyright: reportIncompatibleMethodOverride=false
+# pyright: reportOptionalMemberAccess=false
 from collections import defaultdict
 
 from django.contrib.admin.utils import quote

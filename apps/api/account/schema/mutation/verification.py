@@ -11,6 +11,7 @@ from graphql_jwt.decorators import login_required
 from account.models import User
 from account.phone_verification import get_phone_verifier
 from account.tasks import send_email_success_mail_confirmation
+from common.celery_helpers import enqueue
 from common.mutation import BaseMutation
 from common.tokens import email_confirmation_token_generator
 
@@ -74,8 +75,10 @@ class EmailConfirmation(BaseMutation):
         if email_confirmation_token_generator.check_token(user, token):
             user.email_verified = True
             user.save()
-            send_email_success_mail_confirmation.delay(
-                user.email, user.get_full_name()
+            enqueue(
+                send_email_success_mail_confirmation,
+                user.email,
+                user.get_full_name(),
             )
             return cls(ok=True)
         raise Exception('Invalid token')

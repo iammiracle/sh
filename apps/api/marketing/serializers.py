@@ -24,7 +24,7 @@ class StockNotificationSerializer(serializers.ModelSerializer):
         try:
             return Product.objects.get(uuid=product)
         except Product.DoesNotExist:
-            raise ""
+            raise serializers.ValidationError("Unknown product") from None
 
     class Meta:
         model = StockNotification

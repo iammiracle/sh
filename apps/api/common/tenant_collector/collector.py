@@ -5,11 +5,16 @@ Django's default collector walks every relation it can find. In a
 django-tenants setup the public schema and tenant schemas have different
 installed apps, so the collector must only follow relations that belong to
 the app set active for the current schema.
+
+This is an adaptation of Django's private `Collector`, so it intentionally
+uses the same dynamic internals. The types below are not modelled by
+django-stubs.
 """
+# pyright: reportArgumentType=false, reportOptionalMemberAccess=false
+# pyright: reportOptionalCall=false
 from collections import defaultdict
 from itertools import chain
 
-from django.db import connection
 from django.db.models.deletion import (
     DO_NOTHING,
     Collector,
@@ -18,6 +23,7 @@ from django.db.models.deletion import (
 )
 from django_tenants.utils import get_public_schema_name
 
+from common.schema import current_schema
 from shbackend.settings import PROJECT_SHARED_APPS, TENANT_APPS
 
 TENANT_APPS = {True: ['graphql_jwt.refresh_token', *PROJECT_SHARED_APPS], False: TENANT_APPS}
@@ -33,7 +39,7 @@ def get_candidate_relations_to_delete(opts):
         and not f.concrete
         and (f.one_to_one or f.one_to_many)
         and f.related_model._meta.app_config.name
-        in TENANT_APPS[connection.schema_name == get_public_schema_name()]
+        in TENANT_APPS[current_schema() == get_public_schema_name()]
     )
 
 
@@ -105,8 +111,9 @@ class TenantCollector(Collector):
         if not collect_related:
             return
 
-        if keep_parents:
-            parents = set(model._meta.get_parent_list())
+        parents = (
+            set(model._meta.get_parent_list()) if keep_parents else set()
+        )
         model_fast_deletes = defaultdict(list)
         protected_objects = defaultdict(list)
         for related in get_candidate_relations_to_delete(model._meta):

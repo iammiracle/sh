@@ -1,5 +1,6 @@
 """GraphQL rate limiting tests."""
 import json
+from typing import Any, cast
 
 from django.core.cache import cache
 from django_tenants.test.cases import TenantTestCase
@@ -14,7 +15,7 @@ class GraphQLRateLimitTests(TenantTestCase):
             email="rate-limit@example.com",
             password="Password!123",
         )
-        self.host = self.domain.domain
+        self.host = cast(Any, self.domain).domain
         self.origin = f"http://{self.host}"
 
     def _login(self):

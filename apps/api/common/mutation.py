@@ -2,6 +2,8 @@
 Common mutations
 """
 
+from typing import Any
+
 import graphene
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_lazy as _
@@ -30,13 +32,16 @@ class BaseMutation(graphene.Mutation):
         default_value=None,
     )
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
 
 class BaseSerializerMutation(SerializerMutation):
     """
     Serializer Mutation Base
     """
 
-    serializer_class = None
+    serializer_class: Any = None
     ok = graphene.Boolean(
         default_value=False, description=_('Mutation was successfully')
     )
@@ -44,6 +49,9 @@ class BaseSerializerMutation(SerializerMutation):
         CustomErrorType,
         description="May contain more than one error for same field.",
     )
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
 
     class Meta:
         abstract = True
@@ -75,7 +83,7 @@ class BaseSerializerMutation(SerializerMutation):
 
 
 class BaseCreateMutation(BaseMutation):
-    serializer_class = None
+    serializer_class: Any = None
 
     class Arguments:
         input = ...
@@ -131,8 +139,8 @@ class BaseCustomerCreateMutation(BaseCreateMutation):
 
 
 class BaseUpdateMutation(BaseMutation):
-    model = None
-    serializer_class = None
+    model: Any = None
+    serializer_class: Any = None
 
     @staticmethod
     def get_serializer_kwargs(info, input, obj):
@@ -197,14 +205,14 @@ class BaseCustomerUpdateMutation(BaseUpdateMutation):
     @classmethod
     @customer_required
     @login_required
-    def mutate(cls, root, info, id, input):
+    def mutate(cls, root, info, **kwargs):
         return super(BaseCustomerUpdateMutation, cls).mutate(
-            root, info, id, input
+            root, info, **kwargs
         )
 
 
 class BaseDeleteMutation(BaseMutation):
-    model = None
+    model: Any = None
 
     @classmethod
     def object_validation(cls, info, obj):

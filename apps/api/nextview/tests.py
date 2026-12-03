@@ -5,6 +5,11 @@ from django_nextjs.proxy import NextJSProxyView
 from .views import routeall
 
 
+def _view_func(path):
+    """Resolve a URL and return the view callable, unwrapping class views."""
+    return resolve(path).func.view_class  # pyright: ignore[reportFunctionMemberAccess]
+
+
 class StorefrontRouteTests(SimpleTestCase):
     """Every storefront page must be proxied instead of hitting Django's 404."""
 
@@ -28,7 +33,7 @@ class StorefrontRouteTests(SimpleTestCase):
                 self.assertEqual(resolve(path).func, routeall)
 
     def test_public_favicon_is_proxied(self):
-        self.assertEqual(resolve("/favicon.svg").func.view_class, NextJSProxyView)
+        self.assertEqual(_view_func("/favicon.svg"), NextJSProxyView)
 
     def test_backoffice_pages_still_resolve_to_the_next_proxy(self):
         for path in (

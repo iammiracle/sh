@@ -1,6 +1,8 @@
 """
 Collection product mutations.
 """
+from typing import Any
+
 import graphene
 from django.db import IntegrityError
 from graphql_jwt.decorators import login_required
@@ -67,6 +69,9 @@ class ListCreateCollectionProductMutation(graphene.Mutation):
 
     list_collection_product = graphene.List(CollectionProductType)
 
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
     @classmethod
     @merchant_required
     @login_required
@@ -94,4 +99,6 @@ class ListCreateCollectionProductMutation(graphene.Mutation):
                 # The pair already exists; the mutation is idempotent.
                 continue
 
-        return ListCreateCollectionProductMutation(collection_product_list_return)
+        return ListCreateCollectionProductMutation(
+            list_collection_product=collection_product_list_return
+        )

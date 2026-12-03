@@ -2,9 +2,9 @@
 Store GraphQL mutations.
 """
 import abc
+from typing import cast
 
 import graphene
-from django.db import connection
 from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext_lazy as _
 from django_tenants.utils import get_public_schema_name
@@ -12,7 +12,9 @@ from graphql_jwt.decorators import login_required
 
 from account.tasks import send_email_confirmation
 from account.utils import create_confirm_email_link
+from common.celery_helpers import enqueue
 from common.mutation import BaseMutation
+from common.schema import current_schema
 from common.types import CustomErrorType
 from shbackend.auth_exchange import issue_auth_code
 from tenant.models import Store
@@ -34,7 +36,7 @@ class CreateStore(BaseMutation):
     @login_required
     def mutate(cls, root, info, input):
         user = info.context.user
-        if connection.schema_name != get_public_schema_name():
+        if current_schema() != get_public_schema_name():
             return cls(ok=False, store=None)
 
         serializer = StoreSerializer(
@@ -42,8 +44,9 @@ class CreateStore(BaseMutation):
             context={"request": info.context},
         )
         if serializer.is_valid():
-            store: Store = serializer.save()
-            send_email_confirmation.delay(
+            store = cast(Store, serializer.save())
+            enqueue(
+                send_email_confirmation,
                 user.email,
                 user.get_full_name(),
                 create_confirm_email_link(user, info),
@@ -77,7 +80,7 @@ class UpdateStore(BaseMutation):
             context={"request": info.context},
         )
         if serializer.is_valid():
-            store = serializer.save()
+            store = cast(Store, serializer.save())
             return cls(ok=True, store=store)
 
         errors = CustomErrorType.from_errors(serializer.errors)
@@ -129,8 +132,8 @@ class DeleteStore(ActionStoreBase):
         )
 
     @classmethod
-    def store_action(cls, store: Store, confirm_name, **kwargs):
-        if (store.name or "").strip() != confirm_name.strip():
+    def store_action(cls, store: Store, **kwargs):
+        if (store.name or "").strip() != kwargs["confirm_name"].strip():
             raise ValueError("Store name does not match; store was not deleted.")
         store.delete(force_drop=True)
 

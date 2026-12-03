@@ -3,7 +3,7 @@ Account serializers
 """
 from django.conf.global_settings import LANGUAGES
 from django.contrib.auth.password_validation import validate_password
-from django.db import connection
+from django.core.exceptions import ValidationError
 from django_countries.serializer_fields import CountryField
 from django_tenants.utils import get_public_schema_name
 from rest_framework import serializers
@@ -11,6 +11,7 @@ from rest_framework import serializers
 from account.constants import UserType
 from account.models import User
 from common.constants import Timezones
+from common.schema import current_schema
 from common.validators import ChoicesValidator
 from customer.models import Address, Customer
 
@@ -84,7 +85,7 @@ class CreateUserSerializer(serializers.ModelSerializer):
 
             return password
 
-        except Exception as e:
+        except ValidationError as e:
 
             raise serializers.ValidationError(' '.join(e.messages)) from e
 
@@ -99,7 +100,7 @@ class CreateUserSerializer(serializers.ModelSerializer):
         # If is in public is a client, else is a customer
         validated_data['user_type'] = (
             UserType.CLIENT
-            if connection.schema_name == get_public_schema_name()
+            if current_schema() == get_public_schema_name()
             else UserType.CUSTOMER
         )
         email = validated_data.pop('email')
@@ -158,7 +159,7 @@ class UpdateUserSerializer(serializers.ModelSerializer):
 
             return password
 
-        except Exception as e:
+        except ValidationError as e:
 
             raise serializers.ValidationError(' '.join(e.messages)) from e
 

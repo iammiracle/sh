@@ -1,0 +1,22 @@
+{
+  // Type checking for the Django API. Run it from apps/api with `pyright .`.
+  //
+  // Django's ORM, DRF serializers and graphene attach many attributes at
+  // runtime (reverse relations, related managers, `<fk>_id` columns, dynamic
+  // `Meta`/`Arguments` classes, graphene Field attributes). Pyright has no
+  // Django plugin that models these, so the two rules below only ever report
+  // false positives here. Everything else stays on: undefined names, bad
+  // calls, optional access and return mismatches are still caught, and ruff
+  // plus the test suite cover the remaining ground.
+  "include": ["apps/api"],
+  "exclude": [
+    "apps/api/staticfiles",
+    "apps/api/**/migrations",
+    "apps/api/.venv"
+  ],
+  "typeCheckingMode": "basic",
+  "venvPath": "apps/api",
+  "venv": ".venv",
+  "reportAttributeAccessIssue": false,
+  "reportIncompatibleVariableOverride": false
+}

@@ -35,13 +35,13 @@ class SortableModel(models.Model):
         super().save(*args, **kwargs)
 
     @transaction.atomic
-    def delete(self, *args, **kwargs):
+    def delete(self, using=None, keep_parents=False) -> tuple[int, dict[str, int]]:
         if self.sort_order is not None:
             qs = self.get_ordering_queryset()
             qs.filter(sort_order__gt=self.sort_order).update(
                 sort_order=F("sort_order") - 1
             )
-        super().delete(*args, **kwargs)
+        return super().delete(using=using, keep_parents=keep_parents)
 
 
 class PublishedQuerySet(models.QuerySet):

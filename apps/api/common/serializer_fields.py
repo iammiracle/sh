@@ -24,8 +24,8 @@ class MeasurementSerializerField(serializers.Field):
         super(MeasurementSerializerField, self).__init__(*args, **kwargs)
         self.measurement_class = measurement_class
 
-    def to_representation(self, obj):
-        return {'unit': obj.unit, 'value': obj.value}
+    def to_representation(self, value):
+        return {'unit': value.unit, 'value': value.value}
 
     default_error_messages = {
         'invalid_unit': 'Invalid unit. {invalid_unit} is not a valid {measurement_class.__name__} unit',

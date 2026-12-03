@@ -53,8 +53,8 @@ class ClientAdmin(CustomUserAdmin):
         return get_deleted_objects(objs, request, self.admin_site)
 
     def delete_queryset(self, request, queryset):
-        queryset.custom_tenant_delete = tenant_delete_queryset.__get__(queryset)
-        queryset.custom_tenant_delete()
+        # Bind the tenant-aware deleter to this queryset instance.
+        tenant_delete_queryset.__get__(queryset)()
 
     def delete_model(self, request, obj):
         obj.custom_tenant_delete_instance = delete_tenant_instance.__get__(obj)

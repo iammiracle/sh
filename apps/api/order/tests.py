@@ -6,6 +6,7 @@ exercise the server-owned pricing rules that the GraphQL API relies on.
 """
 from decimal import Decimal
 from types import SimpleNamespace
+from typing import Any, cast
 
 from django.contrib.auth.models import AnonymousUser
 from django_tenants.test.cases import TenantTestCase
@@ -56,13 +57,13 @@ class OrderCreationTests(TenantTestCase):
         serializer = self._serializer()
         self.assertTrue(serializer.is_valid(), serializer.errors)
 
-        order = serializer.save()
+        order = cast(Order, serializer.save())
 
         self.assertEqual(order.currency, "NGN")
         self.assertEqual(order.status, "draft")
         self.assertEqual(order.total_price, Decimal("700.0"))
 
-        line = order.lines.get()
+        line = cast(Any, order).lines.get()
         self.assertEqual(line.currency, "NGN")
         self.assertEqual(line.unit_price, Decimal("100.0"))
         self.assertEqual(line.price_subtotal, Decimal("200.0"))

@@ -83,7 +83,7 @@ class WeightUnits:
 
 
 def prepare_all_units_dict():
-    measurement_dict = {
+    measurement_dict: dict = {
         unit.upper(): unit
         for units in [WeightUnits]
         for unit, _ in units.CHOICES

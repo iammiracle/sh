@@ -148,7 +148,7 @@ class PayoutSerializer(serializers.ModelSerializer):
         exclude = ('sub_account_code', 'sub_account_id', 'is_primary')
 
     def _get_store_info(self):
-        request = self.context.get("request")
+        request = self.context["request"]
         store = request.tenant
         user = request.user
         return store, user

@@ -1,3 +1,5 @@
+from typing import Any, Iterable
+
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
@@ -9,9 +11,9 @@ class ChoicesValidator:
     Class to validate if input choices is in enum options
     """
 
-    def __init__(self, choices_enum: tuple):
+    def __init__(self, choices_enum: Iterable[Any]):
         self.error_message = _('Invalid choices')
-        self.values = list(map(lambda choice: choice[0], choices_enum))
+        self.values = [choice[0] for choice in choices_enum]
 
     def __call__(self, value):
 

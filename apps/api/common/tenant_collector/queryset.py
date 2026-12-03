@@ -1,6 +1,10 @@
 """
 Tenant-aware queryset and instance deletion helpers.
+
+Copied from Django's `QuerySet.delete` / `Model.delete` internals, which use
+dynamic attributes that django-stubs does not model.
 """
+# pyright: reportArgumentType=false
 from django.db import router
 
 from .collector import TenantCollector

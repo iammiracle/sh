@@ -10,6 +10,7 @@ from django.db import transaction
 from django.db.models.signals import post_save, pre_delete
 from django.dispatch import receiver
 
+from common.celery_helpers import enqueue
 from common.imagekit import delete_file, upload_image
 from shbackend import celery_app
 
@@ -59,7 +60,7 @@ def media_upload_signal(instance: models.ProductMedia, created, *args, **kwargs)
 def delete_media_signal(instance: models.ProductMedia, *args, **kwargs):
     if instance.imagekit_fileId:
         file_id = instance.imagekit_fileId
-        transaction.on_commit(lambda: delete_media.delay(file_id))
+        transaction.on_commit(lambda: enqueue(delete_media, file_id))
 
 
 @celery_app.task(autoretry_for=(Exception,), retry_backoff=True, max_retries=3)

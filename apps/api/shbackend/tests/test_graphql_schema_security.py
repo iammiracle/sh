@@ -1,7 +1,15 @@
 """GraphQL schema field allowlist regression tests."""
+from typing import Any, cast
+
 from django.test import SimpleTestCase
 
 from shbackend.schema import schema
+
+
+def _fields(type_name: str) -> set[str]:
+    """Return the field names exposed by a GraphQL type."""
+    graphql_type = cast(Any, schema.graphql_schema.type_map[type_name])
+    return set(graphql_type.fields.keys())
 
 
 class GraphQLSchemaSecurityTests(SimpleTestCase):
@@ -11,21 +19,17 @@ class GraphQLSchemaSecurityTests(SimpleTestCase):
     """
 
     def test_store_type_blocks_owner_and_membership_traversal(self):
-        store_fields = set(schema.graphql_schema.type_map["StoreType"].fields.keys())
+        store_fields = _fields("StoreType")
         for forbidden in ("owner", "memberships", "schemaName", "isActive"):
             self.assertNotIn(forbidden, store_fields)
 
     def test_shipping_type_blocks_order_reverse_relation(self):
-        shipping_fields = set(
-            schema.graphql_schema.type_map["ShippingType"].fields.keys()
-        )
+        shipping_fields = _fields("ShippingType")
         self.assertNotIn("shipping", shipping_fields)
         self.assertNotIn("id", shipping_fields)
 
     def test_product_type_blocks_private_metadata_and_order_traversal(self):
-        product_fields = set(
-            schema.graphql_schema.type_map["ProductGraphqlType"].fields.keys()
-        )
+        product_fields = _fields("ProductGraphqlType")
         for forbidden in (
             "privateMetadata",
             "orderLines",
@@ -36,13 +40,11 @@ class GraphQLSchemaSecurityTests(SimpleTestCase):
             self.assertNotIn(forbidden, product_fields)
 
     def test_product_rate_blocks_customer_pii(self):
-        rate_fields = set(
-            schema.graphql_schema.type_map["ProductRateType"].fields.keys()
-        )
+        rate_fields = _fields("ProductRateType")
         self.assertNotIn("customer", rate_fields)
 
     def test_user_type_blocks_sensitive_fields(self):
-        user_fields = set(schema.graphql_schema.type_map["UserType"].fields.keys())
+        user_fields = _fields("UserType")
         for forbidden in (
             "password",
             "nin",
@@ -57,14 +59,12 @@ class GraphQLSchemaSecurityTests(SimpleTestCase):
     def test_user_type_exposes_only_store_scoped_relations(self):
         # These are safe because every UserType entry point is self-scoped or
         # merchant-only; they are store-scoped reverse relations, not global.
-        user_fields = set(schema.graphql_schema.type_map["UserType"].fields.keys())
+        user_fields = _fields("UserType")
         for allowed in ("customer", "addressSet", "orders"):
             self.assertIn(allowed, user_fields)
 
     def test_payment_input_rejects_client_forged_status_and_amounts(self):
-        payment_input_fields = set(
-            schema.graphql_schema.type_map["PaymentInput"].fields.keys()
-        )
+        payment_input_fields = _fields("PaymentInput")
         for forbidden in (
             "status",
             "total",

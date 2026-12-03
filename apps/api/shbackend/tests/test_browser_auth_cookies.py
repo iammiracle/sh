@@ -1,5 +1,6 @@
 """Browser auth path tests: HttpOnly cookies instead of JSON tokens."""
 import json
+from typing import Any, cast
 
 from django.core.cache import cache
 from django_tenants.test.cases import TenantTestCase
@@ -17,7 +18,7 @@ class BrowserAuthCookieTests(TenantTestCase):
             email="browser-auth@example.com",
             password="Password!123",
         )
-        self.host = self.domain.domain
+        self.host = cast(Any, self.domain).domain
         self.origin = f"http://{self.host}"
 
     def _post(self, query, origin=None):

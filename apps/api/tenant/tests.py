@@ -5,10 +5,11 @@ and the idempotent setup management command.
 import os
 from io import StringIO
 from types import SimpleNamespace
+from typing import Any, cast
 from unittest.mock import patch
 
 from django.core.management import call_command
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.test import TestCase, override_settings
 from django_tenants.utils import get_public_schema_name, schema_context
 from rest_framework import serializers as drf_serializers
@@ -53,7 +54,7 @@ class SetupCommandTests(TestCase):
 
 class TenantMiddlewareTests(TestCase):
     def test_inactive_store_raises_not_found(self):
-        middleware = TenantMiddleware(get_response=lambda r: None)
+        middleware = TenantMiddleware(get_response=lambda r: HttpResponse())
         inactive_store = Store(
             schema_name="inactive_shop", name="Inactive Shop", is_active=False
         )
@@ -66,7 +67,7 @@ class TenantMiddlewareTests(TestCase):
                 middleware.get_tenant(Domain, "inactive.localhost")
 
     def test_active_store_is_returned(self):
-        middleware = TenantMiddleware(get_response=lambda r: None)
+        middleware = TenantMiddleware(get_response=lambda r: HttpResponse())
         active_store = Store(
             schema_name="active_shop", name="Active Shop", is_active=True
         )
@@ -89,8 +90,9 @@ class StoreSerializerTests(TestCase):
         serializer = StoreSerializer(
             context={"request": SimpleNamespace(user=self.user)}
         )
-        self.assertTrue(serializer.fields["owner"].read_only)
-        self.assertTrue(serializer.fields["schema_name"].read_only)
+        fields = cast(Any, serializer).get_fields()
+        self.assertTrue(fields["owner"].read_only)
+        self.assertTrue(fields["schema_name"].read_only)
 
     def test_reserved_subdomain_is_rejected(self):
         serializer = StoreSerializer(
