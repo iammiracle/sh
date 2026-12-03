@@ -20,9 +20,14 @@ permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: apps/api
@@ -92,9 +97,9 @@ jobs:
 
   build:
     needs: check
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/_build.image.yml
     with:
       image: ghcr.io/iammiracle/sh-api
+      push: ${{ github.event_name != 'pull_request' }}
       context: ./apps/api
       dockerfile: apps/api/Dockerfile

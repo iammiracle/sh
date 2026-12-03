@@ -24,6 +24,10 @@ permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     uses: ./.github/workflows/_lint.node.yml
@@ -32,10 +36,10 @@ jobs:
 
   build:
     needs: lint
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/_build.image.yml
     with:
       image: ghcr.io/iammiracle/sh-backoffice
+      push: ${{ github.event_name != 'pull_request' }}
       context: .
       dockerfile: apps/backoffice/Dockerfile
       build-args: |

@@ -1,4 +1,4 @@
-name: lint node app
+name: check node app
 on:
   workflow_call:
     inputs:
@@ -13,6 +13,7 @@ permissions:
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       PACKAGE: ${{ inputs.package }}
     steps:
@@ -36,3 +37,17 @@ jobs:
 
       - name: typecheck
         run: pnpm --filter "${PACKAGE}" typecheck
+
+      # Catch Next.js config, prerender and export failures on pull requests.
+      # Values mirror the Compose defaults; NEXT_PUBLIC_* is inlined at build
+      # time and never contains a secret.
+      - name: build
+        run: pnpm --filter "${PACKAGE}" build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000/graphql/
+          NEXT_PUBLIC_AUTH_URL: http://localhost:3001
+          NEXT_PUBLIC_MARKETING_URL: http://localhost:3000
+          NEXT_PUBLIC_ASSETS_URL: http://localhost:3000
+          NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY: FLWPUBK_TEST-ci
+          NEXT_PUBLIC_GOOGLE_PLACES_API: ""
+          BACKOFFICE_URL: http://localhost:3003
