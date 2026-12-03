@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import PersonalModal from './PersonalModal'
 import PersonalBasicInfo from './PersonalBasicInfo'
 import PersonalPreferences from './PersonalPreferences'
@@ -20,37 +20,23 @@ const Personal = ({
   loading
 }: PersonalProps) => {
   const { showModal } = useAppSelector((state) => state.users)
+  const { languages } = useAppSelector((state) => state.config)
+  const countries = useAppSelector((state) => state.config.countries)
   const dispatch = useAppDispatch()
 
-  /**
-   * Get language
-   */
-  const [language, setLanguage] = useState<string>('')
-  const { languages } = useAppSelector((state) => state.config)
+  // Only the fetch remains an effect; the display values are derived.
   useEffect(() => {
-    if (userData.language && languages.length > 0) {
-      const index = languages.findIndex(
-        (lang) => lang.value === userData.language
-      )
-      setLanguage(languages[index].label)
-    }
     if (languages.length === 0) {
       getLanguagesTimezonesCountries()
     }
-  }, [userData.language, languages])
+  }, [languages.length])
 
-  /**
-   * Format country
-   */
-  const countries = useAppSelector((state) => state.config.countries)
-  const [formattedCountry, setFormattedCountry] = useState<string>('')
-  useEffect(() => {
-    const country = userData.country
-    if (country && country.length > 0) {
-      const index = countries.findIndex((value) => value.code === country)
-      setFormattedCountry(countries[index]?.name || country)
-    }
-  }, [userData.country])
+  const language =
+    languages.find((item) => item.value === userData.language)?.label || ''
+  const formattedCountry = userData.country
+    ? countries.find((item) => item.code === userData.country)?.name ||
+      userData.country
+    : ''
 
   const handleEdit = () => {
     dispatch(handleUserModal(true))
