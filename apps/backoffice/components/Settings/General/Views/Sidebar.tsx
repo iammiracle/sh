@@ -187,7 +187,7 @@ const Sidebar = () => {
           <Image
             height={50}
             width={50}
-            src={logo?.url || '/store/static-assets/coca.png'}
+            src={logo?.url || '/store/static-assets/logo.png'}
             alt="logo"
             className="rounded-full "
             style={{ objectFit: 'cover' }}

@@ -19,7 +19,7 @@ function MyApp({ Component, pageProps }: AppProps) {
     <ConfigProvider theme={{ zeroRuntime: true }}>
       <ApolloProvider client={client}>
         <Provider store={store}>
-          <AuthComponent unauthenticatedPaths={['/auth/[token]']}>
+          <AuthComponent unauthenticatedPaths={['/auth']}>
             <Component {...pageProps} />
           </AuthComponent>
         </Provider>

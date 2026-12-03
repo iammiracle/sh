@@ -22,7 +22,7 @@ const columns: ColumnsType<DataType> = [
           <div className="details__item__table__info ">
             <div className="details__item__table__image">
               <Image
-                src={record.image || '/store/static-assets/coca.png'}
+                src={record.image || '/store/static-assets/product-avatar.png'}
                 alt={record.name}
                 height={70}
                 width={70}

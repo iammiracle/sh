@@ -45,7 +45,7 @@ const OrdersDetails = () => {
             <StatusContainer />
           </div>
           {/* <div className="bg-white cm-border rounded-md base:pl-4 mt-5">
-            <Partners imageUrl={partners?.imageUrl || '/deutsche.png'} />
+            <Partners imageUrl={partners?.imageUrl || '/store/static-assets/logo.png'} />
           </div> */}
         </div>
       </div>
