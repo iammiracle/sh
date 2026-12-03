@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   check:
@@ -94,9 +95,6 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/_build.image.yml
     with:
-      image: iammiracle/sh-api
+      image: ghcr.io/iammiracle/sh-api
       context: ./apps/api
       dockerfile: apps/api/Dockerfile
-    secrets:
-      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

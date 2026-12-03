@@ -22,6 +22,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   lint:
@@ -33,13 +34,10 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/_build.image.yml
     with:
-      image: iammiracle/sh-storefront
+      image: ghcr.io/iammiracle/sh-storefront
       context: .
       dockerfile: apps/storefront/Dockerfile
       build-args: |
         NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY=${{ vars.NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY }}
         NEXT_PUBLIC_MARKETING_URL=${{ vars.NEXT_PUBLIC_MARKETING_URL }}
         BACKOFFICE_URL=${{ vars.BACKOFFICE_URL }}
-    secrets:
-      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}

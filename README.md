@@ -118,13 +118,19 @@ docker compose ps                     # migrate shows "Exited (0)"; the others a
 
 A store page travels: browser → `api` (Django picks the store from the hostname) → `storefront` (renders it, calling `api` server to server) → for `/store/*`, `backoffice`.
 
-Images are built and pushed by GitHub Actions on every push to `main` (`.github/workflows/`); the commands below do the same by hand. The API image is not built here. Compose pulls `API_IMAGE:API_TAG` from the root `.env`, so to deploy a new version or roll back, you change `API_TAG`. Tags are `<commit date YYYYMMDD>-<short hash>`. To build and push one (amd64 + arm64, e.g. a VPS and a Raspberry Pi):
+Images are built and pushed by GitHub Actions on every push to `main` (`.github/workflows/`); the commands below do the same by hand. Compose pulls `API_IMAGE:API_TAG` from the root `.env`, so to deploy a new version or roll back, you change `API_TAG`. Tags are `<commit date YYYYMMDD>-<short hash>`. Images live in GitHub Container Registry (`ghcr.io`); log in once with a token that has `write:packages` before pushing by hand:
+
+```bash
+echo "$GITHUB_TOKEN" | docker login ghcr.io -u iammiracle --password-stdin
+```
+
+To build and push one (amd64 + arm64, e.g. a VPS and a Raspberry Pi):
 
 ```bash
 TAG=$(git log -1 --format=%cd --date=format:%Y%m%d)-$(git rev-parse --short HEAD)
 docker buildx build --builder buildx-multi-arch \
   --platform linux/amd64,linux/arm64 \
-  -t iammiracle/sh-api:$TAG --push apps/api
+  -t ghcr.io/iammiracle/sh-api:$TAG --push apps/api
 ```
 
 The Next.js images are built from the repo root, because the pnpm lockfile is shared by all Next.js apps. `NEXT_PUBLIC_*` values are written into the JavaScript at build time, so they are build arguments. They are addresses the browser uses, so `localhost` or a relative path, not service names. The storefront's `BACKOFFICE_URL` is the exception: the storefront server itself calls it, so it uses the service name, and Next.js fixes rewrites at build time, so it is a build argument too:
@@ -136,14 +142,14 @@ docker buildx build --builder buildx-multi-arch \
   --build-arg NEXT_PUBLIC_API_URL=http://localhost:8000/graphql/ \
   --build-arg NEXT_PUBLIC_AUTH_URL=http://localhost:3001 \
   --build-arg NEXT_PUBLIC_MARKETING_URL=http://localhost:3000 \
-  -t iammiracle/sh-auth:$TAG --push .
+  -t ghcr.io/iammiracle/sh-auth:$TAG --push .
 
 docker buildx build --builder buildx-multi-arch \
   --platform linux/amd64,linux/arm64 \
   -f apps/marketing/Dockerfile \
   --build-arg NEXT_PUBLIC_ASSETS_URL=https://ik.imagekit.io/w4xhcik3s/sh \
   --build-arg NEXT_PUBLIC_AUTH_URL=http://localhost:3001 \
-  -t iammiracle/sh-marketing:$TAG --push .
+  -t ghcr.io/iammiracle/sh-marketing:$TAG --push .
 
 docker buildx build --builder buildx-multi-arch \
   --platform linux/amd64,linux/arm64 \
@@ -151,13 +157,13 @@ docker buildx build --builder buildx-multi-arch \
   --build-arg NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY=FLWPUBK_TEST-xxxxxxxx \
   --build-arg NEXT_PUBLIC_MARKETING_URL=http://localhost:3000 \
   --build-arg BACKOFFICE_URL=http://backoffice:3000 \
-  -t iammiracle/sh-storefront:$TAG --push .
+  -t ghcr.io/iammiracle/sh-storefront:$TAG --push .
 
 docker buildx build --builder buildx-multi-arch \
   --platform linux/amd64,linux/arm64 \
   -f apps/backoffice/Dockerfile \
   --build-arg NEXT_PUBLIC_AUTH_URL=http://localhost:3001 \
-  -t iammiracle/sh-backoffice:$TAG --push .
+  -t ghcr.io/iammiracle/sh-backoffice:$TAG --push .
 ```
 
 Useful commands:
@@ -252,8 +258,12 @@ Image builds read public frontend configuration from repository **variables**
 | `NEXT_PUBLIC_GOOGLE_PLACES_API` | backoffice | browser key restricted by referrer |
 | `BACKOFFICE_URL` | storefront | `http://backoffice:3000` (service address, not public) |
 
-`DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` are repository secrets. `NEXT_PUBLIC_*`
-values are compiled into the browser bundle; never put a private key there.
+Images are published to GitHub Container Registry (`ghcr.io/iammiracle/...`) with
+the workflow's built-in `GITHUB_TOKEN` (`packages: write`), so there is no registry
+secret to create or rotate. New packages are private by default: set each one to
+**Public** under the repository's **Packages** tab if a server should pull it
+without running `docker login ghcr.io`. `NEXT_PUBLIC_*` values are compiled into
+the browser bundle; never put a private key there.
 
 ## Known issues
 

@@ -27,6 +27,7 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 
 ### Changed
 - **storefront:** redesigned the home page around a full-bleed retail hero, a left masthead with centered search, image-led category tiles, a new-arrivals grid, an editorial brand block, a compact favourites list and a dark footer. The previous split-panel hero was removed.
+- **ci:** images are published to GitHub Container Registry (`ghcr.io/iammiracle/...`) instead of Docker Hub. The build workflow authenticates with the built-in `GITHUB_TOKEN` and `packages: write`, so there is no registry token to store or rotate. New packages are private by default; make them public to allow anonymous `docker compose pull`.
 
 ### Documentation
 - ADR 003 records why identity stays a module in `apps/api` and why `apps/auth` is a static onboarding client, not a separate auth service. `apps/auth/README.md` now explains the boundary and the SSO handoff.
