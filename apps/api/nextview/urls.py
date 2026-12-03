@@ -21,14 +21,10 @@ urlpatterns = [
     path("contact", routeall, name="contact"),
     path("privacy", routeall, name="privacy"),
     path("terms", routeall, name="terms"),
-    path(
-        "password/reset/<str:string>/<str:token>",
-        routeall,
-        name="password-rest",
-    ),
+    path("forgot-password", routeall, name="forgot-password"),
+    path("reset-password", routeall, name="reset-password"),
     path("store", routeall, name="store"),
-    path("store/auth/<str:uuid>", routeall, name="store-auth-redirect"),
-    path("auth/<str:uuid>", routeall, name="auth-redirect"),
+    path("store/auth", routeall, name="store-auth"),
     path("dashboard", routeall, name="dashboard"),
     path("store/dashboard", routeall, name="store-dashboard"),
     path("store/products", routeall, name="store-products"),
@@ -50,8 +46,7 @@ urlpatterns = [
     path("settings/general", routeall, name="general_setting"),
     path("store/settings/general", routeall, name="store-general-setting"),
     path("store/settings/general2", routeall, name="store-general2-setting"),
-    path("store/auth/login", routeall, name="store-auth-login"),
-    path("store/auth/<str:token>", routeall, name="auth-token"),
+
     re_path(
         r"^(?:_next|__nextjs|next|store/_next|store/__next|static-assets).*$",
         NextJSProxyView.as_view(),

@@ -31,6 +31,16 @@ class StorefrontRouteTests(SimpleTestCase):
         self.assertEqual(resolve("/favicon.svg").func.view_class, NextJSProxyView)
 
     def test_backoffice_pages_still_resolve_to_the_next_proxy(self):
-        for path in ("/store", "/store/dashboard", "/store/products"):
+        for path in (
+            "/store",
+            "/store/auth",
+            "/store/dashboard",
+            "/store/products",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual(resolve(path).func, routeall)
+
+    def test_password_pages_are_proxied_to_the_storefront(self):
+        for path in ("/forgot-password", "/reset-password"):
             with self.subTest(path=path):
                 self.assertEqual(resolve(path).func, routeall)

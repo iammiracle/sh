@@ -263,11 +263,19 @@ class RequestResetPassword(BaseMutation):
 
     @classmethod
     def mutate(cls, root, info, email: str):
-        user = User.objects.get(email=email)
-        if connection.schema_name != get_public_schema_name() and user.user_type == UserChoicesType.CLIENT:
-            raise Exception(_("Only registered customers can change their password here."))
+        # Always report success: the response must not reveal whether an
+        # address is registered. Send only when the account exists and is
+        # allowed to reset from this origin.
+        user = User.objects.filter(email=email).first()
+        if user is None:
+            return cls(ok=True)
+        if (
+            connection.schema_name != get_public_schema_name()
+            and user.user_type == UserChoicesType.CLIENT
+        ):
+            return cls(ok=True)
 
-        link = create_reset_password_link(user,info)
+        link = create_reset_password_link(user, info)
         send_password_reset.delay(user.email, user.get_full_name(), link)
 
         return cls(ok=True)

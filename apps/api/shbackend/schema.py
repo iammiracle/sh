@@ -77,19 +77,6 @@ class CustomJSONWebToken(graphql_jwt.JSONWebTokenMutation):
         return result
 
 
-class CustomRefresh(graphql_jwt.Refresh):
-    @classmethod
-    def mutate(cls, *args, **kwargs):
-        result = super().mutate(*args, **kwargs)
-        user = User.objects.get(email=result.payload["email"])
-        update_last_jwt_iat(
-            user,
-            datetime.datetime.fromtimestamp(
-                result.payload["origIat"], tz=datetime.timezone.utc
-            ),
-        )
-        return result
-
 
 class ExchangeAuthCode(graphene.Mutation):
     """
@@ -163,7 +150,7 @@ class Mutation(
 ):
     token_auth = CustomJSONWebToken.Field()
     verify_token = graphql_jwt.Verify.Field()
-    refresh_token = CustomRefresh.Field()
+    refresh_token = graphql_jwt.Refresh.Field()
     exchange_auth_code = ExchangeAuthCode.Field()
     logout = Logout.Field()
 

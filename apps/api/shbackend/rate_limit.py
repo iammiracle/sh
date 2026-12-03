@@ -30,6 +30,8 @@ FIELD_LIMITS = {
     "tokenAuth": (20, 300),
     "createUser": (10, 3600),
     "requestResetPassword": (10, 3600),
+    "resetPassword": (10, 3600),
+    "emailConfirmation": (20, 3600),
     "resendPhoneVerification": (10, 3600),
     "createCustomer": (20, 300),
     "createOrder": (60, 60),
