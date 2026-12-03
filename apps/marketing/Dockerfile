@@ -2,7 +2,7 @@
 #   docker build -f apps/marketing/Dockerfile -t sh-marketing .
 
 ### DEPENDENCIES ###
-FROM node:24-alpine AS deps
+FROM node:25-alpine AS deps
 
 WORKDIR /sh
 
