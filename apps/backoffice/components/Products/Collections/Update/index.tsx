@@ -20,7 +20,7 @@ const UpdateContainer = () => {
    */
   useEffect(() => {
     dispatch(clearCollectionState())
-  }, [])
+  }, [dispatch])
 
   // Fetch collection
   const fetchCollection = useFetchCollection()

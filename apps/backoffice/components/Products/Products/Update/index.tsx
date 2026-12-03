@@ -17,7 +17,7 @@ const UpdateContainer = () => {
 
   useEffect(() => {
     dispatch(clearProductState())
-  }, [])
+  }, [dispatch])
 
   // Fetch product
   useFetchProductByUUID()

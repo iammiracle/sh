@@ -1,6 +1,5 @@
 import Table, { ColumnsType } from 'antd/lib/table'
 
-import { useEffect, useState } from 'react'
 import TableRender from '@/components/Common/Tables/TableRender'
 import { useAppSelector } from '@/redux/hooks/hooks'
 import { Order } from '@/redux/customers/customers.reducer'
@@ -123,13 +122,8 @@ const columns: ColumnsType<Order> = [
 ]
 
 const OrderTable = () => {
-  const [dataSource, setDatasource] = useState<Order[]>([])
   const { orders } = useAppSelector((state) => state.customers.customer)
-  useEffect(() => {
-    if (orders) {
-      setDatasource(orders)
-    }
-  }, [orders])
+  const dataSource = orders || []
 
   return (
     <div className="customers__order__table mt-5 cm-border">

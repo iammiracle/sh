@@ -1,7 +1,6 @@
 import { useAppDispatch, useAppSelector } from '@/redux/hooks/hooks'
 import { updateUserField } from '@/redux/users/users.reducer'
 import SelectInput from '@/components/Common/SelectInput'
-import { useEffect, useState } from 'react'
 
 interface SelectProps {
   label: string
@@ -46,14 +45,10 @@ const PreferencesForm = ({
   /**
    * Format language
    */
-
-  const [formattedLanguage, setFormattedLanguage] = useState<string>('')
-  useEffect(() => {
-    if (language) {
-      const index = languages.findIndex((lang) => lang.value === language)
-      setFormattedLanguage(languages[index].label)
-    }
-  }, [language])
+  const formattedLanguage =
+    language && languages
+      ? languages.find((lang) => lang.value === language)?.label || ''
+      : ''
 
   return (
     <form className="mt-5 personal__form">

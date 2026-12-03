@@ -2,7 +2,6 @@ import Document, { Head, Html, Main, NextScript } from "next/document";
 import React from "react";
 
 export default class MyDocument extends Document {
-  // eslint-disable-next-line class-methods-use-this
   render() {
     const siteUrl =
       process.env.NEXT_PUBLIC_MARKETING_URL || "https://sellhustle.com";

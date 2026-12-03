@@ -19,9 +19,9 @@ export const useUpdateCategory = () => {
       Message.success('Category updated successfully!')
       //  Invalidate IMAGEURL
 
-      values.imageList &&
-        values.imageList.url.length > 0 &&
+      if (values.imageList && values.imageList.url.length > 0) {
         URL.revokeObjectURL(values.imageList.url)
+      }
       router.replace('/categories')
     },
     onError: (error) => {
@@ -36,7 +36,7 @@ export const useUpdateCategory = () => {
     } else {
       Message.destroy('updateCategoryLoader')
     }
-  }, [])
+  }, [loading])
 
   /**
    *
@@ -77,9 +77,9 @@ export const useUpdateCategory = () => {
         return
       }
       if (data.updateCategory?.ok) {
-        values.imageList &&
-          values.imageList.url.length > 0 &&
+        if (values.imageList && values.imageList.url.length > 0) {
           URL.revokeObjectURL(values.imageList.url)
+        }
 
         router.replace('/categories')
 

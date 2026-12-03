@@ -8,7 +8,7 @@ import {
   addProductAttrValue,
   removeProductAttrValue
 } from '@/redux/products/products.reducer'
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import VariantAttrValue from '../Variants/VariantAttrValue'
 
 interface VariantAttrValuesContainerProps {
@@ -22,27 +22,22 @@ const VariantAttrValuesContainer = ({
 }: VariantAttrValuesContainerProps) => {
   const dispatch = useAppDispatch()
 
-  const [options, setOptions] = useState<{ label: string; value: string }[]>([])
-  const { attr, attrValues, } = useAppSelector(
+  const { attr, attrValues } = useAppSelector(
     (state) => state.products.variants
   )
 
   /**
    * Set options
    */
-  useEffect(() => {
-    if (attr && typeof attr === 'object') {
-      const optionIndex = attr.findIndex((att) => att.id === optionId)
-      if (optionIndex !== -1) {
-        setOptions(
-          attr[optionIndex as number].values.map((val) => ({
-            label: val.name,
-            value: val.id
-          }))
-        )
-      }
-    }
-  }, [attr, localOption])
+  const selectedAttribute =
+    attr && typeof attr === 'object'
+      ? attr.find((attribute) => attribute.id === optionId)
+      : undefined
+  const options =
+    selectedAttribute?.values.map((val) => ({
+      label: val.name,
+      value: val.id
+    })) || []
 
   /**
    * Deal with input change

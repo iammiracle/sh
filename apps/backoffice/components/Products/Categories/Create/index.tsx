@@ -11,7 +11,7 @@ const CreateContainer = () => {
   const dispatch = useAppDispatch()
   useEffect(() => {
     dispatch(clearCategoryState())
-  }, [])
+  }, [dispatch])
 
   // create category
   const values = useAppSelector((state) => state.categories.editCategory)

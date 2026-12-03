@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { Modal } from 'antd'
 import Image from 'next/image'
 
@@ -58,18 +57,14 @@ export const AddressForm = ({ handleSave, loading }: AddressFormProps) => {
   /**
    * Set address from google
    */
-  const [address, setAddress] = useState<IAddress>({})
-
-  useEffect(() => {
-    if (address && Object.keys(address).length > 0) {
-      dispatch(
-        updateCustomerEditableAddress({
-          ...editAddress,
-          ...address
-        })
-      )
-    }
-  }, [address])
+  const handleAddressSelect = (selectedAddress: IAddress) => {
+    dispatch(
+      updateCustomerEditableAddress({
+        ...editAddress,
+        ...selectedAddress
+      })
+    )
+  }
 
   return (
     <form className="mt-5 personal__form">
@@ -77,7 +72,7 @@ export const AddressForm = ({ handleSave, loading }: AddressFormProps) => {
         <Address
           streetValue={editAddress?.street}
           streetAddress={true}
-          setParentAddress={setAddress}
+          setParentAddress={handleAddressSelect}
           type="shipping"
           heightInPixels="41px"
         />

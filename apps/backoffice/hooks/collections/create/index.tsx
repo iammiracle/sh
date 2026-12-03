@@ -23,9 +23,9 @@ export const useCreateCollection = () => {
       }
       if (data.createCollection?.ok) {
         Message.success('Collection created successfully!')
-        values.image &&
-          values.image.url.length > 0 &&
+        if (values.image && values.image.url.length > 0) {
           URL.revokeObjectURL(values.image.url)
+        }
 
         router.replace('/collections')
       }

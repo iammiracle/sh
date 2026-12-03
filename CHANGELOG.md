@@ -31,6 +31,7 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **onboarding:** the cross-subdomain SSO exchange code now travels in the URL fragment (`/store/auth#<code>`) instead of the path, so nginx and reverse-proxy access logs never receive it. The backoffice route is `/store/auth` and reads the fragment.
 
 ### Changed
+- **web:** ESLint is clean (0 errors, 0 warnings) in auth, storefront, backoffice and marketing. The cleanup removed legacy `useEffect` dependency and state-sync findings, `location.href` warnings, static-export `<img>` and accessibility findings, duplicate dependencies and unused expressions.
 - **repo:** every hand-written source file is now 250 lines or fewer. API settings, tests and the product/account/order/common modules are packages with re-exports; storefront pages, backoffice tables and the products reducer are split into focused modules. Derived list and profile values are computed during render instead of being copied through state-sync effects.
 - **auth:** added the missing password-reset and email-verification pages, fixed the password rule, made phone verification return to sign-in, added a single-flight token refresh, and removed the duplicate landing page, Swiper carousel, template images and CDN fonts.
 - **storefront:** added forgot-password and reset-password pages and a single-flight token refresh.

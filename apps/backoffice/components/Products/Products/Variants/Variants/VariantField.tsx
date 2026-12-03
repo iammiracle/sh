@@ -18,21 +18,15 @@ interface VariantFieldProps {
 const VariantField = ({ variant }: VariantFieldProps) => {
   const dispatch = useAppDispatch()
   const { editVariants } = useAppSelector((state) => state.products.variants)
-  const [editVariant, setEditVariant] = useState<IVariant>(variant)
   const [extraPrice, setExtraPrice] = useState<number>(variant.extraPrice)
 
-  // Set edit variant
-  useEffect(() => {
-    if (editVariants && editVariants.length > 0) {
-      const index = editVariants.findIndex((varr) => varr.id === variant.id)
-      if (index !== -1) {
-        setEditVariant((prev) => ({ ...prev, ...editVariants[index] }))
-      }
-    }
-  }, [editVariants])
+  // Reflect the latest edit recorded in the store, falling back to the prop.
+  const storedEdit = editVariants?.find((varr) => varr.id === variant.id)
+  const editVariant = { ...variant, ...storedEdit }
 
   /**
-   *
+   * Persist the extra price. `editVariant` is intentionally not a dependency:
+   * dispatching here mutates it, so depending on it would re-dispatch forever.
    */
   useEffect(() => {
     dispatch(
@@ -41,7 +35,8 @@ const VariantField = ({ variant }: VariantFieldProps) => {
         extraPrice
       })
     )
-  }, [extraPrice])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- editVariant is written by this effect, so depending on it would loop
+  }, [extraPrice, dispatch])
 
   return (
     <div className="products__variants__drawer__variant flex mt-7 items-center justify-between h-fit overflow-x-auto  w-full">

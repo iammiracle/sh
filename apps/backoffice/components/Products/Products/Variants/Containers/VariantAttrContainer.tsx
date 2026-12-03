@@ -9,7 +9,7 @@ import {
   updateProductOption,
 
 } from '@/redux/products/products.reducer'
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import VariantAttr from '../Variants/VariantAttr'
 
 interface VariantAttrContainerProps {
@@ -26,13 +26,10 @@ const VariantAttrContainer = ({
   /**
    * Set options
    */
-  const [options, setOptions] = useState<{ label: string; value: string }[]>([])
-
-  useEffect(() => {
-    if (attr && typeof attr === 'object') {
-      setOptions(attr.map((attr) => ({ label: attr.name, value: attr.id })))
-    }
-  }, [attr, optionId])
+  const options =
+    attr && typeof attr === 'object'
+      ? attr.map((attribute) => ({ label: attribute.name, value: attribute.id }))
+      : []
   /**
    * Handle options
    */

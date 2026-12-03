@@ -1,6 +1,6 @@
 import { useRouter } from 'next/router'
-import React, { ReactNode, useEffect, useState } from 'react'
-import { useAppDispatch } from '@/redux/hooks/hooks'
+import React, { ReactNode, useEffect } from 'react'
+import { useAppDispatch, useAppSelector } from '@/redux/hooks/hooks'
 import { SETUSER } from '@/redux/auth/auth.reducer'
 import BusinessData from './BusinessData'
 
@@ -15,7 +15,7 @@ const AuthComponent = ({
 }: AuthComponentProps) => {
   const router = useRouter()
   const dispatch = useAppDispatch()
-  const [allowed, setAllowed] = useState(false)
+  const user = useAppSelector((state) => state.auth.userDetails)
 
   //  If route is present the list, it doesn't require auth
   const requireAuth = !(unauthenticatedPaths.indexOf(router.pathname) >= 0)
@@ -34,7 +34,6 @@ const AuthComponent = ({
 
     try {
       dispatch(SETUSER({ userDetails: JSON.parse(rawUser) }))
-      setAllowed(true)
     } catch {
       localStorage.removeItem('store:user')
       window.location.href =
@@ -43,7 +42,7 @@ const AuthComponent = ({
   }, [dispatch, requireAuth])
 
   if (!requireAuth) return <>{children}</>
-  return allowed ? <BusinessData>{children}</BusinessData> : null
+  return user ? <BusinessData>{children}</BusinessData> : null
 }
 
 export default AuthComponent

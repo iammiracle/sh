@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import TextInput from '@/components/Common/TextInput'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks/hooks'
 import { editUserAddress, updateUserField } from '@/redux/users/users.reducer'
@@ -49,20 +48,15 @@ export const AddressForm = ({
   /**
    * Set address from google
    */
-  const [address, setAddress] = useState<IAddress>({})
-
-  useEffect(() => {
-    console.log(address)
-    if (address && Object.keys(address).length > 0) {
-      const editAddress = { street, city, country, state, zip }
-      dispatch(
-        editUserAddress({
-          ...editAddress,
-          ...address
-        })
-      )
-    }
-  }, [address])
+  const handleAddressSelect = (selectedAddress: IAddress) => {
+    const editAddress = { street, city, country, state, zip }
+    dispatch(
+      editUserAddress({
+        ...editAddress,
+        ...selectedAddress
+      })
+    )
+  }
 
   return (
     <form className="mt-5 personal__form">
@@ -70,7 +64,7 @@ export const AddressForm = ({
         <Address
           streetAddress={true}
           streetValue={street}
-          setParentAddress={setAddress}
+          setParentAddress={handleAddressSelect}
         />
       </div>
       <div className="grid base:grid-cols-2 gap-5">

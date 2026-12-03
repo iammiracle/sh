@@ -1,7 +1,7 @@
 import PlacesAutocomplete, { geocodeByAddress } from 'react-places-autocomplete'
 import Message from '../Message'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { Spin } from 'antd'
 import { IAddress } from '@/redux/constants'
@@ -21,12 +21,11 @@ const Address = ({
   streetValue,
   streetAddress
 }: AddressProps) => {
-  const [address, setAddress] = useState<string>('')
-  useEffect(() => {
-    if (streetAddress && streetValue) {
-      setAddress(streetValue)
-    }
-  }, [streetAddress, streetValue])
+  const [streetDraft, setStreetDraft] = useState<string | null>(null)
+
+  // The street prop seeds the input; typing keeps a local draft so the field
+  // stays editable without copying the prop into state inside an effect.
+  const address = streetDraft ?? (streetAddress && streetValue ? streetValue : '')
 
   const handleSelect = async (address: string) => {
     try {
@@ -51,7 +50,7 @@ const Address = ({
   }
 
   const handleChange = (address: string) => {
-    setAddress(address)
+    setStreetDraft(address)
   }
 
   return (

@@ -1,7 +1,7 @@
 import Table from 'antd/lib/table'
 import Header from './Header'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import TableRender from '@/components/Common/Tables/TableRender'
 import { getCustomerColumns } from './customerColumns'
 import type { CustomerDataType } from './customerList.types'
@@ -12,10 +12,20 @@ interface CustomersListProps {
 }
 
 const CustomersList = ({ customers, handleDelete }: CustomersListProps) => {
-  const [dataSource, setDataSource] = useState<CustomerDataType[]>([])
-  useEffect(() => {
-    setDataSource(customers || [])
-  }, [customers])
+  /**
+   * Local row removals apply until the `customers` prop identity changes,
+   * matching the previous effect that copied each new prop value into state.
+   */
+  const [localRows, setLocalRows] = useState<{
+    source: CustomerDataType[]
+    data: CustomerDataType[]
+  } | null>(null)
+  const dataSource =
+    localRows && localRows.source === customers
+      ? localRows.data
+      : customers || []
+  const setDataSource = (data: CustomerDataType[]) =>
+    setLocalRows({ source: customers, data })
 
   return (
     <div className="pt-6 px-7 overflow-hidden">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useAppSelector, useAppDispatch } from '@/redux/hooks/hooks'
 import TextInput from '@/components/Common/TextInput'
 
@@ -68,23 +68,19 @@ const Location = () => {
     if (primaryAddress?.length > 0) {
       dispatch(setCustomerEditableAddress(primaryAddress[0]))
     }
-  }, [addresses])
+  }, [addresses, dispatch])
 
   /**
    * Set address from google
    */
-  const [address, setAddress] = useState<IAddress>({})
-
-  useEffect(() => {
-    if (address && Object.keys(address).length > 0) {
-      dispatch(
-        updateCustomerEditableAddress({
-          ...editAddress,
-          ...address
-        })
-      )
-    }
-  }, [address])
+  const handleAddressSelect = (selectedAddress: IAddress) => {
+    dispatch(
+      updateCustomerEditableAddress({
+        ...editAddress,
+        ...selectedAddress
+      })
+    )
+  }
 
   return (
     <div className="customer__location mt-5">
@@ -93,7 +89,7 @@ const Location = () => {
         <Address
           streetAddress={true}
           streetValue={editAddress?.street}
-          setParentAddress={setAddress}
+          setParentAddress={handleAddressSelect}
           type="billing"
         />
       </div>

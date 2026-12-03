@@ -61,7 +61,7 @@ const EditContainer = () => {
         }
       })
     }
-  }, [Router.query])
+  }, [getCustomer, uuid])
 
   /**
    * Create customer
@@ -71,7 +71,7 @@ const EditContainer = () => {
     if (!Router.query.uuid as unknown as string) {
       dispatch(clearCustomerState())
     }
-  }, [])
+  }, [dispatch])
 
   const {
     createCustomer,

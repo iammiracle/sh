@@ -62,7 +62,7 @@ const PersonalContainer = () => {
     } else {
       Message.destroy('updateUserLoader')
     }
-  }, [updateUserStatus.loading, updateUserStatus.loading, createAddressStatus])
+  }, [updateUserStatus.loading, createAddressStatus])
 
   const handleCancel = () => {
     dispatch(handleUserModal(false))

@@ -3,7 +3,7 @@ import { useGetallcategoriesLazyQuery } from '@/graphql/generated/schema'
 import { setCategories } from '@/redux/categories/categories.reducer'
 import { useAppDispatch } from '@/redux/hooks/hooks'
 import { ICategories } from '@/redux/types/category'
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
 
 export const useFetchCategories = () => {
   //  Fetch all cateories
@@ -39,13 +39,13 @@ export const useFetchCategories = () => {
     }
   }, [loading])
 
-  const handleFetchCategoriesFunc = async (): Promise<boolean> => {
+  const handleFetchCategoriesFunc = useCallback(async (): Promise<boolean> => {
     const { data } = await fetchCategories()
 
     if (data?.allCategories) {
       return true
     }
     return false
-  }
+  }, [fetchCategories])
   return { handleFetchCategoriesFunc, loading, data }
 }

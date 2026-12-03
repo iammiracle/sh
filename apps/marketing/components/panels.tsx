@@ -19,7 +19,7 @@ const Panel = (props: any) => {
   };
 
   return (
-    <div className="panel" role="tabpanel" aria-expanded={isActive}>
+    <div className="panel" role="tabpanel">
       <button
         className="panel__label border-t-2 border-gray-400 text-gray-400 py-5"
         role="tab"

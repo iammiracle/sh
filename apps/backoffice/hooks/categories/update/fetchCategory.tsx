@@ -48,7 +48,7 @@ export const useFetchCategoryByUUID = () => {
         }
       })
     }
-  }, [router.query])
+  }, [router.query, getCategoryByUUID])
   useEffect(() => {
     if (loading) {
       Message.loading('Fetching category info!', 'getCategoryByIdLoader')

@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- renders dynamic user-uploaded and blob preview URLs whose dimensions are unknown; sizing is handled with CSS */
 import { CloseCircleOutlined } from '@ant-design/icons'
 
 interface ImageViewProps {

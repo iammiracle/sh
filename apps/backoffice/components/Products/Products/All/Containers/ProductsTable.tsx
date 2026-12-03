@@ -12,11 +12,13 @@ const ProductsTableContainer = () => {
   const dispatch = useAppDispatch()
   const { products } = useAppSelector((state) => state.products)
 
+  const productCount = Object.keys(products).length
+
   useEffect(() => {
-    if (Object.keys(products).length === 0) {
+    if (productCount === 0) {
       fetch()
     }
-  }, [])
+  }, [productCount, fetch])
 
   useEffect(() => {
     if (data?.allProducts) {
@@ -39,7 +41,7 @@ const ProductsTableContainer = () => {
         })
       )
     }
-  }, [data])
+  }, [data, dispatch])
   // Delete a product
   const { handleDeleteFunc } = useDeleteProduct()
   

@@ -101,7 +101,7 @@ export const useFetchProductByUUID = () => {
         }
       })
     }
-  }, [router.query])
+  }, [router.query, getProductByUUID])
   useEffect(() => {
     if (getProductStatus.loading) {
       Message.loading('Fetching product info!', 'getProductByUUIDLoader')

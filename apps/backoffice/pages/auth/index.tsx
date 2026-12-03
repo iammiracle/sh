@@ -9,7 +9,12 @@ import { useRouter } from 'next/router'
 import { useEffect, useRef, useState } from 'react'
 
 const Auth = () => {
-  const [loading, setLoading] = useState<boolean>(false)
+  // A code in the fragment means the exchange flow is about to start, so the
+  // loader is derived from the URL rather than set from inside the effect.
+  const [loading, setLoading] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false
+    return window.location.hash.replace(/^#/, '').length > 0
+  })
   const ref = useRef(false)
   const router = useRouter()
   const dispatch = useAppDispatch()
@@ -63,7 +68,6 @@ const Auth = () => {
         // Scrub the single-use code from the browser address bar immediately
         window.history.replaceState({}, '', '/store/auth')
         exchangeAuthCode({ variables: { code } })
-        setLoading(true)
       } else {
         window.location.href = process.env.NEXT_PUBLIC_AUTH_URL + '/login'
       }
@@ -71,7 +75,7 @@ const Auth = () => {
     return () => {
       ref.current = true
     }
-  }, [])
+  }, [exchangeAuthCode])
 
   useEffect(() => {
     if (loading) {

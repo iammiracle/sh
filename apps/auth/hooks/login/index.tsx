@@ -4,6 +4,8 @@ import { LOGIN } from "@/redux/auth/auth.reducer";
 import { useAppDispatch } from "@/redux/hooks/hooks";
 import { useRouter } from "next/router";
 
+import { redirect } from "../../lib/redirect";
+
 export const useLogin = () => {
   const router = useRouter();
   const dispatch = useAppDispatch();
@@ -62,7 +64,7 @@ export const useLogin = () => {
           return;
         }
         // The code is a URL fragment, so nginx/proxy access logs never see it.
-        location.href = `${storeUrl}/store/auth#${data.tokenAuth.authCode}`;
+        redirect(`${storeUrl}/store/auth#${data.tokenAuth.authCode}`);
       }
     },
   });

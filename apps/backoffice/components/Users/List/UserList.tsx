@@ -1,6 +1,6 @@
 import TableRender from '@/components/Common/Tables/TableRender'
 import Table from 'antd/lib/table'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Header from './Header'
 import { getUserColumns } from './columns'
 import type { DataType } from './types'
@@ -10,10 +10,17 @@ interface UserListProps {
 }
 
 const UserList = ({ users }: UserListProps) => {
-  const [dataSource, setDataSource] = useState<DataType[]>([])
-  useEffect(() => {
-    setDataSource(users)
-  }, [users])
+  /**
+   * Local row removals apply until the `users` prop identity changes,
+   * matching the previous effect that copied each new prop value into state.
+   */
+  const [localRows, setLocalRows] = useState<{
+    source: DataType[]
+    data: DataType[]
+  } | null>(null)
+  const dataSource = localRows && localRows.source === users ? localRows.data : users
+  const setDataSource = (data: DataType[]) =>
+    setLocalRows({ source: users, data })
 
   return (
     <div className="pt-6 px-7 overflow-hidden">

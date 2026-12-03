@@ -113,7 +113,7 @@ const AddressModalContainer = ({
     } else {
       Message.destroy('updateAddressLoader')
     }
-  }, [updateAddressStatus.loading])
+  }, [updateAddressStatus.loading, createAddressStatus.loading])
 
   const customerUUID = useAppSelector((state) => state.customers.customer.uuid)
   const handleSave = () => {
@@ -172,7 +172,7 @@ const AddressModalContainer = ({
     } else {
       dispatch(clearCustomerEditableAddress())
     }
-  }, [defaultAddress])
+  }, [defaultAddress, dispatch])
   return (
     <AddressForm
       loading={createAddressStatus.loading || updateAddressStatus.loading}

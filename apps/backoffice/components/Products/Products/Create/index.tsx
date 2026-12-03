@@ -14,7 +14,7 @@ const CreateContainer = () => {
    */
   useEffect(() => {
     dispatch(clearProductState())
-  }, [])
+  }, [dispatch])
 
   // Create  product
   const { createProductFunc, loading } = useCreateProduct()

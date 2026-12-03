@@ -240,9 +240,11 @@ export const useFetchShippingOptions = () => {
     }
   })
 
+  const shippingOptionCount = Object.keys(options).length
+
   useEffect(() => {
-    if (Object.keys(options).length === 0) {
+    if (shippingOptionCount === 0) {
       getShipping()
     }
-  }, [])
+  }, [shippingOptionCount, getShipping])
 }

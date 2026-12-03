@@ -8,11 +8,12 @@ const CategoriesListContainer = () => {
   // Fetch categories
   const categories = useAppSelector((state) => state.categories.categories)
   const { handleFetchCategoriesFunc } = useFetchCategories()
+  const categoryCount = Object.keys(categories).length
   useEffect(() => {
-    if (Object.keys(categories).length === 0) {
+    if (categoryCount === 0) {
       handleFetchCategoriesFunc()
     }
-  }, [])
+  }, [categoryCount, handleFetchCategoriesFunc])
 
   // Delete category
   const { handleDeleteFunc } = useDeleteCategory()

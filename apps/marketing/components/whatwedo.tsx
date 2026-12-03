@@ -129,6 +129,7 @@ function OneSection({
         <img
           className="rounded-2xl drop-shadow-lg w-auto object-cover object-center md:w-full h-full ml-auto"
           src={image}
+          alt=""
         />
       </motion.div>
     </motion.div>

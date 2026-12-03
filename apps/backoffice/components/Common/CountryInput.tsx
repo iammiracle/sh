@@ -1,6 +1,6 @@
 import { useAppSelector } from '@/redux/hooks/hooks'
 import getLanguagesTimezonesCountries from '@/utils/timezonesCountriesLanguages'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 import SelectInput from './SelectInput'
 
 interface Props {
@@ -30,18 +30,10 @@ const CountryInput = ({
   /**
    * Format country
    */
-  const [formattedCountry, setFormattedCountry] = useState<string>('')
-  useEffect(() => {
-    if (countries.length !== 0 && valueAsCode && valueAsCode.length > 0) {
-      const index = countries.findIndex((value) => value.code === valueAsCode)
-      if (index === -1) {
-        setFormattedCountry('')
-        return
-      }
-
-      setFormattedCountry(countries[index].name)
-    }
-  }, [valueAsCode, countries])
+  const formattedCountry =
+    countries.length !== 0 && valueAsCode && valueAsCode.length > 0
+      ? countries.find((value) => value.code === valueAsCode)?.name || ''
+      : ''
 
   return (
     <SelectInput

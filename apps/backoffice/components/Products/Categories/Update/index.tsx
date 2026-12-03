@@ -14,7 +14,7 @@ const UpdateContainer = () => {
    */
   useEffect(() => {
     dispatch(clearCategoryState())
-  }, [])
+  }, [dispatch])
 
   /**
    * Fetch category

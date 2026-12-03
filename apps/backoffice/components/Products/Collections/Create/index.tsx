@@ -13,7 +13,7 @@ const CreateContainer = () => {
    */
   useEffect(() => {
     dispatch(clearCollectionState())
-  }, [])
+  }, [dispatch])
 
   // Handle create collection
   const { handleCreateFunc, loading } = useCreateCollection()

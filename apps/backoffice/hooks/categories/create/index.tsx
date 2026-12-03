@@ -73,9 +73,9 @@ export const useCreateCategory = () => {
           return
         }
         if (data.createCategory?.ok) {
-          values.imageList &&
-            values.imageList.url.length > 0 &&
+          if (values.imageList && values.imageList.url.length > 0) {
             URL.revokeObjectURL(values.imageList.url)
+          }
 
           router.replace('/categories')
 

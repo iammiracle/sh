@@ -21,7 +21,7 @@ const DetailsContainer = () => {
    */
   useEffect(() => {
     dispatch(clearCustomerState())
-  }, [])
+  }, [dispatch])
 
   /**
    * Fetch user Data
@@ -78,7 +78,7 @@ const DetailsContainer = () => {
         }
       })
     }
-  }, [router.query])
+  }, [router.query, getCustomerByUUID])
 
   useEffect(() => {
     if (loading) {

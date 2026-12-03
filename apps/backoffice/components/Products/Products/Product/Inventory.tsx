@@ -36,13 +36,14 @@ const Inventory = () => {
                 `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
               }
               onChange={(e: unknown) => {
-                e &&
+                if (e) {
                   dispatch(
                     updateProductField({
                       fieldName: 'stockQuantity',
                       value: e as number
                     })
                   )
+                }
               }}
             />
           </div>

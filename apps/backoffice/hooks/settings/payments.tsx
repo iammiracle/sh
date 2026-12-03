@@ -176,7 +176,7 @@ export const useFetchPayouts = () => {
     if (uuid.length === 0) {
       fetch()
     }
-  }, [])
+  }, [fetch, uuid.length])
 
   //   Loading state
   useEffect(() => {

@@ -1,6 +1,6 @@
 import Message from '@/components/Common/Message'
 import { useGetcollectionbyuuidLazyQuery } from '@/graphql/generated/schema'
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
 
 export const useFetchCollectionByUuid = () => {
   /**
@@ -22,14 +22,17 @@ export const useFetchCollectionByUuid = () => {
     }
   }, [loading])
 
-  const handleFetchFunc = async (uuid: string): Promise<boolean> => {
-    const { data } = await getCollectionByUUID({ variables: { uuid } })
-    if (data?.getCollection) {
-      return true
-    }
+  const handleFetchFunc = useCallback(
+    async (uuid: string): Promise<boolean> => {
+      const { data } = await getCollectionByUUID({ variables: { uuid } })
+      if (data?.getCollection) {
+        return true
+      }
 
-    return false
-  }
+      return false
+    },
+    [getCollectionByUUID]
+  )
 
   return { loading, data, handleFetchFunc }
 }

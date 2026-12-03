@@ -105,6 +105,7 @@ const Demo: NextPage = () => {
             <img
               className="rounded-2xl drop-shadow-lg w-full"
               src="/demo-dashboard.jpg"
+              alt=""
             ></img>
           </div>
           <div className="top-0 absolute backface-hidden w-full h-full">

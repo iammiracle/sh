@@ -26,29 +26,28 @@ const BusinessData = ({ children }: { children: React.ReactNode }) => {
     }
   })
 
-  /**
-   * Check if business is present in the session
-   */
-
-  const getBusiness = async (): Promise<Partial<StoreType> | null> => {
-    const data = sessionStorage.getItem('store:business')
-    if (data) {
-      const business: StoreType = JSON.parse(data)
-      return business
-    } else {
-      const { data } = await fetchTenant()
-
-      if (data?.getStoreInfo) {
-        return data.getStoreInfo
-      }
-    }
-    return null
-  }
-
   //    Run useEffect once
   const ref = useRef(true)
 
   useEffect(() => {
+    /**
+     * Check if business is present in the session
+     */
+    const getBusiness = async (): Promise<Partial<StoreType> | null> => {
+      const stored = sessionStorage.getItem('store:business')
+      if (stored) {
+        const business: StoreType = JSON.parse(stored)
+        return business
+      } else {
+        const { data } = await fetchTenant()
+
+        if (data?.getStoreInfo) {
+          return data.getStoreInfo
+        }
+      }
+      return null
+    }
+
     if (!businessName && ref.current) {
       getBusiness().then((business) => {
         if (business) {
@@ -118,7 +117,7 @@ const BusinessData = ({ children }: { children: React.ReactNode }) => {
     return () => {
       ref.current = false
     }
-  }, [businessName])
+  }, [businessName, dispatch, fetchTenant])
   return <div>{children}</div>
 }
 

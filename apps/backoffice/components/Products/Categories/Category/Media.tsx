@@ -22,7 +22,6 @@ const Media = () => {
     <div className="edit__category__media cm-border">
       <div className="mt-0">
         <div className="edit__category__media__image w-full">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <span className="w-full">
             <ImageUpload
               images={imageList && imageList.url.length > 0 ? [imageList] : []}

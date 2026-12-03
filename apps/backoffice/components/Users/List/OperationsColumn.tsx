@@ -1,4 +1,4 @@
-import type { Dispatch, Key, SetStateAction } from 'react'
+import type { Dispatch, Key } from 'react'
 import type { ColumnsType } from 'antd/lib/table'
 import { Dropdown } from 'antd'
 import Image from 'next/image'
@@ -7,7 +7,7 @@ import type { DataType } from './types'
 
 export interface OperationsColumnDeps {
   dataSource: DataType[]
-  setDataSource: Dispatch<SetStateAction<DataType[]>>
+  setDataSource: (data: DataType[]) => void
   selectedRowKeys: Key[]
   setSelectedRowKeys: Dispatch<Key[]>
 }

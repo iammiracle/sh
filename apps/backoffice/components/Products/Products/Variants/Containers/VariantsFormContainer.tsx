@@ -5,7 +5,7 @@ import {
 } from '@/graphql/generated/schema'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks/hooks'
 import { removeProductEditVariant } from '@/redux/products/products.reducer'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect } from 'react'
 import VariantsForm from '../Variants/VariantsForm'
 
 const VariantsFormContainer = () => {
@@ -14,38 +14,13 @@ const VariantsFormContainer = () => {
    * Set variants
    */
   const { open } = useAppSelector((state) => state.products.productVariantModal)
-  const [variants, setVariants] = useState<
-    {
-      id: string
-      image: string
-      extraPrice: number
-      name: string
-    }[]
-  >([])
 
   /**
    * Fetch variants
    */
 
   const { id } = useAppSelector((state) => state.products.product)
-  const [getProductVariants, { loading }] = useGetproductvariantsLazyQuery({
-    onCompleted: ({ getProduct }) => {
-      if (getProduct?.variants) {
-        setVariants(
-          getProduct.variants.map((varr) => ({
-            extraPrice: varr.extraPrice,
-            id: varr.id,
-            image: '',
-            name:
-              varr.attributeValues.reduce(
-                (prev, current) =>
-                  prev.length > 0 ? prev + '/' + current.value : current.value,
-                ''
-              ) || ''
-          }))
-        )
-      }
-    },
+  const [getProductVariants, { loading, data }] = useGetproductvariantsLazyQuery({
     fetchPolicy: 'cache-and-network',
     variables: {
       id: id as string
@@ -53,12 +28,27 @@ const VariantsFormContainer = () => {
   })
 
   /**
+   * Variants are derived from the query result so no state copy is needed.
+   */
+  const variants =
+    data?.getProduct?.variants?.map((varr) => ({
+      extraPrice: varr.extraPrice,
+      id: varr.id,
+      image: '',
+      name:
+        varr.attributeValues.reduce(
+          (prev, current) =>
+            prev.length > 0 ? prev + '/' + current.value : current.value,
+          ''
+        ) || ''
+    })) || []
+
+  /**
    * Fetch variants
    */
   useEffect(() => {
-    setVariants([])
     getProductVariants()
-  }, [open])
+  }, [open, getProductVariants])
 
   /**
    * Save changes

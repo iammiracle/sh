@@ -25,9 +25,9 @@ export const useUpdateCollection = () => {
       }
       if (data.updateCollection?.ok) {
         Message.success('Collection updated successfully!')
-        values.image &&
-          values.image.url.length > 0 &&
+        if (values.image && values.image.url.length > 0) {
           URL.revokeObjectURL(values.image.url)
+        }
 
         router.replace('/collections')
       }
@@ -79,7 +79,7 @@ export const useFetchCollection = () => {
     if (router.query.uuid as string) {
       handleFetchFunc(router.query.uuid as string)
     }
-  }, [router.query])
+  }, [router.query, handleFetchFunc])
 
   useEffect(() => {
     if (data) {
@@ -104,7 +104,7 @@ export const useFetchCollection = () => {
         })
       )
     }
-  }, [data])
+  }, [data, dispatch])
 
   return { loading }
 }

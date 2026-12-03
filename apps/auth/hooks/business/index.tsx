@@ -1,5 +1,6 @@
 import Message from "@/components/common/Message";
 import { useRegister_BusinessMutation } from "@/graphql/shgraphql/schema";
+import { redirect } from "../../lib/redirect";
 
 export const useCreateStore = () => {
   const [createStore, { loading, data }] = useRegister_BusinessMutation({
@@ -19,7 +20,7 @@ export const useCreateStore = () => {
           return;
         }
         // Fragment, not path: the exchange code never reaches access logs.
-        location.href = `${storeUrl}/store/auth#${data.createStore.authCode}`;
+        redirect(`${storeUrl}/store/auth#${data.createStore.authCode}`);
       }
     },
   });

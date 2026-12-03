@@ -9,6 +9,8 @@ import {
 } from "@apollo/client";
 import { onError } from "@apollo/client/link/error";
 
+import { redirectToLogin } from "../lib/redirect";
+
 /**
  * Apollo client for the onboarding app.
  *
@@ -44,7 +46,7 @@ const errorLink = onError(
               try {
                 const renewed = await getnewToken();
                 if (!renewed) {
-                  location.href = "/login";
+                  redirectToLogin();
                   return;
                 }
 
@@ -64,7 +66,7 @@ const errorLink = onError(
         }
 
         if (err.message === "Invalid refresh token") {
-          location.href = "/login";
+          redirectToLogin();
         }
       }
     }

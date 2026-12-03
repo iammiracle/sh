@@ -35,7 +35,7 @@ const ProfileHeaderContainer = () => {
     if (!user?.email) {
       getMe()
     }
-  }, [user])
+  }, [user, getMe])
 
   return (
     <ProfileHeader

@@ -68,5 +68,5 @@ export const useFetchOrderByUUID = () => {
         }
       })
     }
-  }, [router.query])
+  }, [router.query, getOrderByUUID])
 }

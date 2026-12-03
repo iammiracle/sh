@@ -4,7 +4,7 @@ import {
   useDeletecollectionproductMutation
 } from '@/graphql/generated/schema'
 import { useAppSelector } from '@/redux/hooks/hooks'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 const useCollectionProductHook = () => {
   const { createProducts, deleteProducts } = useAppSelector(
@@ -38,7 +38,7 @@ const useCollectionProductHook = () => {
       }
     })
 
-  const handleCreate = () => {
+  const handleCreate = useCallback(() => {
     if (createUUID.length === 0) {
       return
     }
@@ -51,11 +51,11 @@ const useCollectionProductHook = () => {
         }
       }
     })
-  }
+  }, [createUUID, createProducts, id, createCollectionProduct])
 
   useEffect(() => {
     handleCreate()
-  }, [createUUID])
+  }, [createUUID, handleCreate])
 
   const handleCreateCollectionProduct = () => {
     setCreateUUID(createProducts.map((prod) => prod.uuid))
@@ -74,7 +74,7 @@ const useCollectionProductHook = () => {
       }
     })
 
-  const handleDelete = () => {
+  const handleDelete = useCallback(() => {
     if (deleteUuids.length === 0) {
       return
     }
@@ -93,11 +93,11 @@ const useCollectionProductHook = () => {
         }
       }
     })
-  }
+  }, [deleteUuids, deleteCollectionProduct])
 
   useEffect(() => {
     handleDelete()
-  }, [deleteUuids])
+  }, [deleteUuids, handleDelete])
 
   const handleDeleteCollectionProduct = () => {
     setDeleteUuids(deleteProducts.map((prod) => prod.collectionProductUuid!))
