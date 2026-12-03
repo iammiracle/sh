@@ -202,18 +202,42 @@ class AddressSerializer(serializers.ModelSerializer):
             'address_type'
         )
 
-    @staticmethod
-    def validate_customer(customer):
+    def validate_customer(self, customer):
         try:
-            return Customer.objects.get(uuid=customer)
+            customer_obj = Customer.objects.get(uuid=customer)
         except Customer.DoesNotExist as e:
             raise serializers.ValidationError('Invalid Customer UUID') from e
+        if customer_obj.user_id is not None:
+            from account.decorators import is_store_merchant
+
+            request = self.context.get('request')
+            user = getattr(request, 'user', None)
+            store = getattr(request, 'tenant', None)
+            if (
+                user is None
+                or not user.is_authenticated
+                or (
+                    customer_obj.user_id != user.id
+                    and not is_store_merchant(user, store)
+                )
+            ):
+                raise serializers.ValidationError('Invalid Customer UUID')
+        return customer_obj
 
     def create(self, validated_data):
         customer = validated_data.pop('customer') if validated_data.get('customer') else None
+        validated_data.pop('user', None)
+        request = self.context.get('request')
+        request_user = getattr(request, 'user', None)
+        owner = (
+            request_user
+            if (request_user is not None and request_user.is_authenticated)
+            else None
+        )
         try:
             address = Address.objects.create(
-                customer=customer, **validated_data)
+                user=owner, customer=customer, **validated_data
+            )
         except Address.DoesNotExist as e:
             raise serializers.ValidationError('Invalid Address UUID') from e
         return address

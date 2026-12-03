@@ -5,10 +5,13 @@ Never trust browser-reported payment statuses or amounts: always verify
 against Flutterwave's /transactions/{id}/verify endpoint using FLW_SECRET_KEY.
 """
 import hmac
+import re
 from decimal import Decimal
 
 import requests
 from django.conf import settings
+
+_TRANSACTION_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 
 
 class PaymentVerificationError(Exception):
@@ -21,9 +24,12 @@ def verify_flutterwave_transaction(
     expected_tx_ref: str,
     expected_amount: Decimal,
     expected_currency: str,
+    expected_store_uuid=None,
+    expected_order_uuid=None,
 ) -> dict:
     """
-    Call Flutterwave's verify API and confirm status, tx_ref, amount, and currency.
+    Call Flutterwave's verify API and confirm status, tx_ref, amount, currency,
+    and (when provided) store/order metadata binding.
     Returns normalized verified payment fields on success.
     """
     if not settings.FLW_SECRET_KEY:
@@ -31,7 +37,11 @@ def verify_flutterwave_transaction(
             "FLW_SECRET_KEY is not configured on the server."
         )
 
-    url = f"{settings.FLW_API_BASE_URL.rstrip('/')}/transactions/{transaction_id}/verify"
+    tx_id = str(transaction_id or "").strip()
+    if not _TRANSACTION_ID_RE.fullmatch(tx_id):
+        raise PaymentVerificationError("Invalid Flutterwave transaction ID.")
+
+    url = f"{settings.FLW_API_BASE_URL.rstrip('/')}/transactions/{tx_id}/verify"
     headers = {
         "Authorization": f"Bearer {settings.FLW_SECRET_KEY}",
         "Content-Type": "application/json",
@@ -59,6 +69,24 @@ def verify_flutterwave_transaction(
 
     if data.get("tx_ref") != expected_tx_ref:
         raise PaymentVerificationError("Transaction reference mismatch.")
+
+    meta = data.get("meta") or {}
+    if expected_store_uuid is not None:
+        verified_store = str(
+            meta.get("store_uuid") or meta.get("storeUUID") or ""
+        ).strip()
+        if not verified_store or verified_store != str(expected_store_uuid):
+            raise PaymentVerificationError("Transaction store mismatch.")
+
+    if expected_order_uuid is not None:
+        verified_order = str(
+            meta.get("order_uuid")
+            or meta.get("orderUUID")
+            or data.get("tx_ref")
+            or ""
+        ).strip()
+        if verified_order != str(expected_order_uuid):
+            raise PaymentVerificationError("Transaction order mismatch.")
 
     verified_currency = (data.get("currency") or "").upper()
     if expected_currency and verified_currency != expected_currency.upper():

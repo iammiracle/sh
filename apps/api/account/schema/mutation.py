@@ -143,7 +143,7 @@ address_generator = MutationGenerator(
 
 
 def get_address_serializer_kwargs(info, input):
-    if info.context.user:
+    if info.context.user.is_authenticated:
         input['user'] = info.context.user.id
     return {'data': input, 'context': {'request': info.context}}
 

@@ -1838,7 +1838,6 @@ type ShippingType {
   shippingRegion: String
   shippingType: ShippingShippingShippingTypeChoices!
   visibleOnCheckout: Boolean!
-  shipping: [OrderType!]!
 }
 
 """An enumeration."""

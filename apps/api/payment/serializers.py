@@ -86,17 +86,20 @@ class PaymentSerializer(serializers.ModelSerializer):
         ):
             validated_data.pop(protected, None)
 
-        # Ownership check for authenticated non-merchant users
-        if (
-            order.user is not None
-            and user is not None
-            and user.is_authenticated
-            and order.user != user
-            and not is_store_merchant(user, store)
-        ):
-            raise serializers.ValidationError(
-                {"order": "You do not have permission to pay for this order."}
-            )
+        # Ownership check: orders owned by a registered user can only be paid
+        # by that user or a store merchant (never by an unauthenticated caller).
+        if order.user_id is not None:
+            if (
+                user is None
+                or not user.is_authenticated
+                or (
+                    order.user_id != user.id
+                    and not is_store_merchant(user, store)
+                )
+            ):
+                raise serializers.ValidationError(
+                    {"order": "You do not have permission to pay for this order."}
+                )
 
         # Idempotency: a retry may return the existing payment, but only for
         # the same order. Never let a known tx_ref read or confirm another order.
@@ -114,6 +117,8 @@ class PaymentSerializer(serializers.ModelSerializer):
                 expected_tx_ref=tx_ref,
                 expected_amount=order.total_price,
                 expected_currency=order.currency,
+                expected_store_uuid=getattr(store, "uuid", None),
+                expected_order_uuid=order.uuid,
             )
         except PaymentVerificationError as exc:
             raise serializers.ValidationError({"payment": str(exc)}) from exc

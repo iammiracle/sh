@@ -120,6 +120,8 @@ def flutterwave_webhook(request):
                 expected_tx_ref=tx_ref,
                 expected_amount=order.total_price,
                 expected_currency=order.currency,
+                expected_store_uuid=store.uuid,
+                expected_order_uuid=order.uuid,
             )
         except PaymentVerificationError as exc:
             logger.warning("Flutterwave webhook verification failed: %s", exc)

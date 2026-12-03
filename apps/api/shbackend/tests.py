@@ -191,6 +191,37 @@ class GraphQLValidationTests(SimpleTestCase):
         self.assertTrue(errors)
         self.assertIn("too many fields", errors[0].message.lower())
 
+    def test_depth_limit_follows_named_fragments(self):
+        document = parse(
+            """
+            query { ...A }
+            fragment A on Query { myUserInfo { ...B } }
+            fragment B on UserType { customer { ...C } }
+            fragment C on CustomerType { addressSet { city } }
+            """
+        )
+        shallow = type(
+            "ShallowDepthLimitRule", (DepthLimitRule,), {"max_depth": 2}
+        )
+        errors = validate(schema.graphql_schema, document, [shallow])
+        self.assertTrue(errors)
+        self.assertIn("too deep", errors[0].message)
+
+    def test_field_limit_counts_expanded_fragments(self):
+        document = parse(
+            """
+            query {
+              a: myUserInfo { ...U }
+              b: myUserInfo { ...U }
+            }
+            fragment U on UserType { email firstName }
+            """
+        )
+        limited = type("FourFieldLimitRule", (FieldLimitRule,), {"max_fields": 4})
+        errors = validate(schema.graphql_schema, document, [limited])
+        self.assertTrue(errors)
+        self.assertIn("too many fields", errors[0].message.lower())
+
     def test_introspection_rule_rejects_schema_fields(self):
         document = parse("{ __schema { queryType { name } } }")
         errors = validate(
@@ -246,6 +277,45 @@ class GraphQLRateLimitTests(TenantTestCase):
         response = self._login()
         self.assertEqual(response.status_code, 429)
         self.assertIn("Too many attempts", response.json()["detail"])
+
+    def test_comment_and_spoofed_operation_name_cannot_bypass_rate_limit(self):
+        query = (
+            "# leading comment\n"
+            "mutation NotLogin { "
+            'tokenAuth(email: "rate-limit@example.com", password: "Password!123") { '
+            "user { email } } }"
+        )
+        for _ in range(20):
+            resp = self.client.post(
+                "/graphql/",
+                data=json.dumps({"operationName": "NotLogin", "query": query}),
+                content_type="application/json",
+                HTTP_HOST=self.host,
+                HTTP_ORIGIN=self.origin,
+            )
+            self.assertEqual(resp.status_code, 200)
+        blocked = self.client.post(
+            "/graphql/",
+            data=json.dumps({"operationName": "NotLogin", "query": query}),
+            content_type="application/json",
+            HTTP_HOST=self.host,
+            HTTP_ORIGIN=self.origin,
+        )
+        self.assertEqual(blocked.status_code, 429)
+
+    def test_aliased_mutations_consume_one_token_per_alias(self):
+        aliases = " ".join(
+            f'a{i}: tokenAuth(email: "rate-limit@example.com", password: "Password!123") {{ user {{ email }} }}'
+            for i in range(21)
+        )
+        response = self.client.post(
+            "/graphql/",
+            data=json.dumps({"query": f"mutation {{ {aliases} }}"}),
+            content_type="application/json",
+            HTTP_HOST=self.host,
+            HTTP_ORIGIN=self.origin,
+        )
+        self.assertEqual(response.status_code, 429)
 
 
 class BrowserAuthCookieTests(TenantTestCase):
@@ -416,6 +486,13 @@ class GraphQLSchemaSecurityTests(SimpleTestCase):
         for forbidden in ("owner", "memberships", "schemaName", "isActive"):
             self.assertNotIn(forbidden, store_fields)
 
+    def test_shipping_type_blocks_order_reverse_relation(self):
+        shipping_fields = set(
+            schema.graphql_schema.type_map["ShippingType"].fields.keys()
+        )
+        self.assertNotIn("shipping", shipping_fields)
+        self.assertNotIn("id", shipping_fields)
+
     def test_product_type_blocks_private_metadata_and_order_traversal(self):
         product_fields = set(
             schema.graphql_schema.type_map["ProductGraphqlType"].fields.keys()
@@ -525,6 +602,52 @@ class PaymentSecurityTests(SimpleTestCase):
                 expected_tx_ref="tx-123",
                 expected_amount=Decimal("5000.00"),
                 expected_currency="NGN",
+            )
+
+    @override_settings(
+        FLW_SECRET_KEY="FLWSECK_TEST-secret",
+        FLW_API_BASE_URL="https://api.flutterwave.com/v3",
+    )
+    def test_verify_rejects_malformed_transaction_id(self):
+        with self.assertRaises(PaymentVerificationError):
+            verify_flutterwave_transaction(
+                transaction_id="../../subaccounts",
+                expected_tx_ref="tx-123",
+                expected_amount=Decimal("5000.00"),
+                expected_currency="NGN",
+            )
+
+    @override_settings(
+        FLW_SECRET_KEY="FLWSECK_TEST-secret",
+        FLW_API_BASE_URL="https://api.flutterwave.com/v3",
+    )
+    @patch("payment.flutterwave.requests.get")
+    def test_verify_rejects_store_uuid_mismatch(self, mock_get):
+        mock_response = MagicMock()
+        mock_response.json.return_value = {
+            "status": "success",
+            "data": {
+                "id": 999,
+                "status": "successful",
+                "tx_ref": "order-1",
+                "amount": 5000,
+                "currency": "NGN",
+                "meta": {
+                    "store_uuid": "store-a",
+                    "order_uuid": "order-1",
+                },
+            },
+        }
+        mock_get.return_value = mock_response
+
+        with self.assertRaises(PaymentVerificationError):
+            verify_flutterwave_transaction(
+                transaction_id="999",
+                expected_tx_ref="order-1",
+                expected_amount=Decimal("5000.00"),
+                expected_currency="NGN",
+                expected_store_uuid="store-b",
+                expected_order_uuid="order-1",
             )
 
     @override_settings(FLW_WEBHOOK_SECRET_HASH="expected-secret-hash")

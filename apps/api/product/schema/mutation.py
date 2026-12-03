@@ -116,6 +116,7 @@ product_rate = MutationGenerator(
     input_class=ProductRateInput,
     output_object='product_rate',
     output_type=ProductRateType,
+    only_logged=True,
     only_client=False,
     model_class=ProductRate,
     pk_field='id'

@@ -48,19 +48,45 @@ class OrderSerializer(serializers.ModelSerializer):
         # for backwards compatibility, but they are ignored.
         read_only_fields = ("total_price", "currency", "user")
 
-    @staticmethod
-    def validate_billing_address(billing_address):
-        try:
-            return Address.objects.get(uuid=billing_address)
-        except Address.DoesNotExist as e:
-            raise serializers.ValidationError("Invalid Billing Address") from e
+    def _ensure_owned_or_guest(self, owner_user_id, error_message):
+        if owner_user_id is None:
+            return
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        store = getattr(request, "tenant", None)
+        if (
+            user is None
+            or not user.is_authenticated
+            or (
+                owner_user_id != user.id
+                and not is_store_merchant(user, store)
+            )
+        ):
+            raise serializers.ValidationError(error_message)
 
-    @staticmethod
-    def validate_shipping_address(shipping_address):
+    def _validate_address(self, address_uuid, error_message):
         try:
-            return Address.objects.get(uuid=shipping_address)
+            address = Address.objects.select_related("customer").get(
+                uuid=address_uuid
+            )
         except Address.DoesNotExist as e:
-            raise serializers.ValidationError("Invalid Shipping Address") from e
+            raise serializers.ValidationError(error_message) from e
+        self._ensure_owned_or_guest(address.user_id, error_message)
+        if address.customer is not None:
+            self._ensure_owned_or_guest(
+                address.customer.user_id, error_message
+            )
+        return address
+
+    def validate_billing_address(self, billing_address):
+        return self._validate_address(
+            billing_address, "Invalid Billing Address"
+        )
+
+    def validate_shipping_address(self, shipping_address):
+        return self._validate_address(
+            shipping_address, "Invalid Shipping Address"
+        )
 
     @staticmethod
     def validate_shipping(shipping):
@@ -69,12 +95,15 @@ class OrderSerializer(serializers.ModelSerializer):
         except Shipping.DoesNotExist as e:
             raise serializers.ValidationError("Invalid Shipping Option") from e
 
-    @staticmethod
-    def validate_customer(customer):
+    def validate_customer(self, customer):
         try:
-            return Customer.objects.get(uuid=customer)
+            customer_obj = Customer.objects.get(uuid=customer)
         except Customer.DoesNotExist as e:
             raise serializers.ValidationError("Invalid customer id") from e
+        self._ensure_owned_or_guest(
+            customer_obj.user_id, "Invalid customer id"
+        )
+        return customer_obj
 
     @transaction.atomic
     def create(self, validated_data):
@@ -88,8 +117,15 @@ class OrderSerializer(serializers.ModelSerializer):
         validated_data.pop("status", None)
         validated_data.pop("total_price", None)
         validated_data.pop("currency", None)
+        validated_data.pop("user", None)
 
         request = self.context.get("request")
+        request_user = getattr(request, "user", None)
+        owner = (
+            request_user
+            if (request_user is not None and request_user.is_authenticated)
+            else None
+        )
         store = getattr(request, "tenant", None)
         currency = (getattr(store, "store_currency", None) or "NGN").upper()
 
@@ -99,6 +135,7 @@ class OrderSerializer(serializers.ModelSerializer):
         shipping = validated_data.pop("shipping", None)
 
         order = Order.objects.create(
+            user=owner,
             customer=customer,
             billing_address=billing_address,
             shipping_address=shipping_address,
@@ -166,10 +203,17 @@ class OrderSerializer(serializers.ModelSerializer):
         store = getattr(request, "tenant", None)
         is_merchant = is_store_merchant(user, store)
 
+        if not is_merchant and instance.status != OrderStatus.DRAFT:
+            raise serializers.ValidationError(
+                {"status": "Only draft orders can be modified."}
+            )
+
         validated_data.pop("order_lines", None)
         validated_data.pop("total_price", None)
         validated_data.pop("currency", None)
         validated_data.pop("user", None)
+        if not is_merchant:
+            validated_data.pop("tracking_id", None)
         customer = validated_data.pop("customer", None)
         # A guest may link the customer created during checkout to their
         # ownerless draft order. Ownership of the order does not change, and a
