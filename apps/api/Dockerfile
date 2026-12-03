@@ -57,6 +57,8 @@ RUN --mount=type=bind,source=.env.example,target=/app/.env \
     DEBUG=False \
     SECRET_KEY=collectstatic-build-only-placeholder-key-00000000 \
     ALLOWED_HOSTS=localhost \
+    DEFAULT_AUTH_URL=https://localhost \
+    CORS_ALLOWED_ORIGINS= \
     PHONE_VERIFICATION_BACKEND=twilio \
     python manage.py collectstatic --noinput \
     && chown -R app:app /app/staticfiles

@@ -4,12 +4,14 @@ on:
     branches: [main]
     paths:
       - apps/api/**
+      - apps/*/**/*.gql
       - .github/workflows/api.yml
       - .github/workflows/_build.image.yml
   push:
     branches: [main]
     paths:
       - apps/api/**
+      - apps/*/**/*.gql
       - .github/workflows/api.yml
       - .github/workflows/_build.image.yml
   workflow_dispatch:
@@ -89,7 +91,7 @@ jobs:
 
   build:
     needs: check
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/_build.image.yml
     with:
       image: iammiracle/sh-api

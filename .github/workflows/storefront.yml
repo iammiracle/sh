@@ -20,6 +20,9 @@ on:
       - pnpm-workspace.yaml
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     uses: ./.github/workflows/_lint.node.yml
@@ -27,7 +30,7 @@ jobs:
       package: "@sh/storefront"
   build:
     needs: lint
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/_build.image.yml
     with:
       image: iammiracle/sh-storefront
