@@ -2,7 +2,6 @@ import Link from "next/link";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 
-import { Popover } from "antd";
 import AuthHeader from "../common/AuthHeader";
 import FormHeader from "../common/FormHeader";
 import {
@@ -13,6 +12,7 @@ import {
 } from "../common/FormInputs";
 import PrivacyCheckbox from "../common/PrivacyCheckbox";
 import SubmitButton from "../common/SubmitButton";
+import FieldPopover from "./FieldPopover";
 
 export interface RegisterFormikValues {
   lastName: string;
@@ -44,6 +44,9 @@ const ValidationSchema = Yup.object({
   phoneCode: Yup.string().required("Please enter your country phone code"),
 });
 
+const PHONE_PATTERN =
+  /^(?:(?:\(?(?:00|\+)([1-4]\d\d|[1-9]\d?)\)?)?[\-\.\ \\\/]?)?((?:\(?\d{1,}\)?[\-\.\ \\\/]?){0,})(?:[\-\.\ \\\/]?(?:#|ext\.?|extension|x)[\-\.\ \\\/]?(\d+))?$/i;
+
 interface RegisterProps {
   handleSubmit: (values: RegisterFormikValues) => void;
   messages?: string[];
@@ -63,23 +66,22 @@ const Register = ({ handleSubmit, messages, loading }: RegisterProps) => {
     },
     validationSchema: ValidationSchema,
     onSubmit: (values: RegisterFormikValues) => {
-      if (
-        /^(?:(?:\(?(?:00|\+)([1-4]\d\d|[1-9]\d?)\)?)?[\-\.\ \\\/]?)?((?:\(?\d{1,}\)?[\-\.\ \\\/]?){0,})(?:[\-\.\ \\\/]?(?:#|ext\.?|extension|x)[\-\.\ \\\/]?(\d+))?$/i.test(
-          values.phoneCode + values.phoneNumber
-        )
-      ) {
+      if (PHONE_PATTERN.test(values.phoneCode + values.phoneNumber)) {
         handleSubmit({
           ...values,
           phoneNumber: values.phoneCode + values.phoneNumber,
         });
-      } else {
-        formik.setFieldError(
-          "phoneNumber",
-          "Please provide a valid phone number"
-        );
+        return;
       }
+      formik.setFieldError("phoneNumber", "Please provide a valid phone number");
     },
   });
+
+  const errorFor = (name: keyof RegisterFormikValues) =>
+    formik.touched[name] ? formik.errors[name] : undefined;
+  const phoneError =
+    (formik.touched.phoneNumber && formik.errors.phoneNumber) ||
+    (formik.touched.phoneCode && formik.errors.phoneCode);
 
   return (
     <div className="register">
@@ -88,97 +90,42 @@ const Register = ({ handleSubmit, messages, loading }: RegisterProps) => {
         heading="Register"
         text="Let's get to know you, so you can start managing your hustle"
       />
-      {messages &&
-        messages.map((message) => (
-          <div key={message} className="form__header mb-4">
-            <p
-              className="text-secondary font-bold"
-              style={{
-                fontWeight: 600,
-                color: "red",
-              }}
-            >
-              {message.toUpperCase()}
-            </p>
-          </div>
-        ))}
-      <form onSubmit={formik.handleSubmit}>
-        {/* First Name */}
-        <div className="flex flex-col md:flex-row justify-between w-full items-center my-0 md:my-7">
-          <Popover
-            placement="topLeft"
-            trigger={"hover"}
-            overlayStyle={{
-              paddingBottom: "25px",
-            }}
-            overlayClassName={
-              formik.touched.firstName &&
-              (formik.errors.firstName?.length as number) > 0
-                ? "name-popover-visible bottom-1"
-                : "name-popover-hidden"
-            }
-            content={
-              <>
-                {formik.touched.firstName &&
-                  (formik.errors.firstName?.length as number) > 0 && (
-                    <div
-                      style={{
-                        maxWidth: "350px ",
-                      }}
-                    >
-                      <p className="font-xs text-primary-blue_dark_1">
-                        {formik.errors.firstName}
-                      </p>
-                    </div>
-                  )}
-              </>
-            }
+      {messages?.map((message) => (
+        <div key={message} className="form__header mb-4">
+          <p
+            className="text-secondary font-bold"
+            style={{ fontWeight: 600, color: "red" }}
           >
-            <div className="w-full  ">
+            {message.toUpperCase()}
+          </p>
+        </div>
+      ))}
+      <form onSubmit={formik.handleSubmit}>
+        <div className="flex flex-col md:flex-row justify-between w-full items-center my-0 md:my-7">
+          <FieldPopover
+            overlayClass="name"
+            show={Boolean(errorFor("firstName"))}
+            error={formik.errors.firstName}
+          >
+            <div className="w-full">
               <TextInput
                 labelTitle="First Name"
                 name="firstName"
                 placeholder="Enter your First Name"
                 value={formik.values.firstName}
-                hasError={
-                  formik.touched.firstName &&
-                  (formik.errors.firstName?.length as number) > 0
-                }
+                hasError={Boolean(errorFor("firstName"))}
                 onChange={formik.handleChange}
               />
             </div>
-          </Popover>
+          </FieldPopover>
 
           <div />
           <span className="mt-7 md:mt-0 md:inline md:mx-[15px] "></span>
-          <Popover
-            placement="topLeft"
-            trigger={"hover"}
-            overlayStyle={{
-              paddingBottom: "25px",
-            }}
-            overlayClassName={
-              formik.touched.lastName &&
-              (formik.errors.lastName?.length as number) > 0
-                ? "name-popover-visible bottom-1"
-                : "name-popover-hidden"
-            }
-            content={
-              <>
-                {formik.touched.lastName &&
-                  (formik.errors.lastName?.length as number) > 0 && (
-                    <div
-                      style={{
-                        maxWidth: "350px",
-                      }}
-                    >
-                      <p className="font-xs text-primary-blue_dark_1">
-                        {formik.errors.lastName}
-                      </p>
-                    </div>
-                  )}
-              </>
-            }
+
+          <FieldPopover
+            overlayClass="name"
+            show={Boolean(errorFor("lastName"))}
+            error={formik.errors.lastName}
           >
             <div className="w-full">
               <TextInput
@@ -186,180 +133,73 @@ const Register = ({ handleSubmit, messages, loading }: RegisterProps) => {
                 name="lastName"
                 placeholder="Enter your Last Name"
                 value={formik.values.lastName}
-                hasError={
-                  formik.touched.lastName &&
-                  (formik.errors.lastName?.length as number) > 0
-                }
+                hasError={Boolean(errorFor("lastName"))}
                 onChange={formik.handleChange}
               />
             </div>
-          </Popover>
+          </FieldPopover>
         </div>
         <div className="mt-7 md:mt-0" />
-        {/* Email */}
-        <Popover
-          placement="topLeft"
-          trigger={"hover"}
-          overlayStyle={{
-            paddingBottom: "25px",
-          }}
-          overlayClassName={
-            formik.touched.email && (formik.errors.email?.length as number) > 0
-              ? "email-popover-visible bottom-1"
-              : "email-popover-hidden"
-          }
-          content={
-            <>
-              {formik.touched.email &&
-                (formik.errors.email?.length as number) > 0 && (
-                  <div
-                    style={{
-                      maxWidth: "350px",
-                    }}
-                  >
-                    <p className="font-xs text-primary-blue_dark_1">
-                      {formik.errors.email}
-                    </p>
-                  </div>
-                )}
-            </>
-          }
+
+        <FieldPopover
+          overlayClass="email"
+          show={Boolean(errorFor("email"))}
+          error={formik.errors.email}
         >
           <div>
             <EmailInput
               labelTitle="Email"
               name="email"
               value={formik.values.email}
-              hasError={
-                formik.touched.email &&
-                (formik.errors.email?.length as number) > 0
-              }
+              hasError={Boolean(errorFor("email"))}
               placeholder="Enter your email"
               onChange={formik.handleChange}
             />
           </div>
-        </Popover>
+        </FieldPopover>
         <div className="mt-7" />
 
-        {/* Phone Number */}
-
-        <Popover
-          placement="topLeft"
-          trigger={"hover"}
-          overlayStyle={{
-            paddingBottom: "25px",
-          }}
-          overlayClassName={
-            (formik.touched.phoneNumber &&
-              (formik.errors.phoneNumber?.length as number) > 0) ||
-            (formik.touched.phoneCode &&
-              (formik.errors.phoneCode?.length as number) > 0)
-              ? "name-popover-visible bottom-1"
-              : "name-popover-hidden"
-          }
-          content={
-            <>
-              {formik.touched.phoneNumber &&
-                (formik.errors.phoneNumber?.length as number) > 0 && (
-                  <div
-                    style={{
-                      maxWidth: "350px",
-                    }}
-                  >
-                    <p className="font-xs text-primary-blue_dark_1">
-                      {formik.errors.phoneNumber}
-                    </p>
-                  </div>
-                )}
-              {formik.touched.phoneCode &&
-                (formik.errors.phoneCode?.length as number) > 0 && (
-                  <div
-                    style={{
-                      maxWidth: "350px",
-                    }}
-                  >
-                    <p className="font-xs text-primary-blue_dark_1">
-                      {formik.errors.phoneCode}
-                    </p>
-                  </div>
-                )}
-            </>
-          }
+        <FieldPopover
+          overlayClass="name"
+          show={Boolean(phoneError)}
+          error={formik.errors.phoneNumber || formik.errors.phoneCode}
         >
           <div>
             <PhoneNumberInput
               labelTitle="Phone Number"
               phoneNumber={formik.values.phoneNumber}
               code={formik.values.phoneCode}
-              hasCodeError={
-                formik.touched.phoneCode &&
-                (formik.errors.phoneCode?.length as number) > 0
+              hasCodeError={Boolean(errorFor("phoneCode"))}
+              hasPhoneError={Boolean(errorFor("phoneNumber"))}
+              onPhoneChange={formik.handleChange}
+              onCodeChange={(value) =>
+                formik.setFieldValue("phoneCode", value)
               }
-              hasPhoneError={
-                formik.touched.phoneNumber &&
-                (formik.errors.phoneNumber?.length as number) > 0
-              }
-              onPhoneChange={(e) => {
-                formik.handleChange(e);
-              }}
-              onCodeChange={(e) => {
-                formik.setFieldValue("phoneCode", e);
-              }}
             />
           </div>
-        </Popover>
+        </FieldPopover>
         <div className="mt-7" />
 
-        {/* Password */}
-        <Popover
-          placement="topLeft"
-          trigger={"hover"}
-          overlayStyle={{
-            paddingBottom: "25px",
-          }}
-          overlayClassName={
-            formik.touched.password &&
-            (formik.errors.password?.length as number) > 0
-              ? "password-popover-visible bottom-1"
-              : "password-popover-hidden"
-          }
-          content={
-            <>
-              {formik.touched.password &&
-                (formik.errors.password?.length as number) > 0 && (
-                  <div
-                    style={{
-                      maxWidth: "350px",
-                    }}
-                  >
-                    <p className="font-xs text-primary-blue_dark_1">
-                      {formik.errors.password}
-                    </p>
-                  </div>
-                )}
-            </>
-          }
+        <FieldPopover
+          overlayClass="password"
+          show={Boolean(errorFor("password"))}
+          error={formik.errors.password}
         >
           <div>
             <PasswordInput
               labelTitle="Password"
               name="password"
               value={formik.values.password}
-              hasError={
-                formik.touched.password &&
-                (formik.errors.password?.length as number) > 0
-              }
+              hasError={Boolean(errorFor("password"))}
               placeholder="Enter your password"
               onChange={formik.handleChange}
             />
           </div>
-        </Popover>
+        </FieldPopover>
         <div className="mt-7" />
+
         <PrivacyCheckbox
-          hasError={
-            formik.touched.checked &&
-            (formik.errors.checked?.length as number) > 0
-          }
+          hasError={Boolean(errorFor("checked"))}
           onChange={(event) =>
             formik.setFieldValue("checked", event.target.checked)
           }
