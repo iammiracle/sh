@@ -24,7 +24,7 @@ class BaseMutation(graphene.Mutation):
         abstract = True
 
     ok = graphene.Boolean(
-        default_value=False, description=_('Mutation was successfully')
+        default_value=False, description=_("Mutation was successfully")
     )
     errors = graphene.List(
         CustomErrorType,
@@ -34,6 +34,13 @@ class BaseMutation(graphene.Mutation):
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
+
+
+class _AbstractSerializerMeta:
+    """Graphene reads `abstract` from a `Meta` inner class; declared here so
+    `BaseSerializerMutation` is never registered as a concrete mutation."""
+
+    abstract = True
 
 
 class BaseSerializerMutation(SerializerMutation):
@@ -50,11 +57,12 @@ class BaseSerializerMutation(SerializerMutation):
         description="May contain more than one error for same field.",
     )
 
+    # Typed as Any so subclasses can declare their own `Meta` without a
+    # class-object override error; graphene still reads `abstract` from it.
+    Meta: Any = _AbstractSerializerMeta
+
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-
-    class Meta:
-        abstract = True
 
     @classmethod
     def mutate_and_get_payload(cls, root, info, **input):
@@ -90,7 +98,7 @@ class BaseCreateMutation(BaseMutation):
 
     @staticmethod
     def get_serializer_kwargs(info, input):
-        return {'data': input, 'context': {'request': info.context}}
+        return {"data": input, "context": {"request": info.context}}
 
     @classmethod
     def handle_error(cls, serializer):
@@ -106,9 +114,7 @@ class BaseCreateMutation(BaseMutation):
 
     @classmethod
     def mutate(cls, root, info, input):
-        serializer = cls.serializer_class(
-            **cls.get_serializer_kwargs(info, input)
-        )
+        serializer = cls.serializer_class(**cls.get_serializer_kwargs(info, input))
         if serializer.is_valid():
             return cls.handle_success(serializer)
 
@@ -145,10 +151,10 @@ class BaseUpdateMutation(BaseMutation):
     @staticmethod
     def get_serializer_kwargs(info, input, obj):
         return {
-            'instance': obj,
-            'data': input,
-            'partial': True,
-            'context': {'request': info.context},
+            "instance": obj,
+            "data": input,
+            "partial": True,
+            "context": {"request": info.context},
         }
 
     @classmethod
@@ -169,14 +175,11 @@ class BaseUpdateMutation(BaseMutation):
 
     @classmethod
     def mutate(cls, root, info, **kwargs):
-        input = kwargs.pop('input')
+        input = kwargs.pop("input")
         obj = get_object_or_404(cls.model, **kwargs)
         cls.object_validation(info, obj)
-        serializer = cls.serializer_class(
-            **cls.get_serializer_kwargs(info, input, obj)
-        )
+        serializer = cls.serializer_class(**cls.get_serializer_kwargs(info, input, obj))
         if serializer.is_valid():
-
             return cls.handle_success(serializer)
 
         return cls.handle_error(serializer)
@@ -186,9 +189,7 @@ class BaseLoggedUpdateMutation(BaseUpdateMutation):
     @classmethod
     @login_required
     def mutate(cls, root, info, **kwargs):
-        return super(BaseLoggedUpdateMutation, cls).mutate(
-            root, info, **kwargs
-        )
+        return super(BaseLoggedUpdateMutation, cls).mutate(root, info, **kwargs)
 
 
 class BaseClientUpdateMutation(BaseUpdateMutation):
@@ -196,9 +197,7 @@ class BaseClientUpdateMutation(BaseUpdateMutation):
     @client_required
     @login_required
     def mutate(cls, root, info, **kwargs):
-        return super(BaseClientUpdateMutation, cls).mutate(
-            root, info, **kwargs
-        )
+        return super(BaseClientUpdateMutation, cls).mutate(root, info, **kwargs)
 
 
 class BaseCustomerUpdateMutation(BaseUpdateMutation):
@@ -206,9 +205,7 @@ class BaseCustomerUpdateMutation(BaseUpdateMutation):
     @customer_required
     @login_required
     def mutate(cls, root, info, **kwargs):
-        return super(BaseCustomerUpdateMutation, cls).mutate(
-            root, info, **kwargs
-        )
+        return super(BaseCustomerUpdateMutation, cls).mutate(root, info, **kwargs)
 
 
 class BaseDeleteMutation(BaseMutation):
