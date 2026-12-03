@@ -73,11 +73,11 @@ jobs:
       - name: install dependencies
         run: uv sync --frozen
 
+      # Run from apps/api so ruff resolves the pyproject.toml there and
+      # classifies account/common/shbackend as first-party imports. Passing
+      # --config from the repo root breaks that detection (false I001 errors).
       - name: lint (ruff)
-        uses: astral-sh/ruff-action@v3
-        with:
-          src: apps/api
-          args: check --config apps/api/pyproject.toml
+        run: uvx ruff check .
 
       - name: system check
         run: uv run python manage.py check
