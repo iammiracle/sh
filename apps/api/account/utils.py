@@ -15,7 +15,7 @@ from shbackend.settings import DEFAULT_AUTH_URL
 
 def get_base_url(user: User, info) -> str:
     if user.user_type == UserType.CLIENT:
-        return DEFAULT_AUTH_URL
+        return str(DEFAULT_AUTH_URL)
     # The storefront origin, without the /graphql/ path. Build from the root
     # instead of stripping characters, which could truncate the hostname.
     return info.context.build_absolute_uri("/").rstrip("/")
