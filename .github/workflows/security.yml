@@ -1,0 +1,76 @@
+name: security
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - pnpm-lock.yaml
+      - apps/api/uv.lock
+      - .github/workflows/security.yml
+  pull_request:
+    paths:
+      - pnpm-lock.yaml
+      - apps/api/uv.lock
+      - .github/workflows/security.yml
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node:
+    name: audit node dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install pnpm and node
+        uses: pnpm/setup@v3
+        with:
+          runtime: node@24
+          cache: true
+          install: false
+
+      - name: install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: audit
+        run: pnpm audit --prod --audit-level high
+
+  python:
+    name: audit python dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: setup uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: apps/api/uv.lock
+
+      - name: install dependencies
+        run: uv sync --frozen
+
+      - name: export locked requirements
+        run: uv export --format requirements-txt --no-dev --no-hashes --output-file requirements-audit.txt
+
+      - name: audit
+        run: uvx pip-audit -r requirements-audit.txt

@@ -8,6 +8,9 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 
 ## [Unreleased]
 
+### Added
+- **ci:** Dependabot covers GitHub Actions, the pnpm workspace, `uv` and Docker images; CodeQL analyzes Python and TypeScript on push, pull request and a weekly schedule; and a scheduled `security` workflow runs `pnpm audit` and `pip-audit` against the lockfiles. `SECURITY.md` documents private vulnerability reporting.
+
 ### Security
 - **web:** browser authentication now uses host-only HttpOnly cookies for both access and refresh tokens. Tokens are never returned in GraphQL JSON or stored in browser storage; the onboarding, backoffice and storefront clients authenticate with `credentials: include`. The auth-code handoff remains for moving between the onboarding origin and each store origin.
 - **api:** cookie-authenticated GraphQL mutations require an allowed `Origin` (the API's own origin, or `COOKIE_AUTH_TRUSTED_ORIGINS`, which defaults to the onboarding app); missing/foreign origins get `403`. A request header cannot bypass the check, logout clears both cookies, revokes the database-backed refresh token and records the current access token in the cache until it expires; browser access tokens now last 15 minutes instead of 500.
@@ -26,6 +29,7 @@ If there is more than one release on the same day, add a suffix: `YYYY.MM.DD.1`.
 - **onboarding:** the cross-subdomain SSO exchange code now travels in the URL fragment (`/store/auth#<code>`) instead of the path, so nginx and reverse-proxy access logs never receive it. The backoffice route is `/store/auth` and reads the fragment.
 
 ### Changed
+- **ci:** pull requests now build every image without publishing it and run `next build` for each Next.js app, so Dockerfile, config and prerender failures are caught before merge. Workflows cancel superseded runs and have job timeouts.
 - **storefront:** redesigned the home page around a full-bleed retail hero, a left masthead with centered search, image-led category tiles, a new-arrivals grid, an editorial brand block, a compact favourites list and a dark footer. The previous split-panel hero was removed.
 - **ci:** images are published to GitHub Container Registry (`ghcr.io/iammiracle/...`) instead of Docker Hub. The build workflow authenticates with the built-in `GITHUB_TOKEN` and `packages: write`, so there is no registry token to store or rotate. New packages are private by default; make them public to allow anonymous `docker compose pull`.
 
