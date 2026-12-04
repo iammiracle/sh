@@ -80,10 +80,7 @@ def verify_flutterwave_transaction(
 
     if expected_order_uuid is not None:
         verified_order = str(
-            meta.get("order_uuid")
-            or meta.get("orderUUID")
-            or data.get("tx_ref")
-            or ""
+            meta.get("order_uuid") or meta.get("orderUUID") or data.get("tx_ref") or ""
         ).strip()
         if verified_order != str(expected_order_uuid):
             raise PaymentVerificationError("Transaction order mismatch.")

@@ -8,7 +8,8 @@ from typing import Any, Protocol, cast
 
 
 class _Delayable(Protocol):
-    def delay(self, *args: Any, **kwargs: Any) -> Any: ...
+    def delay(self, *args: Any, **kwargs: Any) -> Any:
+        ...
 
 
 def enqueue(task: Any, *args: Any, **kwargs: Any) -> Any:

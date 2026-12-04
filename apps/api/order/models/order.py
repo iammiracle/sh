@@ -16,14 +16,18 @@ from sh_config.units import WeightUnits
 
 
 def get_order_number():
-    last = Order.objects.all().order_by('-number').first()
+    last = Order.objects.all().order_by("-number").first()
     step = 1
-    prefix = 'S'
+    prefix = "S"
     if last:
-        last_numer = last.number if isinstance(last.number, int) else last.number.split(prefix)[-1]
-        return '%s%05d' % (prefix, int(last_numer) + step)
+        last_numer = (
+            last.number
+            if isinstance(last.number, int)
+            else last.number.split(prefix)[-1]
+        )
+        return "%s%05d" % (prefix, int(last_numer) + step)
     else:
-        return '%s%05d' % (prefix, step)
+        return "%s%05d" % (prefix, step)
 
 
 class Order(models.Model):
@@ -33,45 +37,43 @@ class Order(models.Model):
     )
 
     created_at = models.DateTimeField(default=now, editable=False)
-    updated_at = models.DateTimeField(
-        auto_now=True, editable=False, db_index=True
-    )
+    updated_at = models.DateTimeField(auto_now=True, editable=False, db_index=True)
     status = models.CharField(
         max_length=32,
         default=OrderStatus.DRAFT,
         choices=OrderStatus.choices,
     )
     user = models.ForeignKey(
-        'account.User',
+        "account.User",
         blank=True,
         null=True,
-        related_name='orders',
+        related_name="orders",
         on_delete=models.SET_NULL,
     )
     customer = models.ForeignKey(
-        'customer.Customer',
+        "customer.Customer",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name='orders',
+        related_name="orders",
     )
     language_code = models.CharField(
         max_length=35,
         choices=settings.LANGUAGES,
         default=settings.LANGUAGE_CODE,
-        blank=True
+        blank=True,
     )
     tracking_id = models.CharField(max_length=36, blank=True, editable=False, null=True)
 
     billing_address = models.ForeignKey(
-        'customer.Address',
+        "customer.Address",
         related_name="+",
         editable=False,
         null=True,
         on_delete=models.SET_NULL,
     )
     shipping_address = models.ForeignKey(
-        'customer.Address',
+        "customer.Address",
         related_name="+",
         editable=False,
         null=True,
@@ -79,11 +81,11 @@ class Order(models.Model):
     )
 
     shipping = models.ForeignKey(
-        'shipping.Shipping',
+        "shipping.Shipping",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name='shipping',
+        related_name="shipping",
     )
 
     user_email = models.EmailField(blank=True, default="")
@@ -96,7 +98,7 @@ class Order(models.Model):
     )
 
     display_gross_prices = models.BooleanField(default=True)
-    customer_note = models.TextField(blank=True, default='')
+    customer_note = models.TextField(blank=True, default="")
     weight = MeasurementField(
         measurement=Weight,
         unit_choices=WeightUnits.CHOICES,  # type: ignore
@@ -108,16 +110,14 @@ class Order(models.Model):
     total_price = models.DecimalField(
         max_digits=settings.DEFAULT_MAX_DIGITS,
         decimal_places=settings.DEFAULT_DECIMAL_PLACES,
-        default=0.0
+        default=0.0,
     )
 
     objects = models.Manager.from_queryset(OrderQueryset)()
 
     class Meta:
         ordering = ("-number",)
-        permissions = (
-            (OrderPermissions.MANAGE_ORDERS.codename, "Manage orders."),
-        )
+        permissions = ((OrderPermissions.MANAGE_ORDERS.codename, "Manage orders."),)
 
     def get_customer_email(self):
         return self.user.email if self.user_id else self.user_email

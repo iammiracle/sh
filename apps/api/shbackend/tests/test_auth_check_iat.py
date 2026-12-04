@@ -52,8 +52,12 @@ class AuthCheckIatTests(SimpleTestCase):
         middleware = AuthCheckIat()
 
         # Simulate multiple field resolvers in the same GraphQL request
-        self.assertEqual(middleware.resolve(lambda *a, **kw: "field1", None, info), "field1")
-        self.assertEqual(middleware.resolve(lambda *a, **kw: "field2", None, info), "field2")
+        self.assertEqual(
+            middleware.resolve(lambda *a, **kw: "field1", None, info), "field1"
+        )
+        self.assertEqual(
+            middleware.resolve(lambda *a, **kw: "field2", None, info), "field2"
+        )
         self.assertEqual(mock_decode.call_count, 1)
 
     @patch("shbackend.middleware.jwt_decode")

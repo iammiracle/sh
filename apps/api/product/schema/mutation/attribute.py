@@ -35,80 +35,77 @@ from product.serializers import (
 attribute_generator = MutationGenerator(
     serializer_class=AttributeSerializer,
     input_class=AttributeInput,
-    output_object='attribute',
+    output_object="attribute",
     output_type=AttributeType,
     only_client=True,
-    model_class=Attribute
+    model_class=Attribute,
 )
 
 CreateAttribute = generate_create_mutation(
-    'CreateAttribute',
+    "CreateAttribute",
     attribute_generator,
 )
-UpdateAttribute = generate_update_mutation(
-    'UpdateAttribute', attribute_generator
-)
-DeleteAttribute = generate_delete_mutation(
-    'DeleteAttribute', attribute_generator
-)
+UpdateAttribute = generate_update_mutation("UpdateAttribute", attribute_generator)
+DeleteAttribute = generate_delete_mutation("DeleteAttribute", attribute_generator)
 
 attribute_values_generator = MutationGenerator(
     serializer_class=AttributeValueSerializer,
     input_class=AttributeValueInput,
-    output_object='attribute_value',
+    output_object="attribute_value",
     output_type=AttributeValueType,
     only_client=True,
-    model_class=AttributeValue
+    model_class=AttributeValue,
 )
 
 CreateAttributeValue = generate_create_mutation(
-    'CreateAttributeValue',
+    "CreateAttributeValue",
     attribute_values_generator,
 )
 UpdateAttributeValue = generate_update_mutation(
-    'UpdateAttributeValue', attribute_values_generator,
+    "UpdateAttributeValue",
+    attribute_values_generator,
 )
 DeleteAttributeValue = generate_delete_mutation(
-    'DeleteAttributeValue', attribute_values_generator
+    "DeleteAttributeValue", attribute_values_generator
 )
 
 product_variant_generator = MutationGenerator(
     serializer_class=ProductVariantSerializer,
     input_class=ProductVariantInput,
-    output_object='product_variant',
+    output_object="product_variant",
     output_type=ProductVariantType,
     only_client=True,
-    model_class=ProductVariant
+    model_class=ProductVariant,
 )
 
 CreateProductVariant = generate_create_mutation(
-    'CreateProductVariant',
+    "CreateProductVariant",
     product_variant_generator,
 )
 UpdateProductVariant = generate_update_mutation(
-    'UpdateProductVariant', product_variant_generator
+    "UpdateProductVariant", product_variant_generator
 )
 DeleteProductVariant = generate_delete_mutation(
-    'DeleteProductVariant', product_variant_generator
+    "DeleteProductVariant", product_variant_generator
 )
 
 product_attribute_line_generator = MutationGenerator(
     serializer_class=ProductAttributeLineSerializer,
     input_class=ProductAttributeLineInput,
-    output_object='product_attribute_line',
+    output_object="product_attribute_line",
     output_type=ProductAttributeLineType,
     only_client=True,
-    model_class=ProductAttributeLine
+    model_class=ProductAttributeLine,
 )
 
 CreateProductAttributeLine = generate_create_mutation(
-    'CreateProductAttributeLine',
+    "CreateProductAttributeLine",
     product_attribute_line_generator,
 )
 UpdateProductAttributeLine = generate_update_mutation(
-    'UpdateProductAttributeLine',
+    "UpdateProductAttributeLine",
     product_attribute_line_generator,
 )
 DeleteProductAttributeLine = generate_delete_mutation(
-    'DeleteProductAttributeLine', product_attribute_line_generator
+    "DeleteProductAttributeLine", product_attribute_line_generator
 )

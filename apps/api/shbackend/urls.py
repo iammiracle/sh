@@ -11,9 +11,7 @@ from graphql_jwt.decorators import jwt_cookie
 from payment.views import flutterwave_webhook
 from shbackend.graphql import StorefrontGraphQLView
 
-graphql_view = jwt_cookie(
-    StorefrontGraphQLView.as_view(graphiql=settings.DEBUG)
-)
+graphql_view = jwt_cookie(StorefrontGraphQLView.as_view(graphiql=settings.DEBUG))
 
 urlpatterns = [
     path("admin/", admin.site.urls),

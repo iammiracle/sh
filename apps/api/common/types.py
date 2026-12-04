@@ -97,11 +97,9 @@ class CustomErrorType(graphene.ObjectType):
 
     @classmethod
     def from_errors(cls, errors: Any) -> list["CustomErrorType"]:
-        data: Any = (
-            camelize(errors) if graphene_settings.CAMELCASE_ERRORS else errors
-        )
+        data: Any = camelize(errors) if graphene_settings.CAMELCASE_ERRORS else errors
         return [
-            cls(field=key, messages= ','.join(str(v) for v in value) )
+            cls(field=key, messages=",".join(str(v) for v in value))
             for key, value in data.items()
         ]
 
@@ -213,6 +211,7 @@ class WeightUnitsEnum(graphene.Enum):
         if str(self) in map_description.keys():
             return map_description[str(self)]
         return None
+
 
 # class PaginatedTypeMixin(graphene.ObjectType):
 #     """

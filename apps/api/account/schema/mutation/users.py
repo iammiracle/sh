@@ -24,7 +24,7 @@ class CreateUser(BaseSerializerMutation):
 
     class Meta:
         serializer_class = CreateUserSerializer
-        model_operations = ['create']
+        model_operations = ["create"]
 
     @classmethod
     @transaction.atomic
@@ -54,16 +54,16 @@ class UpdateUser(BaseSerializerMutation):
 
     class Meta:
         serializer_class = UpdateUserSerializer
-        model_operations = ['update']
+        model_operations = ["update"]
 
     @classmethod
     @login_required
     def get_serializer_kwargs(cls, root, info, **input):
         return {
-            'instance': info.context.user,
-            'data': input,
-            'context': {'request': info.context},
-            'partial': True,
+            "instance": info.context.user,
+            "data": input,
+            "context": {"request": info.context},
+            "partial": True,
         }
 
 
@@ -76,9 +76,7 @@ class DeleteMyAccount(BaseMutation):
     @login_required
     def mutate(cls, root, info):
         user = info.context.user
-        user.custom_tenant_delete_instance = delete_tenant_instance.__get__(
-            user
-        )
+        user.custom_tenant_delete_instance = delete_tenant_instance.__get__(user)
         try:
             user.custom_tenant_delete_instance()
         except ProtectedError as exc:

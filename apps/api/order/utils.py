@@ -27,10 +27,10 @@ def get_product_count(products: list) -> list:
         }
     return sorted(count.values(), key=lambda x: x["count"], reverse=True)
 
-def get_order_statics(orders) -> dict:
 
+def get_order_statics(orders) -> dict:
     return dict(
-        confirmed = orders.filter(status=OrderStatus.CONFIRMED).count(),
-        delivered = orders.filter(status=OrderStatus.DELIVERED).count(),
-        cancelled = orders.filter(status=OrderStatus.CANCELED).count()
+        confirmed=orders.filter(status=OrderStatus.CONFIRMED).count(),
+        delivered=orders.filter(status=OrderStatus.DELIVERED).count(),
+        cancelled=orders.filter(status=OrderStatus.CANCELED).count(),
     )

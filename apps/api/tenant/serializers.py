@@ -137,7 +137,9 @@ class StoreSerializer(serializers.ModelSerializer):
         return super().update(instance, validated_data)
 
     @staticmethod
-    def _upload_asset(schema_name: str, file_obj, validated_data: dict, target_field: str):
+    def _upload_asset(
+        schema_name: str, file_obj, validated_data: dict, target_field: str
+    ):
         _, imagekit_url = upload_image(
             file_name=file_obj.name,
             folder=f"/{schema_name}/",

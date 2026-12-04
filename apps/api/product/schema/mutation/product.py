@@ -15,20 +15,16 @@ from product.serializers import ProductSerializer
 product_generator = MutationGenerator(
     serializer_class=ProductSerializer,
     input_class=ProductInput,
-    output_object='product',
+    output_object="product",
     output_type=ProductGraphqlType,
     only_client=True,
     model_class=Product,
-    pk_field='uuid'
+    pk_field="uuid",
 )
 
 CreateProduct = generate_create_mutation(
-    'CreateProduct',
+    "CreateProduct",
     product_generator,
 )
-UpdateProduct = generate_update_mutation(
-    'UpdateProduct', product_generator
-)
-DeleteProduct = generate_delete_mutation(
-    'DeleteProduct', product_generator
-)
+UpdateProduct = generate_update_mutation("UpdateProduct", product_generator)
+DeleteProduct = generate_delete_mutation("DeleteProduct", product_generator)

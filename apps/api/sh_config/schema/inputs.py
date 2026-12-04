@@ -17,4 +17,5 @@ class SortableInput(graphene.InputObjectType):
     """
     Sortable input
     """
+
     sort_order = graphene.Int()

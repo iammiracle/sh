@@ -25,26 +25,26 @@ class MeasurementSerializerField(serializers.Field):
         self.measurement_class = measurement_class
 
     def to_representation(self, value):
-        return {'unit': value.unit, 'value': value.value}
+        return {"unit": value.unit, "value": value.value}
 
     default_error_messages = {
-        'invalid_unit': 'Invalid unit. {invalid_unit} is not a valid {measurement_class.__name__} unit',
-        'invalid_value': 'Invalid value. {invalid_value} is not a valid {measurement_class.__name__} value',
+        "invalid_unit": "Invalid unit. {invalid_unit} is not a valid {measurement_class.__name__} unit",
+        "invalid_value": "Invalid value. {invalid_value} is not a valid {measurement_class.__name__} value",
     }
 
     def to_internal_value(self, data):
-        if not is_valid_unit(data['unit'], self.measurement_class):
+        if not is_valid_unit(data["unit"], self.measurement_class):
             self.fail(
-                'invalid_unit',
-                invalid_unit=data['unit'],
+                "invalid_unit",
+                invalid_unit=data["unit"],
                 measurement_class=self.measurement_class,
             )
 
-        if not is_valid_decimal(data['value']):
+        if not is_valid_decimal(data["value"]):
             self.fail(
-                'invalid_value',
-                invalid_value=data['value'],
+                "invalid_value",
+                invalid_value=data["value"],
                 measurement_class=self.measurement_class,
             )
 
-        return self.measurement_class(**{data['unit']: data['value']})
+        return self.measurement_class(**{data["unit"]: data["value"]})

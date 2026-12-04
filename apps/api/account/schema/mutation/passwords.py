@@ -29,7 +29,7 @@ from common.schema import current_schema
 class RequestResetPassword(BaseMutation):
     class Arguments:
         email = graphene.String(
-            required=True, description=_('email to restore password')
+            required=True, description=_("email to restore password")
         )
 
     @classmethod
@@ -58,19 +58,24 @@ class ResetPassword(BaseMutation):
     """
 
     class Arguments:
-        uid = graphene.String(required=True, description=_('User uid'))
-        token = graphene.String(required=True, description=_('Token'))
-        password = graphene.String(required=True, description=_('Password'))
+        uid = graphene.String(required=True, description=_("User uid"))
+        token = graphene.String(required=True, description=_("Token"))
+        password = graphene.String(required=True, description=_("Password"))
 
     @classmethod
     def mutate(cls, root, info, uid: str, token: str, password: str):
         try:
             user_id = force_str(urlsafe_base64_decode(uid))
         except DjangoUnicodeDecodeError as e:
-            raise Exception('Invalid uid') from e
+            raise Exception("Invalid uid") from e
         user = get_object_or_404(User, id=user_id)
-        if current_schema() != get_public_schema_name() and user.user_type == UserChoicesType.CLIENT:
-            raise Exception(_("Only registered customers can change their password here."))
+        if (
+            current_schema() != get_public_schema_name()
+            and user.user_type == UserChoicesType.CLIENT
+        ):
+            raise Exception(
+                _("Only registered customers can change their password here.")
+            )
 
         if reset_password_token_generator.check_token(user, token):
             try:
@@ -85,8 +90,8 @@ class ResetPassword(BaseMutation):
                 return cls(ok=True)
 
             except ValidationError as e:
-                raise Exception(' '.join(e.messages)) from e
-        raise Exception('Invalid token')
+                raise Exception(" ".join(e.messages)) from e
+        raise Exception("Invalid token")
 
 
 class ChangePassword(BaseMutation):
@@ -96,11 +101,9 @@ class ChangePassword(BaseMutation):
 
     class Arguments:
         current_password = graphene.String(
-            required=True, description=_('Current Password')
+            required=True, description=_("Current Password")
         )
-        new_password = graphene.String(
-            required=True, description=_('New Password')
-        )
+        new_password = graphene.String(required=True, description=_("New Password"))
 
     @classmethod
     @login_required
@@ -118,6 +121,6 @@ class ChangePassword(BaseMutation):
                 )
                 return cls(ok=True)
             except ValidationError as e:
-                raise Exception(' '.join(e.messages)) from e
+                raise Exception(" ".join(e.messages)) from e
         else:
-            raise Exception('Your current password is not correct')
+            raise Exception("Your current password is not correct")

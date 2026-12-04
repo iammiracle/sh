@@ -29,10 +29,10 @@ class NestedObjectsTenant(TenantCollector):
 
     def collect(self, objs, source=None, source_attr=None, **kwargs):
         for obj in objs:
-            if source_attr and not source_attr.endswith('+'):
+            if source_attr and not source_attr.endswith("+"):
                 related_name = source_attr % {
-                    'class': source._meta.model_name,
-                    'app_label': source._meta.app_label,
+                    "class": source._meta.model_name,
+                    "app_label": source._meta.app_label,
                 }
                 self.add_edge(getattr(obj, related_name), obj)
             else:
@@ -107,16 +107,14 @@ def get_deleted_objects(objs, request, admin_site):
         has_admin = model in admin_site._registry
         opts = obj._meta
 
-        no_edit_link = '%s: %s' % (capfirst(opts.verbose_name), obj)
+        no_edit_link = "%s: %s" % (capfirst(opts.verbose_name), obj)
 
         if has_admin:
-            if not admin_site._registry[model].has_delete_permission(
-                request, obj
-            ):
+            if not admin_site._registry[model].has_delete_permission(request, obj):
                 perms_needed.add(opts.verbose_name)
             try:
                 admin_url = reverse(
-                    '%s:%s_%s_change'
+                    "%s:%s_%s_change"
                     % (admin_site.name, opts.app_label, opts.model_name),
                     None,
                     (quote(obj.pk),),

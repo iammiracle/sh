@@ -8,10 +8,9 @@ from phonenumber_field.phonenumber import to_python
 from phonenumbers import is_possible_number
 
 phone_regex = RegexValidator(
-    regex=r'^\+?\d{7,15}$',
+    regex=r"^\+?\d{7,15}$",
     message=_(
-        'The phone number must correspond '
-        'to the format +49187625375 or 0187625375.'
+        "The phone number must correspond " "to the format +49187625375 or 0187625375."
     ),
 )
 

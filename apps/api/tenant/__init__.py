@@ -1,1 +1,1 @@
-default_app_config = 'tenant.apps.TenantConfig'
+default_app_config = "tenant.apps.TenantConfig"

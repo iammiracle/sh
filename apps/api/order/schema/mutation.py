@@ -48,9 +48,7 @@ def order_object_validation(cls, info, obj):
     if obj.user_id is None:
         return
     if (
-        not is_store_merchant(
-            info.context.user, getattr(info.context, "tenant", None)
-        )
+        not is_store_merchant(info.context.user, getattr(info.context, "tenant", None))
         and obj.user != info.context.user
     ):
         raise PermissionError("This order does not belong to the user")
@@ -60,9 +58,7 @@ def order_line_object_validation(cls, info, obj):
     if obj.order.user_id is None:
         return
     if (
-        not is_store_merchant(
-            info.context.user, getattr(info.context, "tenant", None)
-        )
+        not is_store_merchant(info.context.user, getattr(info.context, "tenant", None))
         and obj.order.user != info.context.user
     ):
         raise PermissionError("This order line does not belong to the user")

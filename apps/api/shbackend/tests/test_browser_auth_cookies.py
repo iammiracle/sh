@@ -87,13 +87,13 @@ class BrowserAuthCookieTests(TenantTestCase):
     def test_exchange_code_sets_cookies_without_returning_tokens(self):
         code = issue_auth_code(self.user.id)
         response = self._post(
-            f'''
+            f"""
             mutation {{
               exchangeAuthCode(code: "{code}") {{
                 user {{ email }}
               }}
             }}
-            '''
+            """
         )
         self.assertEqual(response.status_code, 200)
         self.assertIn("sh_access", response.cookies)

@@ -62,9 +62,7 @@ class OrderLineSerializer(serializers.ModelSerializer):
         if obj.user_id is None:
             return obj
         if obj.user_id != getattr(user, "id", None) and not is_merchant:
-            raise serializers.ValidationError(
-                "This order does not belong to the user."
-            )
+            raise serializers.ValidationError("This order does not belong to the user.")
         return obj
 
     @staticmethod
@@ -99,7 +97,10 @@ class OrderLineSerializer(serializers.ModelSerializer):
         product = Product.objects.select_for_update().get(pk=product.pk)
         if product.qty_on_hand < quantity:
             raise serializers.ValidationError("Product out of stock")
-        if product.currency_code and product.currency_code.upper() != order.currency.upper():
+        if (
+            product.currency_code
+            and product.currency_code.upper() != order.currency.upper()
+        ):
             raise serializers.ValidationError(
                 (
                     f"Product '{product.name}' is priced in "
@@ -142,9 +143,7 @@ class OrderLineSerializer(serializers.ModelSerializer):
     @transaction.atomic
     def update(self, instance, validated_data):
         if instance.order.status != OrderStatus.DRAFT:
-            raise serializers.ValidationError(
-                "Only draft order lines can be modified."
-            )
+            raise serializers.ValidationError("Only draft order lines can be modified.")
         quantity = validated_data.get("quantity", instance.quantity)
         if quantity is None or quantity < 1:
             raise serializers.ValidationError("Quantity must be at least 1.")

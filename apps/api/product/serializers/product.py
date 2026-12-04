@@ -23,7 +23,7 @@ class ProductSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
-        exclude = ('slug',)
+        exclude = ("slug",)
 
     @staticmethod
     def validate_collections(collections: List[str]) -> List[Collection]:
@@ -32,9 +32,7 @@ class ProductSerializer(serializers.ModelSerializer):
             try:
                 collection_instance = Collection.objects.get(uuid=collection)
             except Collection.DoesNotExist:
-                raise serializers.ValidationError(
-                    'Unknown collection'
-                ) from None
+                raise serializers.ValidationError("Unknown collection") from None
             collections_.append(collection_instance)
         return collections_
 
@@ -52,21 +50,23 @@ class ProductSerializer(serializers.ModelSerializer):
     def _get_domain(self):
         request = self.context.get("request")
         hostname = TenantMainMiddleware.hostname_from_request(request)
-        domain = Domain.objects.select_related('tenant').get(domain=hostname)
-        return domain.domain.split('.')[0]
+        domain = Domain.objects.select_related("tenant").get(domain=hostname)
+        return domain.domain.split(".")[0]
 
     def create(self, validated_data):
-        collections = validated_data.pop('collections') if validated_data.get('collections') else []
-        tags = validated_data.pop('tags', [])
-        name = validated_data['name']
-        validated_data['slug'] = get_slug(name, Product)
-        if validated_data['description']:
-            validated_data['description'] = escape(
-                validated_data['description']
-            )
+        collections = (
+            validated_data.pop("collections")
+            if validated_data.get("collections")
+            else []
+        )
+        tags = validated_data.pop("tags", [])
+        name = validated_data["name"]
+        validated_data["slug"] = get_slug(name, Product)
+        if validated_data["description"]:
+            validated_data["description"] = escape(validated_data["description"])
 
         try:
-            product_media = validated_data.pop('product_media')
+            product_media = validated_data.pop("product_media")
         except KeyError:
             product_media = []
 
@@ -77,7 +77,7 @@ class ProductSerializer(serializers.ModelSerializer):
                 product_id=product.id,
                 image=media,
                 domain_name=self._get_domain(),
-                alt=validated_data.get('image_alt') or "",
+                alt=validated_data.get("image_alt") or "",
                 type=product.type,
             )
 
@@ -88,16 +88,20 @@ class ProductSerializer(serializers.ModelSerializer):
         return product
 
     def update(self, instance, validated_data):
-        collections = validated_data.pop('collections') if validated_data.get('collections') else []
-        tags = validated_data.pop('tags', [])
-        name = validated_data.get('name', instance.name)
+        collections = (
+            validated_data.pop("collections")
+            if validated_data.get("collections")
+            else []
+        )
+        tags = validated_data.pop("tags", [])
+        name = validated_data.get("name", instance.name)
         if not name:
-            validated_data['slug'] = get_slug(name, Product)
-        if description := validated_data.get('description'):
-            validated_data['description'] = escape(description)
+            validated_data["slug"] = get_slug(name, Product)
+        if description := validated_data.get("description"):
+            validated_data["description"] = escape(description)
 
         try:
-            product_media = validated_data.pop('product_media')
+            product_media = validated_data.pop("product_media")
         except KeyError:
             product_media = []
 
@@ -113,8 +117,8 @@ class ProductSerializer(serializers.ModelSerializer):
                 product_id=product.id,
                 image=media,
                 domain_name=self._get_domain(),
-                alt=validated_data.get('image_alt') or "",
-                type=validated_data.get('type') or product.type,
+                alt=validated_data.get("image_alt") or "",
+                type=validated_data.get("type") or product.type,
             )
 
         return product

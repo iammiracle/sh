@@ -2,5 +2,5 @@ from django.apps import AppConfig
 
 
 class NextviewConfig(AppConfig):
-    default_auto_field = 'django.db.models.BigAutoField'
-    name = 'nextview'
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "nextview"

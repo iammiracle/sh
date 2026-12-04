@@ -35,13 +35,13 @@ def generate_create_mutation(
 
     def handle_success(cls, serializer):
         obj = serializer.save()
-        success_kwargs = {'ok': True, mutation_generator.output_object: obj}
+        success_kwargs = {"ok": True, mutation_generator.output_object: obj}
         return cls(**success_kwargs)
 
     attributes = {
-        'Arguments': MutationArgument,
-        'serializer_class': mutation_generator.serializer_class,
-        'handle_success': classmethod(handle_success),
+        "Arguments": MutationArgument,
+        "serializer_class": mutation_generator.serializer_class,
+        "handle_success": classmethod(handle_success),
         mutation_generator.output_object: graphene.Field(
             mutation_generator.output_type
         ),
@@ -64,36 +64,36 @@ def generate_update_mutation(
     mutation_generator: MutationGenerator,
     object_validation: Callable | None = None,
 ):
-    if mutation_generator.pk_field == 'uuid':
-        pk_arguments = {'uuid': graphene.UUID(required=True)}
+    if mutation_generator.pk_field == "uuid":
+        pk_arguments = {"uuid": graphene.UUID(required=True)}
     else:  # For id
-        pk_arguments = {'id': graphene.ID(required=True)}
+        pk_arguments = {"id": graphene.ID(required=True)}
 
     MutationArgument = type(
-        'MutationArgument',
+        "MutationArgument",
         (),
         {
             **pk_arguments,
-            'input': mutation_generator.input_class(required=True),
+            "input": mutation_generator.input_class(required=True),
         },
     )
 
     def handle_success(cls, serializer):
         obj = serializer.save()
-        success_kwargs = {'ok': True, mutation_generator.output_object: obj}
+        success_kwargs = {"ok": True, mutation_generator.output_object: obj}
         return cls(**success_kwargs)
 
     attributes = {
-        'Arguments': MutationArgument,
-        'serializer_class': mutation_generator.serializer_class,
-        'handle_success': classmethod(handle_success),
-        'model': mutation_generator.model_class,
+        "Arguments": MutationArgument,
+        "serializer_class": mutation_generator.serializer_class,
+        "handle_success": classmethod(handle_success),
+        "model": mutation_generator.model_class,
         mutation_generator.output_object: graphene.Field(
             mutation_generator.output_type
         ),
     }
     if object_validation:
-        attributes['object_validation'] = object_validation
+        attributes["object_validation"] = object_validation
 
     base_class = BaseUpdateMutation
     if mutation_generator.only_customer:
@@ -124,20 +124,20 @@ def generate_delete_mutation(
 
     """
 
-    if mutation_generator.pk_field == 'uuid':
-        pk_arguments = {'uuid': graphene.UUID(required=True)}
+    if mutation_generator.pk_field == "uuid":
+        pk_arguments = {"uuid": graphene.UUID(required=True)}
     else:  # For id
-        pk_arguments = {'id': graphene.ID(required=True)}
+        pk_arguments = {"id": graphene.ID(required=True)}
 
-    MutationArgument = type('MutationArgument', (), pk_arguments)
+    MutationArgument = type("MutationArgument", (), pk_arguments)
 
     attributes = {
-        'Arguments': MutationArgument,
-        'model': mutation_generator.model_class,
+        "Arguments": MutationArgument,
+        "model": mutation_generator.model_class,
     }
 
     if object_validation:
-        attributes['object_validation'] = object_validation
+        attributes["object_validation"] = object_validation
 
     base_class = BaseDeleteMutation
     if mutation_generator.only_customer:

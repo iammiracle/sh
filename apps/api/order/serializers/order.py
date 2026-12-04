@@ -28,9 +28,7 @@ class OrderSerializer(serializers.ModelSerializer):
     shipping_address = serializers.UUIDField(write_only=True, required=False)
     tracking_id = serializers.CharField(write_only=True, required=False)
     shipping = serializers.UUIDField(write_only=True, required=False)
-    language_code = serializers.CharField(
-        write_only=True, required=False, default="en"
-    )
+    language_code = serializers.CharField(write_only=True, required=False, default="en")
 
     class Meta:
         model = Order
@@ -48,36 +46,25 @@ class OrderSerializer(serializers.ModelSerializer):
         if (
             user is None
             or not user.is_authenticated
-            or (
-                owner_user_id != user.id
-                and not is_store_merchant(user, store)
-            )
+            or (owner_user_id != user.id and not is_store_merchant(user, store))
         ):
             raise serializers.ValidationError(error_message)
 
     def _validate_address(self, address_uuid, error_message):
         try:
-            address = Address.objects.select_related("customer").get(
-                uuid=address_uuid
-            )
+            address = Address.objects.select_related("customer").get(uuid=address_uuid)
         except Address.DoesNotExist as e:
             raise serializers.ValidationError(error_message) from e
         self._ensure_owned_or_guest(address.user_id, error_message)
         if address.customer is not None:
-            self._ensure_owned_or_guest(
-                address.customer.user_id, error_message
-            )
+            self._ensure_owned_or_guest(address.customer.user_id, error_message)
         return address
 
     def validate_billing_address(self, billing_address):
-        return self._validate_address(
-            billing_address, "Invalid Billing Address"
-        )
+        return self._validate_address(billing_address, "Invalid Billing Address")
 
     def validate_shipping_address(self, shipping_address):
-        return self._validate_address(
-            shipping_address, "Invalid Shipping Address"
-        )
+        return self._validate_address(shipping_address, "Invalid Shipping Address")
 
     @staticmethod
     def validate_shipping(shipping):
@@ -91,9 +78,7 @@ class OrderSerializer(serializers.ModelSerializer):
             customer_obj = Customer.objects.get(uuid=customer)
         except Customer.DoesNotExist as e:
             raise serializers.ValidationError("Invalid customer id") from e
-        self._ensure_owned_or_guest(
-            customer_obj.user_id, "Invalid customer id"
-        )
+        self._ensure_owned_or_guest(customer_obj.user_id, "Invalid customer id")
         return customer_obj
 
     @transaction.atomic
@@ -218,9 +203,7 @@ class OrderSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError(
                     {"status": "Only store merchants can update order status."}
                 )
-            allowed = ALLOWED_MERCHANT_STATUS_TRANSITIONS.get(
-                instance.status, set()
-            )
+            allowed = ALLOWED_MERCHANT_STATUS_TRANSITIONS.get(instance.status, set())
             if new_status not in allowed:
                 raise serializers.ValidationError(
                     {

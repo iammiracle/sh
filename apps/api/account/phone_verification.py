@@ -17,9 +17,11 @@ logger = logging.getLogger(__name__)
 
 
 class PhoneVerifier(Protocol):
-    def send_verification(self, phone: str) -> None: ...
+    def send_verification(self, phone: str) -> None:
+        ...
 
-    def verify_phone(self, phone: str, code: str) -> bool: ...
+    def verify_phone(self, phone: str, code: str) -> bool:
+        ...
 
 
 class ConsoleVerification:
@@ -30,7 +32,7 @@ class ConsoleVerification:
 
     def send_verification(self, phone: str) -> None:
         logger.warning(
-            'Phone verification (console backend): code for %s is %s',
+            "Phone verification (console backend): code for %s is %s",
             phone,
             self.demo_code,
         )
@@ -41,7 +43,7 @@ class ConsoleVerification:
 
 def get_phone_verifier() -> PhoneVerifier:
     """Return the verification backend configured in settings."""
-    if settings.PHONE_VERIFICATION_BACKEND == 'console':
+    if settings.PHONE_VERIFICATION_BACKEND == "console":
         return ConsoleVerification(settings.PHONE_VERIFICATION_DEMO_CODE)
 
     from account.twilio_verification import TwilioVerification

@@ -10,10 +10,10 @@ class ProductType(TextChoices):
     Product type
     """
 
-    DIGITAL = 'digital', _('Digital')
-    STORABLE = 'storable', _('Storable')
-    CONSUMABLE = 'consumable', _('Consumable')
-    SERVICE = 'service', _('Service')
+    DIGITAL = "digital", _("Digital")
+    STORABLE = "storable", _("Storable")
+    CONSUMABLE = "consumable", _("Consumable")
+    SERVICE = "service", _("Service")
 
 
-SLUG_FORMAT = r'[^a-zA-Z0-9\s]'
+SLUG_FORMAT = r"[^a-zA-Z0-9\s]"

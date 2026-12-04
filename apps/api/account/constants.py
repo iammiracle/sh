@@ -9,13 +9,15 @@ class UserType(TextChoices):
     """
     User type
     """
-    CLIENT = 'client', _('client')
-    CUSTOMER = 'customer', _('customer')
+
+    CLIENT = "client", _("client")
+    CUSTOMER = "customer", _("customer")
 
 
 class AddressType(TextChoices):
     """
     User type
     """
-    BILLING = 'billing', _('billing')
-    SHIPPING = 'shipping', _('shipping')
+
+    BILLING = "billing", _("billing")
+    SHIPPING = "shipping", _("shipping")

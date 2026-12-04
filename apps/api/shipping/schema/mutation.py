@@ -14,22 +14,18 @@ from shipping.serializer import ShippingSerializers
 attribute_generator = MutationGenerator(
     serializer_class=ShippingSerializers,
     input_class=ShippingInput,
-    output_object='shipping',
+    output_object="shipping",
     output_type=ShippingType,
     only_client=True,
-    model_class=Shipping
+    model_class=Shipping,
 )
 
 CreateShipping = generate_create_mutation(
-    'CreateShipping',
+    "CreateShipping",
     attribute_generator,
 )
-UpdateShipping = generate_update_mutation(
-    'UpdateShipping', attribute_generator
-)
-DeleteShipping = generate_delete_mutation(
-    'DeleteShipping', attribute_generator
-)
+UpdateShipping = generate_update_mutation("UpdateShipping", attribute_generator)
+DeleteShipping = generate_delete_mutation("DeleteShipping", attribute_generator)
 
 
 class ShippingMutation(graphene.ObjectType):

@@ -7,9 +7,9 @@ from ..models import EmailSubscribers, StockNotification
 
 
 class EmailSubscribersType(DjangoObjectType):
-
     class Meta:
         model = EmailSubscribers
+
 
 class StockNotificationType(DjangoObjectType):
     class Meta:

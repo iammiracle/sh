@@ -13,6 +13,7 @@ class OrderType(DjangoObjectType):
     """
     Order Type
     """
+
     weight = graphene.Field(MeasurementType)
 
     class Meta:
@@ -21,8 +22,8 @@ class OrderType(DjangoObjectType):
 
     def resolve_weight(self, info):
         return {
-            'measurement': self.weight.value,
-            'unit': self.weight.unit,
+            "measurement": self.weight.value,
+            "unit": self.weight.unit,
         }
 
 
@@ -33,20 +34,23 @@ class OrderLineType(DjangoObjectType):
 
     class Meta:
         model = OrderLine
-        exclude = ('id', )
+        exclude = ("id",)
+
 
 class OrderStaticsType(graphene.ObjectType):
     confirmed = graphene.Int()
     delivered = graphene.Int()
     cancelled = graphene.Int()
 
+
 class SoldProductType(graphene.ObjectType):
     product = graphene.Field(ProductGraphqlType)
     sold_amount = graphene.Int()
 
+
 class OrderReportType(graphene.ObjectType):
     today_orders = graphene.Int()
-    today_revenue  = graphene.Float()
+    today_revenue = graphene.Float()
     total_customers = graphene.Int()
     today_customers = graphene.Int()
     total_categories = graphene.Int()
@@ -62,8 +66,3 @@ class OrderReportType(graphene.ObjectType):
     week_revenue = graphene.Float()
     week_customers = graphene.Int()
     week_top_sold_products = graphene.List(SoldProductType)
-
-
-
-
-

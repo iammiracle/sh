@@ -29,37 +29,37 @@ from product.serializers import (
 list_collection_product_generator = MutationGenerator(
     serializer_class=ListCollectionProductSerializer,
     input_class=ListCollectionProductInput,
-    output_object='list_collection_product',
+    output_object="list_collection_product",
     output_type=CollectionProductType,
     only_client=True,
     model_class=CollectionProduct,
-    pk_field='uuid'
+    pk_field="uuid",
 )
 
 ListCreateCollectionProduct = generate_create_mutation(
-    'ListCreateCollectionProduct',
+    "ListCreateCollectionProduct",
     list_collection_product_generator,
 )
 
 collection_product_generator = MutationGenerator(
     serializer_class=CollectionProductSerializer,
     input_class=CollectionProductInput,
-    output_object='collection_product',
+    output_object="collection_product",
     output_type=CollectionProductType,
     only_client=True,
     model_class=CollectionProduct,
-    pk_field='uuid'
+    pk_field="uuid",
 )
 
 CreateCollectionProduct = generate_create_mutation(
-    'CreateCollectionProduct',
+    "CreateCollectionProduct",
     collection_product_generator,
 )
 UpdateCollectionProduct = generate_update_mutation(
-    'UpdateCollectionProduct', collection_product_generator
+    "UpdateCollectionProduct", collection_product_generator
 )
 DeleteCollectionProduct = generate_delete_mutation(
-    'DeleteCollectionProduct', collection_product_generator
+    "DeleteCollectionProduct", collection_product_generator
 )
 
 
@@ -82,12 +82,16 @@ class ListCreateCollectionProductMutation(graphene.Mutation):
             try:
                 product_instance = Product.objects.get(uuid=collection_product.product)
             except Product.DoesNotExist as e:
-                raise serializers.ValidationError('Invalid product instance id') from e
+                raise serializers.ValidationError("Invalid product instance id") from e
 
             try:
-                collection_instance = Collection.objects.get(uuid=collection_product.collection)
+                collection_instance = Collection.objects.get(
+                    uuid=collection_product.collection
+                )
             except Collection.DoesNotExist as e:
-                raise serializers.ValidationError('Invalid collection instance id') from e
+                raise serializers.ValidationError(
+                    "Invalid collection instance id"
+                ) from e
 
             try:
                 collection_product_instance = CollectionProduct.objects.create(

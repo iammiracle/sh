@@ -41,8 +41,7 @@ def _resolve_store(request, meta):
     tenant = getattr(request, "tenant", None)
     if (
         tenant is not None
-        and getattr(tenant, "schema_name", None)
-        != get_public_schema_name()
+        and getattr(tenant, "schema_name", None) != get_public_schema_name()
     ):
         return tenant
     return None
@@ -85,9 +84,7 @@ def flutterwave_webhook(request):
     tx_ref = data.get("tx_ref")
     transaction_id = data.get("id")
     if not tx_ref or not transaction_id:
-        return JsonResponse(
-            {"detail": "Missing tx_ref or transaction id."}, status=400
-        )
+        return JsonResponse({"detail": "Missing tx_ref or transaction id."}, status=400)
 
     meta = data.get("meta") or {}
     store = _resolve_store(request, meta)
@@ -97,9 +94,7 @@ def flutterwave_webhook(request):
             "Flutterwave webhook missing store/order reference (tx_ref=%s)",
             tx_ref,
         )
-        return JsonResponse(
-            {"detail": "Missing store or order reference."}, status=400
-        )
+        return JsonResponse({"detail": "Missing store or order reference."}, status=400)
 
     with tenant_context(store):
         if Payment.objects.filter(tx_ref=tx_ref).exists():

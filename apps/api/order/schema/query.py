@@ -71,9 +71,9 @@ class OrderQuery(graphene.ObjectType):
 
         return {
             "today_orders": orders.count(),
-            "today_revenue": orders.filter(
-                status=OrderStatus.CONFIRMED
-            ).aggregate(price_total=Sum("total_price"))["price_total"]
+            "today_revenue": orders.filter(status=OrderStatus.CONFIRMED).aggregate(
+                price_total=Sum("total_price")
+            )["price_total"]
             or 0,
             "total_customers": Customer.objects.count(),
             "today_customers": Customer.objects.filter(**today_filter).count(),
@@ -131,10 +131,7 @@ class OrderQuery(graphene.ObjectType):
             if order.customer_id is not None:
                 # New guest orders also link the customer record. Require the
                 # email as a second factor if the UUID leaks.
-                if (
-                    not email
-                    or order.customer.email.lower() != email.strip().lower()
-                ):
+                if not email or order.customer.email.lower() != email.strip().lower():
                     raise PermissionError(
                         "The customer email is required for this order"
                     )

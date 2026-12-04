@@ -15,20 +15,16 @@ from product.serializers import CollectionSerializer
 collection_generator = MutationGenerator(
     serializer_class=CollectionSerializer,
     input_class=CollectionInput,
-    output_object='collection',
+    output_object="collection",
     output_type=CollectionType,
     only_client=True,
     model_class=Collection,
-    pk_field='uuid'
+    pk_field="uuid",
 )
 
 CreateCollection = generate_create_mutation(
-    'CreateCollection',
+    "CreateCollection",
     collection_generator,
 )
-UpdateCollection = generate_update_mutation(
-    'UpdateCollection', collection_generator
-)
-DeleteCollection = generate_delete_mutation(
-    'DeleteCollection', collection_generator
-)
+UpdateCollection = generate_update_mutation("UpdateCollection", collection_generator)
+DeleteCollection = generate_delete_mutation("DeleteCollection", collection_generator)

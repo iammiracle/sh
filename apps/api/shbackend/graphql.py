@@ -48,9 +48,7 @@ class DepthLimitRule(ValidationRule):
                     continue
                 fragment = self.context.get_fragment(name)
                 if fragment is not None and fragment.selection_set is not None:
-                    self._walk(
-                        fragment.selection_set, depth, visited | {name}
-                    )
+                    self._walk(fragment.selection_set, depth, visited | {name})
 
 
 class FieldLimitRule(ValidationRule):
@@ -101,9 +99,7 @@ class NoIntrospectionRule(ValidationRule):
 
     def enter_field(self, node, *args):
         if node.name.value in {"__schema", "__type"}:
-            self.report_error(
-                GraphQLError("Schema introspection is disabled.", [node])
-            )
+            self.report_error(GraphQLError("Schema introspection is disabled.", [node]))
 
 
 def validation_rules():

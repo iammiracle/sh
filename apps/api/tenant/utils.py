@@ -13,9 +13,7 @@ def get_public_domain() -> str:
     store = Store.objects.get(schema_name=get_public_schema_name())
     domain = store.get_primary_domain()
     if domain is None:
-        raise ImproperlyConfigured(
-            "The public store has no primary domain configured."
-        )
+        raise ImproperlyConfigured("The public store has no primary domain configured.")
     return domain.domain
 
 

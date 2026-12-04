@@ -19,7 +19,7 @@ from .media import ProductMedia
 from .product import Product, ProductsQueryset
 from .rate import ProductRate
 
-MEDIA_TYPE = ['video', 'image']
+MEDIA_TYPE = ["video", "image"]
 
 ALL_PRODUCTS_PERMISSIONS = [
     # List of permissions, where each of them allows viewing all products

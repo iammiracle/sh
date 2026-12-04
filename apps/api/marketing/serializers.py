@@ -13,7 +13,7 @@ class EmailSubscribesSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = EmailSubscribers
-        fields = '__all__'
+        fields = "__all__"
 
 
 class StockNotificationSerializer(serializers.ModelSerializer):
@@ -28,4 +28,4 @@ class StockNotificationSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = StockNotification
-        fields = '__all__'
+        fields = "__all__"

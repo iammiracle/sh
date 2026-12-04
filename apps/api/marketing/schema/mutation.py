@@ -56,9 +56,7 @@ class CreateStockNotification(BaseMutation):
             context={"request": info.context},
         )
         if serializer.is_valid():
-            stock_notification = cast(
-                StockNotification, serializer.save()
-            )
+            stock_notification = cast(StockNotification, serializer.save())
             return cls(ok=True, stock_notification=stock_notification)
         errors = CustomErrorType.from_errors(serializer.errors)
         return cls(errors=errors)

@@ -20,9 +20,7 @@ class UserType(DjangoObjectType):
     address_set = graphene.List(
         graphene.NonNull("account.schema.AddressType"), required=True
     )
-    orders = graphene.List(
-        graphene.NonNull("order.schema.OrderType"), required=True
-    )
+    orders = graphene.List(graphene.NonNull("order.schema.OrderType"), required=True)
 
     class Meta:
         model = User
@@ -62,9 +60,7 @@ class UserType(DjangoObjectType):
         from tenant.models import Store
 
         request_user = getattr(info.context, "user", None)
-        if request_user != self and not getattr(
-            request_user, "is_superuser", False
-        ):
+        if request_user != self and not getattr(request_user, "is_superuser", False):
             return []
 
         with schema_context(get_public_schema_name()):
@@ -126,12 +122,7 @@ class CustomerType(DjangoObjectType):
         )
 
     def resolve_last_unfulfilled_order(self, info):
-        return (
-            self.orders.all()
-            .filter(status="draft")
-            .order_by("-created_at")
-            .first()
-        )
+        return self.orders.all().filter(status="draft").order_by("-created_at").first()
 
     def resolve_last_order(self, info):
         return self.orders.all().order_by("-created_at").first()

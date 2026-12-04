@@ -11,6 +11,4 @@ IMAGEKIT_ID = env("IMAGEKIT_ID", default="")
 
 FLW_SECRET_KEY = env("FLW_SECRET_KEY", default="")
 FLW_WEBHOOK_SECRET_HASH = env("FLW_WEBHOOK_SECRET_HASH", default="")
-FLW_API_BASE_URL = env(
-    "FLW_API_BASE_URL", default="https://api.flutterwave.com/v3"
-)
+FLW_API_BASE_URL = env("FLW_API_BASE_URL", default="https://api.flutterwave.com/v3")

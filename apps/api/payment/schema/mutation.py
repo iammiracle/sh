@@ -41,9 +41,7 @@ def get_payment_serializer_kwargs(info, input):
 
 
 def merchant_only_validation(cls, info, obj):
-    if not is_store_merchant(
-        info.context.user, getattr(info.context, "tenant", None)
-    ):
+    if not is_store_merchant(info.context.user, getattr(info.context, "tenant", None)):
         raise PermissionError("Only store merchants can modify payment records")
 
 

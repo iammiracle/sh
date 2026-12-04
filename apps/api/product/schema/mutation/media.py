@@ -15,20 +15,20 @@ from product.serializers import ProductMediaSerializer
 product_media_generator = MutationGenerator(
     serializer_class=ProductMediaSerializer,
     input_class=ProductMediaInput,
-    output_object='product_media',
+    output_object="product_media",
     output_type=ProductMediaGraphql,
     only_client=True,
     model_class=ProductMedia,
-    pk_field='uuid'
+    pk_field="uuid",
 )
 
 CreateProductMedia = generate_create_mutation(
-    'CreateProductMedia',
+    "CreateProductMedia",
     product_media_generator,
 )
 UpdateProductMedia = generate_update_mutation(
-    'UpdateProductMedia', product_media_generator
+    "UpdateProductMedia", product_media_generator
 )
 DeleteProductMedia = generate_delete_mutation(
-    'DeleteProductMedia', product_media_generator
+    "DeleteProductMedia", product_media_generator
 )

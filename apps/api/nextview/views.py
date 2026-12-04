@@ -8,4 +8,6 @@ async def routeall(request, *args, **kwargs):
     The store's host is passed on as X-Forwarded-Host: Next.js renders the page
     server-side and must ask the API for *this* store's data.
     """
-    return await render_nextjs_page(request, headers={'X-Forwarded-Host': request.get_host()})
+    return await render_nextjs_page(
+        request, headers={"X-Forwarded-Host": request.get_host()}
+    )

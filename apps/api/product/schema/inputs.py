@@ -10,7 +10,7 @@ from sh_config.schema.inputs import ModelWithMetadataInput, SortableInput
 
 
 class CategoryInput(ModelWithMetadataInput, SEOInput, graphene.InputObjectType):
-    name = graphene.String(description=_('This is required'))
+    name = graphene.String(description=_("This is required"))
     description = graphene.String()
     parent = graphene.ID()
     image = Upload()
@@ -18,37 +18,34 @@ class CategoryInput(ModelWithMetadataInput, SEOInput, graphene.InputObjectType):
 
 
 class PriceListInput(graphene.InputObjectType):
-    name = graphene.String(description=_('This is required'))
+    name = graphene.String(description=_("This is required"))
     is_active = graphene.Boolean(default_value=False)
-    currency_code = graphene.String(description=_('This is required'))
+    currency_code = graphene.String(description=_("This is required"))
     default_country = graphene.String()
 
 
 class ProductInput(ModelWithMetadataInput, SEOInput, graphene.InputObjectType):
-    name = graphene.String(description=_('This is required'))
+    name = graphene.String(description=_("This is required"))
     description = graphene.String()
     category = graphene.ID()
     charge_taxes = graphene.Boolean(default_value=True)
     rating = graphene.Float()
     price = graphene.Float()
-    type = graphene.String(description=_('This is required'))
+    type = graphene.String(description=_("This is required"))
     image = Upload()
     product_media = graphene.List(Upload)
     unit = graphene.String()
     image_alt = graphene.String()
     search_document = graphene.String()
-    currency_code = graphene.String(description=_('This is required'))
+    currency_code = graphene.String(description=_("This is required"))
     sku = graphene.String()
     stock = graphene.Int()
     tags = graphene.List(graphene.String)
-    collections = graphene.List(graphene.UUID,required=False)
+    collections = graphene.List(graphene.UUID, required=False)
 
 
-
-class CollectionInput(
-    SEOInput, ModelWithMetadataInput, graphene.InputObjectType
-):
-    name = graphene.String(required=True, description=_('This is required'))
+class CollectionInput(SEOInput, ModelWithMetadataInput, graphene.InputObjectType):
+    name = graphene.String(required=True, description=_("This is required"))
     create_products = graphene.List(graphene.UUID)
     delete_products = graphene.List(graphene.UUID)
     background_image = Upload()
@@ -77,17 +74,14 @@ class AttributeValueInput(graphene.InputObjectType):
 
 class ProductAttributeLineInput(graphene.InputObjectType):
     product = graphene.ID()
-    attribute_values = graphene.List(
-        graphene.NonNull(graphene.ID)
-    )
+    attribute_values = graphene.List(graphene.NonNull(graphene.ID))
 
 
 class ProductVariantInput(graphene.InputObjectType):
     product = graphene.ID()
-    attribute_values = graphene.List(
-        graphene.NonNull(graphene.ID)
-    )
+    attribute_values = graphene.List(graphene.NonNull(graphene.ID))
     extra_price = graphene.Float()
+
 
 class ProductRateInput(graphene.InputObjectType):
     product = graphene.UUID(required=True)
@@ -95,9 +89,11 @@ class ProductRateInput(graphene.InputObjectType):
     comment = graphene.String()
     rate = graphene.Int()
 
+
 class CollectionProductInput(graphene.InputObjectType):
     product = graphene.UUID(required=True)
     collection = graphene.UUID(required=True)
 
+
 class ListCollectionProductInput(graphene.InputObjectType):
-    collection_product_list = graphene.List(CollectionProductInput,required=True)
+    collection_product_list = graphene.List(CollectionProductInput, required=True)

@@ -46,7 +46,6 @@ urlpatterns = [
     path("settings/general", routeall, name="general_setting"),
     path("store/settings/general", routeall, name="store-general-setting"),
     path("store/settings/general2", routeall, name="store-general2-setting"),
-
     re_path(
         r"^(?:_next|__nextjs|next|store/_next|store/__next|static-assets).*$",
         NextJSProxyView.as_view(),

@@ -17,9 +17,7 @@ from .product import Product
 
 
 class CollectionProduct(SortableModel):
-    uuid = models.UUIDField(
-        default=uuid_generator.uuid4, editable=False, unique=True
-    )
+    uuid = models.UUIDField(default=uuid_generator.uuid4, editable=False, unique=True)
     collection = models.ForeignKey(
         "Collection", related_name="collectionproduct", on_delete=models.CASCADE
     )
@@ -73,9 +71,7 @@ class Collection(SEO, ModelWithMetadata):
     imagekit_url = models.URLField(max_length=500, blank=True)
     imagekit_fileId = models.CharField(max_length=300, blank=True)
 
-    uuid = models.UUIDField(
-        default=uuid_generator.uuid4, editable=False, unique=True
-    )
+    uuid = models.UUIDField(default=uuid_generator.uuid4, editable=False, unique=True)
 
     objects = models.Manager.from_queryset(CollectionsQueryset)()
 

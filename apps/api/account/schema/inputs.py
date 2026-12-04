@@ -10,7 +10,7 @@ class AddressInput(graphene.InputObjectType):
     address_type = graphene.String()
     city = graphene.String()
     postal_code = graphene.String()
-    country = graphene.String(description=_('Must be country code'))
+    country = graphene.String(description=_("Must be country code"))
     country_area = graphene.String()
     phone = graphene.String(description=_("e.g '+41524204242'"))
     state = graphene.String()

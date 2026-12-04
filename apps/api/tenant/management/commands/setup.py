@@ -20,7 +20,9 @@ from tenant.models import Domain, Store
 
 
 class Command(BaseCommand):
-    help = "Create the public platform store and the first superuser if they don't exist."
+    help = (
+        "Create the public platform store and the first superuser if they don't exist."
+    )
 
     def handle(self, *args, **options):
         with schema_context(get_public_schema_name()):
@@ -60,5 +62,7 @@ class Command(BaseCommand):
                 )
             )
             return
-        User.objects.create_superuser(email=email, password=password)  # pyright: ignore[reportCallIssue]
+        User.objects.create_superuser(
+            email=email, password=password
+        )  # pyright: ignore[reportCallIssue]
         self.stdout.write(f"superuser: created {email}")

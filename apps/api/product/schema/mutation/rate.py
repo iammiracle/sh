@@ -11,14 +11,14 @@ from product.serializers import ProductRateSerializer
 product_rate = MutationGenerator(
     serializer_class=ProductRateSerializer,
     input_class=ProductRateInput,
-    output_object='product_rate',
+    output_object="product_rate",
     output_type=ProductRateType,
     only_logged=True,
     only_client=False,
     model_class=ProductRate,
-    pk_field='id'
+    pk_field="id",
 )
 CreateProductRate = generate_create_mutation(
-    'CreateProductRate',
+    "CreateProductRate",
     product_rate,
 )

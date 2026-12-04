@@ -10,5 +10,5 @@ class SEOInput(graphene.InputObjectType):
     Seo Input
     """
 
-    seo_title = graphene.String(description=_('Seo title'))
-    seo_description = graphene.String(description=_('Seo description'))
+    seo_title = graphene.String(description=_("Seo title"))
+    seo_description = graphene.String(description=_("Seo description"))

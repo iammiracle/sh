@@ -53,16 +53,24 @@ class AttributeQuerySet(models.QuerySet):
 class Attribute(ModelWithMetadata):
     slug = models.SlugField(max_length=250, unique=True, allow_unicode=True)
     name = models.CharField(max_length=255)
-    display_type = models.CharField(max_length=50, choices=AttributeInputType.CHOICES,
-                                    default=AttributeInputType.DROPDOWN)
-    product_ids = models.ManyToManyField(Product, blank=True, related_name="product_attributes",
-                                         through="AttributeProduct", through_fields=("attribute", "product_ids"))
+    display_type = models.CharField(
+        max_length=50,
+        choices=AttributeInputType.CHOICES,
+        default=AttributeInputType.DROPDOWN,
+    )
+    product_ids = models.ManyToManyField(
+        Product,
+        blank=True,
+        related_name="product_attributes",
+        through="AttributeProduct",
+        through_fields=("attribute", "product_ids"),
+    )
     number_related_products = models.PositiveIntegerField(
         editable=False,
         default=0,
         db_index=True,
         help_text="Number of products that use this attribute (not counting "
-                  "products that have this attribute assigned to a variant)",
+        "products that have this attribute assigned to a variant)",
     )
 
     visible_in_storefront = models.BooleanField(default=True, blank=True)
@@ -87,9 +95,14 @@ class AttributeValue(SortableModel):
     color = models.CharField(max_length=100, blank=True, default="")
     is_used_on_product = models.BooleanField(default=False)
     html_color = models.CharField(max_length=7, blank=True, default="")
-    displace_type = models.CharField(max_length=50, choices=AttributeInputType.CHOICES,
-                                     default=AttributeInputType.DROPDOWN)
-    attribute = models.ForeignKey(Attribute, related_name="values", on_delete=models.CASCADE)
+    displace_type = models.CharField(
+        max_length=50,
+        choices=AttributeInputType.CHOICES,
+        default=AttributeInputType.DROPDOWN,
+    )
+    attribute = models.ForeignKey(
+        Attribute, related_name="values", on_delete=models.CASCADE
+    )
 
     class Meta:
         ordering = ("sort_order", "pk")

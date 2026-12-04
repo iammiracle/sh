@@ -49,9 +49,7 @@ class User(AbstractUser):
     phone_verified = models.BooleanField(_("phone verified"), default=False)
     email_verified = models.BooleanField(_("email verified"), default=False)
     last_jwt_iat = models.DateTimeField(null=True, blank=True)
-    uuid = models.UUIDField(
-        default=uuid_generator.uuid4, editable=False, unique=True
-    )
+    uuid = models.UUIDField(default=uuid_generator.uuid4, editable=False, unique=True)
     timezone = models.CharField(
         _("timezone"),
         max_length=32,

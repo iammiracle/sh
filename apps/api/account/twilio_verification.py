@@ -22,19 +22,13 @@ class TwilioVerification:
 
     def send_verification(self, phone: str) -> None:
         try:
-            self.verify.verifications.create(phone, channel='sms')
+            self.verify.verifications.create(phone, channel="sms")
         except TwilioRestException as e:
-            raise Exception(
-                'Error sending verification. Please contact support'
-            ) from e
+            raise Exception("Error sending verification. Please contact support") from e
 
     def verify_phone(self, phone: str, code: str) -> bool:
         try:
-            verification = self.verify.verification_checks.create(
-                to=phone, code=code
-            )
-            return verification.status == 'approved'
+            verification = self.verify.verification_checks.create(to=phone, code=code)
+            return verification.status == "approved"
         except TwilioRestException as e:
-            raise Exception(
-                'Error verifying phone. Please contact support'
-            ) from e
+            raise Exception("Error verifying phone. Please contact support") from e

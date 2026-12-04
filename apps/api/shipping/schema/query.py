@@ -13,5 +13,5 @@ class ShippingQuery(graphene.ObjectType):
     @login_required
     def resolve_get_shipping_product(self, info, **kwargs):
         if len(kwargs) != 1:
-            raise Exception('Id or uuid are required. Just one of them')
+            raise Exception("Id or uuid are required. Just one of them")
         return get_object_or_404(Shipping, **kwargs)

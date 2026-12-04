@@ -33,53 +33,43 @@ class Product(ModelWithMetadata, SEO):
     Product model
     """
 
-    name = models.CharField(_('name'), max_length=250)
-    description = models.TextField(_('description'), blank=True, null=True)
-    slug = models.SlugField(
-        _('slug'), max_length=255, unique=True, allow_unicode=True
-    )
+    name = models.CharField(_("name"), max_length=250)
+    description = models.TextField(_("description"), blank=True, null=True)
+    slug = models.SlugField(_("slug"), max_length=255, unique=True, allow_unicode=True)
     category = models.ForeignKey(
         Category,
         on_delete=models.CASCADE,
         blank=True,
         null=True,
-        verbose_name=_('category'),
+        verbose_name=_("category"),
     )
-    created_at = models.DateTimeField(
-        _('created_at'), auto_now_add=True, db_index=True
-    )
-    updated_at = models.DateTimeField(
-        _('updated_at'), auto_now=True, db_index=True
-    )
-    charge_taxes = models.BooleanField(_('charge_taxes'), default=True)
-    rating = models.FloatField(_('rating'), null=True, blank=True)
-    price = models.FloatField(_('price'), null=True, blank=True)
+    created_at = models.DateTimeField(_("created_at"), auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(_("updated_at"), auto_now=True, db_index=True)
+    charge_taxes = models.BooleanField(_("charge_taxes"), default=True)
+    rating = models.FloatField(_("rating"), null=True, blank=True)
+    price = models.FloatField(_("price"), null=True, blank=True)
     type = models.CharField(choices=ProductType.choices, max_length=250)
     image = VersatileImageField(
-        _('image'), upload_to='product-images', blank=True, null=True
+        _("image"), upload_to="product-images", blank=True, null=True
     )
-    image_alt = models.CharField(_('image_alt'), max_length=128, blank=True)
+    image_alt = models.CharField(_("image_alt"), max_length=128, blank=True)
     unit = models.CharField(
-        _('unit'), max_length=20, choices=ALL_UNITS, null=True, blank=True
+        _("unit"), max_length=20, choices=ALL_UNITS, null=True, blank=True
     )
     search_document = models.TextField(blank=True, default="")
     search_vector = SearchVectorField(blank=True, null=True)
-    currency_code = models.CharField(
-        max_length=settings.DEFAULT_CURRENCY_CODE_LENGTH
-    )
+    currency_code = models.CharField(max_length=settings.DEFAULT_CURRENCY_CODE_LENGTH)
     sku = models.CharField(max_length=50, unique=True, null=True, blank=True)
-    stock = models.PositiveIntegerField(_('stock'), default=0)
-    tags = models.ManyToManyField(Tag, blank=True, verbose_name=_('tags'))
+    stock = models.PositiveIntegerField(_("stock"), default=0)
+    tags = models.ManyToManyField(Tag, blank=True, verbose_name=_("tags"))
 
-    uuid = models.UUIDField(
-        default=uuid_generator.uuid4, editable=False, unique=True
-    )
+    uuid = models.UUIDField(default=uuid_generator.uuid4, editable=False, unique=True)
 
     objects = models.Manager.from_queryset(ProductsQueryset)()
 
     class Meta:
-        verbose_name = _('product')
-        verbose_name_plural = _('products')
+        verbose_name = _("product")
+        verbose_name_plural = _("products")
         permissions = (
             (ProductPermissions.MANAGE_PRODUCTS.codename, "Manage Products."),
         )
@@ -107,9 +97,7 @@ class Product(ModelWithMetadata, SEO):
 
     def delete(self, *args, **kwargs):
         if self.order_lines.filter(order__status=OrderStatus.CONFIRMED).exists():
-            raise ValidationError(
-                "Cannot delete a product that has confirmed orders"
-            )
+            raise ValidationError("Cannot delete a product that has confirmed orders")
         return super().delete(*args, **kwargs)
 
     def __str__(self) -> str:
@@ -117,11 +105,7 @@ class Product(ModelWithMetadata, SEO):
 
     def get_first_image(self):
         all_media = self.media.all()
-        images = [
-            media
-            for media in all_media
-            if media.type == ProductMediaTypes.IMAGE
-        ]
+        images = [media for media in all_media if media.type == ProductMediaTypes.IMAGE]
         return images[0] if images else None
 
     @staticmethod

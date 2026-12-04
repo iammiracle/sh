@@ -118,9 +118,7 @@ class GuestOrderQueryTests(TenantTestCase):
         self.query = OrderQuery()
 
     def _info(self, user):
-        return SimpleNamespace(
-            context=SimpleNamespace(user=user, tenant=self.tenant)
-        )
+        return SimpleNamespace(context=SimpleNamespace(user=user, tenant=self.tenant))
 
     def test_guest_order_uuid_is_the_guest_capability(self):
         order = self.query.resolve_get_guest_customer_order(

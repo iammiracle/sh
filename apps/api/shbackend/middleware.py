@@ -159,8 +159,6 @@ class AuthCheckIat:
         if orig_iat is None:
             return
 
-        iat = datetime.datetime.fromtimestamp(
-            orig_iat, tz=datetime.timezone.utc
-        )
+        iat = datetime.datetime.fromtimestamp(orig_iat, tz=datetime.timezone.utc)
         if user.last_jwt_iat > iat:
             raise PermissionDenied("Use the new token")

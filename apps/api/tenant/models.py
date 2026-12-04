@@ -27,9 +27,7 @@ class Store(TenantMixin):
     PostgreSQL schema for its products, orders, payments, and customers.
     """
 
-    uuid = models.UUIDField(
-        default=uuid_generator.uuid4, editable=False, unique=True
-    )
+    uuid = models.UUIDField(default=uuid_generator.uuid4, editable=False, unique=True)
     name = models.CharField(_("store name"), max_length=255, null=True, blank=True)
     owner = models.ForeignKey(
         User,
@@ -106,12 +104,8 @@ class Store(TenantMixin):
     default_weight_unit = models.CharField(
         _("default weight unit"), max_length=25, null=True, blank=True
     )
-    tin_vat = models.CharField(
-        _("TIN / VAT"), max_length=15, null=True, blank=True
-    )
-    cac_number = models.CharField(
-        _("CAC Number"), max_length=20, null=True, blank=True
-    )
+    tin_vat = models.CharField(_("TIN / VAT"), max_length=15, null=True, blank=True)
+    cac_number = models.CharField(_("CAC Number"), max_length=20, null=True, blank=True)
 
     # Never drop a tenant schema automatically on ORM delete; require explicit
     # owner-confirmed archival/drop workflows to prevent accidental data loss.

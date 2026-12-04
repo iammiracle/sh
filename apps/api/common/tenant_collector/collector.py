@@ -26,7 +26,10 @@ from django_tenants.utils import get_public_schema_name
 from common.schema import current_schema
 from shbackend.settings import PROJECT_SHARED_APPS, TENANT_APPS
 
-TENANT_APPS = {True: ['graphql_jwt.refresh_token', *PROJECT_SHARED_APPS], False: TENANT_APPS}
+TENANT_APPS = {
+    True: ["graphql_jwt.refresh_token", *PROJECT_SHARED_APPS],
+    False: TENANT_APPS,
+}
 
 
 def get_candidate_relations_to_delete(opts):
@@ -111,9 +114,7 @@ class TenantCollector(Collector):
         if not collect_related:
             return
 
-        parents = (
-            set(model._meta.get_parent_list()) if keep_parents else set()
-        )
+        parents = set(model._meta.get_parent_list()) if keep_parents else set()
         model_fast_deletes = defaultdict(list)
         protected_objects = defaultdict(list)
         for related in get_candidate_relations_to_delete(model._meta):
@@ -142,10 +143,7 @@ class TenantCollector(Collector):
                 ):
                     referenced_fields = set(
                         chain.from_iterable(
-                            (
-                                rf.attname
-                                for rf in rel.field.foreign_related_fields
-                            )
+                            (rf.attname for rf in rel.field.foreign_related_fields)
                             for rel in get_candidate_relations_to_delete(
                                 related_model._meta
                             )
@@ -154,31 +152,27 @@ class TenantCollector(Collector):
                     sub_objs = sub_objs.only(*tuple(referenced_fields))
                 if sub_objs:
                     try:
-                        field.remote_field.on_delete(
-                            self, field, sub_objs, self.using
-                        )
+                        field.remote_field.on_delete(self, field, sub_objs, self.using)
                     except ProtectedError as error:
                         key = "'%s.%s'" % (field.model.__name__, field.name)
                         protected_objects[key] += error.protected_objects
         if protected_objects:
             raise ProtectedError(
-                'Cannot delete some instances of model %r because they are '
-                'referenced through protected foreign keys: %s.'
+                "Cannot delete some instances of model %r because they are "
+                "referenced through protected foreign keys: %s."
                 % (
                     model.__name__,
-                    ', '.join(protected_objects),
+                    ", ".join(protected_objects),
                 ),
                 set(chain.from_iterable(protected_objects.values())),
             )
         for related_model, related_fields in model_fast_deletes.items():
             batches = self.get_del_batches(new_objs, related_fields)
             for batch in batches:
-                sub_objs = self.related_objects(
-                    related_model, related_fields, batch
-                )
+                sub_objs = self.related_objects(related_model, related_fields, batch)
                 self.fast_deletes.append(sub_objs)
         for field in model._meta.private_fields:
-            if hasattr(field, 'bulk_related_objects'):
+            if hasattr(field, "bulk_related_objects"):
                 # It's something like generic foreign key.
                 sub_objs = field.bulk_related_objects(new_objs, self.using)
                 self.collect(
@@ -207,12 +201,12 @@ class TenantCollector(Collector):
                             restricted_objects[key] += objs
                 if restricted_objects:
                     raise RestrictedError(
-                        'Cannot delete some instances of model %r because '
-                        'they are referenced through restricted foreign keys: '
-                        '%s.'
+                        "Cannot delete some instances of model %r because "
+                        "they are referenced through restricted foreign keys: "
+                        "%s."
                         % (
                             model.__name__,
-                            ', '.join(restricted_objects),
+                            ", ".join(restricted_objects),
                         ),
                         set(chain.from_iterable(restricted_objects.values())),
                     )

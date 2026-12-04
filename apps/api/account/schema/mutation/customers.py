@@ -36,10 +36,10 @@ class UpdateCustomerAccount(BaseMutation):
     def mutate(cls, root, info, uuid, input):
         customer = get_object_or_404(User, uuid=uuid)
         serializer_kwargs = {
-            'instance': customer,
-            'data': input,
-            'partial': True,
-            'context': {'request': info.context},
+            "instance": customer,
+            "data": input,
+            "partial": True,
+            "context": {"request": info.context},
         }
         serializer = UpdateUserSerializer(**serializer_kwargs)
         if serializer.is_valid():
@@ -66,28 +66,28 @@ class DeleteCustomerAccount(BaseMutation):
 create_customer_generator = MutationGenerator(
     serializer_class=CustomerSerializer,
     input_class=CustomerInput,
-    output_object='customer',
+    output_object="customer",
     output_type=CustomerType,
     model_class=Customer,
 )
 update_customer_generator = MutationGenerator(
     serializer_class=CustomerSerializer,
     input_class=CustomerInput,
-    output_object='customer',
+    output_object="customer",
     output_type=CustomerType,
     model_class=Customer,
     only_client=True,
-    pk_field='uuid',
+    pk_field="uuid",
 )
 
 CreateCustomer = generate_create_mutation(
-    'CreateCustomer',
+    "CreateCustomer",
     create_customer_generator,
 )
 UpdateCustomer = generate_update_mutation(
-    'UpdateCustomer',
+    "UpdateCustomer",
     update_customer_generator,
 )
 DeleteCustomer = generate_delete_mutation(
-    mutation_name='DeleteCustomer', mutation_generator=update_customer_generator
+    mutation_name="DeleteCustomer", mutation_generator=update_customer_generator
 )

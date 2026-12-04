@@ -23,7 +23,7 @@ class CheckPhoneNumber(BaseMutation):
 
     class Arguments:
         code = graphene.String(
-            required=True, description=_('One-time code for phone validation')
+            required=True, description=_("One-time code for phone validation")
         )
 
     @classmethod
@@ -60,18 +60,18 @@ class EmailConfirmation(BaseMutation):
     """
 
     class Arguments:
-        uid = graphene.String(required=True, description=_('User uid'))
-        token = graphene.String(required=True, description=_('Token'))
+        uid = graphene.String(required=True, description=_("User uid"))
+        token = graphene.String(required=True, description=_("Token"))
 
     @classmethod
     def mutate(cls, root, info, uid: str, token: str):
         try:
             user_id = force_str(urlsafe_base64_decode(uid))
         except DjangoUnicodeDecodeError as e:
-            raise Exception('Invalid uid') from e
+            raise Exception("Invalid uid") from e
         user = get_object_or_404(User, id=user_id)
         if user.email_verified:
-            raise Exception('Email already verified')
+            raise Exception("Email already verified")
         if email_confirmation_token_generator.check_token(user, token):
             user.email_verified = True
             user.save()
@@ -81,4 +81,4 @@ class EmailConfirmation(BaseMutation):
                 user.get_full_name(),
             )
             return cls(ok=True)
-        raise Exception('Invalid token')
+        raise Exception("Invalid token")

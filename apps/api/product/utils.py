@@ -12,11 +12,11 @@ from product.models import AttributeValue
 
 
 def get_slug(name: str, model: Type[Model]) -> str:
-    pre_slug = re.sub(SLUG_FORMAT, '', name)
-    pre_slug = re.sub(r'\s', '-', pre_slug.lower())
+    pre_slug = re.sub(SLUG_FORMAT, "", name)
+    pre_slug = re.sub(r"\s", "-", pre_slug.lower())
     slug_number = model.objects.filter(slug__istartswith=pre_slug).count()
     slug_number += 1
-    return f'{pre_slug}-{slug_number+1}'
+    return f"{pre_slug}-{slug_number+1}"
 
 
 def group_attribute_values(values: QuerySet[AttributeValue]) -> dict:

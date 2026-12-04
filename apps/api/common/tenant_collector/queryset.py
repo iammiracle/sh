@@ -12,17 +12,13 @@ from .collector import TenantCollector
 
 def tenant_delete_queryset(self):
     """Delete the records in the current QuerySet."""
-    self._not_support_combined_queries('delete')
-    assert (
-        not self.query.is_sliced
-    ), "Cannot use 'limit' or 'offset' with delete."
+    self._not_support_combined_queries("delete")
+    assert not self.query.is_sliced, "Cannot use 'limit' or 'offset' with delete."
 
     if self.query.distinct or self.query.distinct_fields:
-        raise TypeError('Cannot call delete() after .distinct().')
+        raise TypeError("Cannot call delete() after .distinct().")
     if self._fields is not None:
-        raise TypeError(
-            "Cannot call delete() after .values() or .values_list()"
-        )
+        raise TypeError("Cannot call delete() after .values() or .values_list()")
 
     del_query = self._chain()
 
@@ -47,9 +43,11 @@ def tenant_delete_queryset(self):
 
 def delete_tenant_instance(self, using=None, keep_parents=False):
     using = using or router.db_for_write(self.__class__, instance=self)
-    assert self.pk is not None, (
-        "%s object can't be deleted because its %s attribute is set to None."
-        % (self._meta.object_name, self._meta.pk.attname)
+    assert (
+        self.pk is not None
+    ), "%s object can't be deleted because its %s attribute is set to None." % (
+        self._meta.object_name,
+        self._meta.pk.attname,
     )
 
     collector = TenantCollector(using=using)

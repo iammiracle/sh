@@ -19,4 +19,4 @@ class MutationGenerator:
     only_customer: bool = False
     only_client: bool = False
     only_logged: bool = False
-    pk_field: str = 'uuid'
+    pk_field: str = "uuid"

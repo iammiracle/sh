@@ -7,7 +7,6 @@ from order.constants import OrderStatus
 
 
 class OrderQueryset(models.QuerySet):
-
     # def confirmed(self):
     #     """Return orders that aren't draft or unconfirmed."""
     #     return self.exclude(

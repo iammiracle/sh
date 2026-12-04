@@ -79,7 +79,6 @@ class ModelWithMetadata(models.Model):
     class Meta:
         abstract = True
 
-
     def get_value_from_private_metadata(self, key: str, default: Any = None) -> Any:
         return self.private_metadata.get(key, default)
 

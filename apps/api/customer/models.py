@@ -56,9 +56,7 @@ class Customer(models.Model):
         blank=True,
         related_name="customer",
     )
-    uuid = models.UUIDField(
-        default=uuid_generator.uuid4, editable=False, unique=True
-    )
+    uuid = models.UUIDField(default=uuid_generator.uuid4, editable=False, unique=True)
     email = models.EmailField(_("email address"), unique=False)
     first_name = models.CharField(_("first name"), max_length=150, blank=True)
     last_name = models.CharField(_("last name"), max_length=150, blank=True)
@@ -83,9 +81,7 @@ class Customer(models.Model):
 class Address(models.Model):
     """Store-scoped billing or shipping address."""
 
-    uuid = models.UUIDField(
-        default=uuid_generator.uuid4, editable=False, unique=True
-    )
+    uuid = models.UUIDField(default=uuid_generator.uuid4, editable=False, unique=True)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -137,9 +133,7 @@ class Address(models.Model):
 
     def __eq__(self, other) -> bool:
         return (
-            self.as_data() == other.as_data()
-            if isinstance(other, Address)
-            else False
+            self.as_data() == other.as_data() if isinstance(other, Address) else False
         )
 
     __hash__ = models.Model.__hash__

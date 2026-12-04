@@ -37,9 +37,7 @@ class AccountQuery(graphene.ObjectType):
         uuid=graphene.UUID(description=_("User uuid")),
         description=_("Get customer account by id or uuid"),
     )
-    get_my_addresses = graphene.List(
-        AddressType, description=_("Get my addresses")
-    )
+    get_my_addresses = graphene.List(AddressType, description=_("Get my addresses"))
     get_address = graphene.Field(
         AddressType,
         id=graphene.ID(),
@@ -101,9 +99,7 @@ class AccountQuery(graphene.ObjectType):
         try:
             return Customer.objects.get(email=email)
         except Customer.DoesNotExist as e:
-            raise Exception(
-                "Customer with the email %s does not exist" % email
-            ) from e
+            raise Exception("Customer with the email %s does not exist" % email) from e
 
     @customer_required
     @login_required

@@ -15,9 +15,7 @@ from .product import Product
 
 
 class ProductMedia(SortableModel):
-    uuid = models.UUIDField(
-        default=uuid_generator.uuid4, editable=False, unique=True
-    )
+    uuid = models.UUIDField(default=uuid_generator.uuid4, editable=False, unique=True)
     product = models.ForeignKey(
         Product,
         related_name="media",
@@ -27,7 +25,7 @@ class ProductMedia(SortableModel):
     )
     product_variant = models.ForeignKey(
         ProductVariant,
-        related_name='media',
+        related_name="media",
         on_delete=models.CASCADE,
         null=True,
         blank=True,
@@ -51,15 +49,8 @@ class ProductMedia(SortableModel):
 
     @classmethod
     def create_and_upload(cls, product_id, image, domain_name, **kwargs):
-        obj = cls(
-            product_id=product_id,
-            **kwargs
-        )
-        _id, url = upload_image(
-            image.name,
-            f'/{domain_name}/product_images/',
-            image
-        )
+        obj = cls(product_id=product_id, **kwargs)
+        _id, url = upload_image(image.name, f"/{domain_name}/product_images/", image)
         obj.imagekit_fileId = _id
         obj.imagekit_url = url
         obj.save()

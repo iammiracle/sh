@@ -15,6 +15,7 @@ class AccountPermissions(BasePermissionEnum):
     MANAGE_STAFF = "account.manage_staff"
     IMPERSONATE_USER = "account.impersonate_user"
 
+
 class SitePermissions(BasePermissionEnum):
     MANAGE_SETTINGS = "site.manage_settings"
     MANAGE_TRANSLATIONS = "site.manage_translations"
@@ -28,19 +29,23 @@ class CheckoutPermissions(BasePermissionEnum):
 class OrderPermissions(BasePermissionEnum):
     MANAGE_ORDERS = "order.manage_orders"
 
+
 class ProductPermissions(BasePermissionEnum):
     MANAGE_PRODUCTS = "product.manage_products"
 
+
 class PriceListPermissions(BasePermissionEnum):
     MANAGE_PRICELIST = "channel.manage_pricelist"
+
 
 PERMISSIONS_ENUMS = [
     AccountPermissions,
     SitePermissions,
     CheckoutPermissions,
     OrderPermissions,
-    PriceListPermissions
+    PriceListPermissions,
 ]
+
 
 def get_permissions_codename():
     permissions_values = [

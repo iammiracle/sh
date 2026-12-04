@@ -81,7 +81,6 @@ class CustomJSONWebToken(graphql_jwt.JSONWebTokenMutation):
         return result
 
 
-
 class ExchangeAuthCode(graphene.Mutation):
     """
     Exchange a short-lived, single-use authCode for HttpOnly browser cookies.

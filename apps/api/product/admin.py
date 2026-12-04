@@ -71,5 +71,6 @@ class AttributeValueInline(admin.StackedInline):
 class AttributeAdmin(HideInPublicMixin, admin.ModelAdmin):
     inlines = [AttributeValueInline]
 
+
 admin.site.register(ProductMedia)
 admin.site.register(ProductVariant)

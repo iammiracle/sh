@@ -16,6 +16,7 @@ class PaymentType(DjangoObjectType):
         model = Payment
         # exclude = ('id', )
 
+
 class PayoutType(DjangoObjectType):
     class Meta:
         model = Payout

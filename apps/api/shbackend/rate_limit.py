@@ -94,9 +94,7 @@ def _collect_root_fields(selection_set, fragments, visited=frozenset()):
             fields.append(selection.name.value)
         elif isinstance(selection, InlineFragmentNode):
             fields.extend(
-                _collect_root_fields(
-                    selection.selection_set, fragments, visited
-                )
+                _collect_root_fields(selection.selection_set, fragments, visited)
             )
         elif isinstance(selection, FragmentSpreadNode):
             name = selection.name.value
@@ -168,9 +166,7 @@ class GraphQLRateLimitMiddleware:
             return self.get_response(request)
 
         ip = client_ip(request)
-        if not _hit(
-            f"rl:mutation:{ip}", *GENERIC_LIMIT, cost=len(mutation_fields)
-        ):
+        if not _hit(f"rl:mutation:{ip}", *GENERIC_LIMIT, cost=len(mutation_fields)):
             return JsonResponse(
                 {"detail": "Too many requests. Try again shortly."},
                 status=429,
@@ -180,9 +176,7 @@ class GraphQLRateLimitMiddleware:
         for field_name, count in Counter(mutation_fields).items():
             if field_name in FIELD_LIMITS:
                 limit, window = FIELD_LIMITS[field_name]
-                if not _hit(
-                    f"rl:field:{field_name}:{ip}", limit, window, cost=count
-                ):
+                if not _hit(f"rl:field:{field_name}:{ip}", limit, window, cost=count):
                     return JsonResponse(
                         {"detail": "Too many attempts. Try again later."},
                         status=429,

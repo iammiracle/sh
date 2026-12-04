@@ -18,4 +18,6 @@ def quantize_price(price: MoneyTypes, currency: str) -> MoneyTypes:
 
 def quantize_price_fields(model: "Model", fields: Iterable[str], currency: str) -> None:
     for field in fields:
-        setattr(model, field, quantize_price(getattr(model, field) or Decimal(0), currency))
+        setattr(
+            model, field, quantize_price(getattr(model, field) or Decimal(0), currency)
+        )

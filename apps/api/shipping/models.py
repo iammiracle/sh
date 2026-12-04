@@ -9,17 +9,19 @@ from shipping.constants import ShippingChoice
 
 
 class Shipping(models.Model):
-
-    name = models.CharField(_('name'), max_length=150)
-    uuid = models.UUIDField(
-        default=uuid_generator.uuid4, editable=False, unique=True
-    )
+    name = models.CharField(_("name"), max_length=150)
+    uuid = models.UUIDField(default=uuid_generator.uuid4, editable=False, unique=True)
     show_estimated_delivery_days = models.BooleanField(default=False)
-    estimated_delivery_days_from = models.CharField(max_length=10, null=True, blank=True)
+    estimated_delivery_days_from = models.CharField(
+        max_length=10, null=True, blank=True
+    )
     estimated_delivery_days_to = models.CharField(max_length=10, null=True, blank=True)
     price = models.FloatField(max_length=10, null=True, blank=True)
     description = models.TextField(max_length=250, null=True, blank=True)
     shipping_region = models.CharField(max_length=250, null=True, blank=True)
-    shipping_type = models.CharField(max_length=50,
-                                     choices=ShippingChoice.choices, default=ShippingChoice.FREE_SHIPPING)
+    shipping_type = models.CharField(
+        max_length=50,
+        choices=ShippingChoice.choices,
+        default=ShippingChoice.FREE_SHIPPING,
+    )
     visible_on_checkout = models.BooleanField(default=False)

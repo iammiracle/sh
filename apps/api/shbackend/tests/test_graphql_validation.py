@@ -14,9 +14,7 @@ from shbackend.schema import schema
 class GraphQLValidationTests(SimpleTestCase):
     def test_depth_limit_rejects_deep_documents(self):
         document = parse("{ myUserInfo { customer { addressSet { city } } } }")
-        shallow = type(
-            "ShallowDepthLimitRule", (DepthLimitRule,), {"max_depth": 2}
-        )
+        shallow = type("ShallowDepthLimitRule", (DepthLimitRule,), {"max_depth": 2})
         errors = validate(
             schema.graphql_schema,
             document,
@@ -41,9 +39,7 @@ class GraphQLValidationTests(SimpleTestCase):
             fragment C on CustomerType { addressSet { city } }
             """
         )
-        shallow = type(
-            "ShallowDepthLimitRule", (DepthLimitRule,), {"max_depth": 2}
-        )
+        shallow = type("ShallowDepthLimitRule", (DepthLimitRule,), {"max_depth": 2})
         errors = validate(schema.graphql_schema, document, [shallow])
         self.assertTrue(errors)
         self.assertIn("too deep", errors[0].message)

@@ -19,11 +19,11 @@ class OrderLine(models.Model):
     uuid = models.UUIDField(default=uuid_generator.uuid4, editable=False, unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
     order = models.ForeignKey(
-        Order, related_name='lines', editable=False, on_delete=models.CASCADE
+        Order, related_name="lines", editable=False, on_delete=models.CASCADE
     )
     product = models.ForeignKey(
         Product,
-        related_name='order_lines',
+        related_name="order_lines",
         on_delete=models.SET_NULL,
         blank=True,
         null=True,
@@ -35,11 +35,9 @@ class OrderLine(models.Model):
     quantity_invoiced = models.IntegerField(
         validators=[MinValueValidator(0)], default=0
     )
-    currency = models.CharField(
-        max_length=settings.DEFAULT_CURRENCY_CODE_LENGTH
-    )
+    currency = models.CharField(max_length=settings.DEFAULT_CURRENCY_CODE_LENGTH)
     tax_rate = models.DecimalField(
-        max_digits=5, decimal_places=4, default=Decimal('0.0')
+        max_digits=5, decimal_places=4, default=Decimal("0.0")
     )
 
     unit_price = models.DecimalField(
@@ -49,12 +47,12 @@ class OrderLine(models.Model):
     price_subtotal = models.DecimalField(
         max_digits=settings.DEFAULT_MAX_DIGITS,
         decimal_places=settings.DEFAULT_DECIMAL_PLACES,
-        default=0.0
+        default=0.0,
     )
     discount = models.DecimalField(
         max_digits=settings.DEFAULT_MAX_DIGITS,
         decimal_places=settings.DEFAULT_DECIMAL_PLACES,
-        default=0.0
+        default=0.0,
     )
     discount_type = models.CharField(
         max_length=10,

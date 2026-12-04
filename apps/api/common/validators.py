@@ -12,11 +12,9 @@ class ChoicesValidator:
     """
 
     def __init__(self, choices_enum: Iterable[Any]):
-        self.error_message = _('Invalid choices')
+        self.error_message = _("Invalid choices")
         self.values = [choice[0] for choice in choices_enum]
 
     def __call__(self, value):
-
         if value not in self.values:
-
             raise ValidationError(self.error_message)
