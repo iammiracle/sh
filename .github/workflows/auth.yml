@@ -43,6 +43,6 @@ jobs:
       context: .
       dockerfile: apps/auth/Dockerfile
       build-args: |
-        NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
-        NEXT_PUBLIC_AUTH_URL=${{ vars.NEXT_PUBLIC_AUTH_URL }}
-        NEXT_PUBLIC_MARKETING_URL=${{ vars.NEXT_PUBLIC_MARKETING_URL }}
+        NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL || 'http://localhost:8000/graphql/' }}
+        NEXT_PUBLIC_AUTH_URL=${{ vars.NEXT_PUBLIC_AUTH_URL || 'http://localhost:3001' }}
+        NEXT_PUBLIC_MARKETING_URL=${{ vars.NEXT_PUBLIC_MARKETING_URL || 'http://localhost:3000' }}
