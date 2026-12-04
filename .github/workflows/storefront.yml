@@ -44,4 +44,7 @@ jobs:
       build-args: |
         NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY=${{ vars.NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY }}
         NEXT_PUBLIC_MARKETING_URL=${{ vars.NEXT_PUBLIC_MARKETING_URL }}
-        BACKOFFICE_URL=${{ vars.BACKOFFICE_URL }}
+        # The /store/* rewrite is baked in at build time. Without a value the
+        # next.config default is localhost:3003, which does not exist inside a
+        # container, so /store/* returns a 500 after deploy.
+        BACKOFFICE_URL=${{ vars.BACKOFFICE_URL || 'http://backoffice:3000' }}
