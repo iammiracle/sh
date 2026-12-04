@@ -70,7 +70,12 @@ class CreateUserSerializer(serializers.ModelSerializer):
         }
 
     def get_customer(self, obj):
-        selected_customer = Customer.objects.filter(user__email=obj).first()
+        # Customer rows are store-scoped (TENANT_APPS). A user who signs up on
+        # the public schema has no Customer row, and the table does not exist
+        # in that schema, so the query would fail.
+        if current_schema() == get_public_schema_name():
+            return None
+        selected_customer = Customer.objects.filter(user=obj).first()
         return selected_customer.uuid if selected_customer else None
 
     @staticmethod
