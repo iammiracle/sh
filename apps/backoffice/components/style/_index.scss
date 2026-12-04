@@ -1,9 +1,8 @@
-@import '../Sidebar/style';
-@import '../Home/style';
-@import '../Orders/style';
-@import '../Products/style';
-@import '../Customers/style';
-@import '../Users/style';
-@import '../Settings/style';
-
-@import '../Common/style';
+@use '../Sidebar/style' as *;
+@use '../Home/style' as *;
+@use '../Orders/style' as *;
+@use '../Products/style' as *;
+@use '../Customers/style' as *;
+@use '../Users/style' as *;
+@use '../Settings/style' as *;
+@use '../Common/style' as *;

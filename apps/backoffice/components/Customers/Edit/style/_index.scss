@@ -1,8 +1,7 @@
-@import './header';
-@import './overview';
-@import './note';
-@import './location';
-
+@use './header' as *;
+@use './overview' as *;
+@use './note' as *;
+@use './location' as *;
 .customer__edit {
   &__body {
     display: grid;

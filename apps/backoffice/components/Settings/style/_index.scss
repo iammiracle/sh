@@ -1,4 +1,4 @@
-@import '../Home/style';
-@import '../General/styles/';
+@use '../Home/style' as *;
+@use '../General/styles/' as *;
 // @import '../General2/styles/';
-@import '../Shipping/style/';
+@use '../Shipping/style/' as *;

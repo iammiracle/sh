@@ -1,2 +1,2 @@
-@import '../Sales/Sales/style/';
-@import '../Details/Details/style';
+@use '../Sales/Sales/style/' as *;
+@use '../Details/Details/style' as *;

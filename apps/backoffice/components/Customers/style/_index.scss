@@ -1,3 +1,3 @@
-@import '../List/style';
-@import '../Details/DetailsComponents/style';
-@import '../Edit/style';
+@use '../List/style' as *;
+@use '../Details/DetailsComponents/style' as *;
+@use '../Edit/style' as *;

@@ -1,5 +1,5 @@
-@import './sidebar';
-@import './tab';
+@use './sidebar' as *;
+@use './tab' as *;
 .general_settings2 {
   @apply pt-6 px-7;
   padding-bottom: 200px;

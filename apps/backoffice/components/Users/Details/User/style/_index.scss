@@ -1,9 +1,8 @@
-@import './sidebar';
-@import './personal';
-@import './personalModal';
-@import './notification';
-@import './security';
-
+@use './sidebar' as *;
+@use './personal' as *;
+@use './personalModal' as *;
+@use './notification' as *;
+@use './security' as *;
 .user__details {
   @apply pt-6 px-7;
   padding-bottom: 200px;

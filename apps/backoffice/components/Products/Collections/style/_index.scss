@@ -1,2 +1,2 @@
-@import '../List/List/style';
-@import '../Collection/style';
+@use '../List/List/style' as *;
+@use '../Collection/style' as *;

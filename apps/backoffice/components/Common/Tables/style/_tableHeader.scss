@@ -1,3 +1,5 @@
+@use "sass:color";
+
 .cm__table__header {
   @apply px-7 py-3 pt-4 relative;
   border-bottom: 1px solid rgba(0, 29, 110, 0.1);
@@ -124,7 +126,7 @@
       text-align: center;
 
       &:hover {
-        background-color: lighten(#0544dd, 5%);
+        background-color: color.adjust(#0544dd, $lightness: 5%);
       }
     }
 
@@ -140,7 +142,7 @@
         color: #0544dd;
 
         &:hover {
-          color: lighten(#0544dd, 10%);
+          color: color.adjust(#0544dd, $lightness: 10%);
         }
       }
     }
@@ -162,7 +164,7 @@
       color: #36517b;
 
       &:hover {
-        background-color: lighten(#36517b, 50%);
+        background-color: color.adjust(#36517b, $lightness: 50%);
       }
 
       &:not(:last-child) {

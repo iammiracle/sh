@@ -1,11 +1,10 @@
-@import './header';
-@import './generalInfo';
-@import './media';
-@import './seo';
-@import './newMeta';
-@import '../Tabs/style';
-@import "./organization";
-
+@use './header' as *;
+@use './generalInfo' as *;
+@use './media' as *;
+@use './seo' as *;
+@use './newMeta' as *;
+@use '../Tabs/style' as *;
+@use "./organization" as *;
 .category__edit {
   &__body {
     display: flex;

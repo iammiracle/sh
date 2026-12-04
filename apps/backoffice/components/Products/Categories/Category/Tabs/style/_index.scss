@@ -1,6 +1,5 @@
-@import './subCategoriesTable';
-@import './productTable';
-
+@use './subCategoriesTable' as *;
+@use './productTable' as *;
 .category__tab {
   display: block;
 

@@ -1,3 +1,5 @@
+@use "sass:color";
+
 .user__list__header {
   @apply flex flex-col xs:flex-row justify-between mb-6 xs:items-center;
 
@@ -17,7 +19,8 @@
     color: #616161;
 
     &:hover {
-      background-color: lighten(#fff, 5%);
+      // White cannot get any lighter; keep the hover state white.
+      background-color: white;
     }
   }
 
@@ -27,7 +30,7 @@
     border: 1px solid rgba(0, 29, 110, 0.1);
 
     &:hover {
-      background-color: lighten(#0544dd, 5%);
+      background-color: color.adjust(#0544dd, $lightness: 5%);
     }
   }
 }

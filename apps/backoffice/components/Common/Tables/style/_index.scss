@@ -1,2 +1,2 @@
-@import './tableHeader';
-@import './table';
+@use './tableHeader' as *;
+@use './table' as *;

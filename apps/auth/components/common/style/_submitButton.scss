@@ -1,3 +1,5 @@
+@use "sass:color";
+
 .cm__submit__button {
   @apply w-full bg-primary-blue_dark_2;
   height: 51px;
@@ -11,7 +13,7 @@
   transition: background 0.3s;
 
   &:hover {
-    background: lighten(#0544dd, 10%);
+    background: color.adjust(#0544dd, $lightness: 10%);
   }
 
   &:disabled {

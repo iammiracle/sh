@@ -1,13 +1,13 @@
-@import './searchInput';
-@import './customButton';
-@import './textInput';
-@import './customCollapse';
-@import './dropzone';
-@import './formSeo';
-@import './profileHeader';
-@import '../Tables/style';
-@import './imageUploader';
-@import './tags';
-@import './goback';
-@import './message';
-@import "./selectInput"
+@use './searchInput' as *;
+@use './customButton' as *;
+@use './textInput' as *;
+@use './customCollapse' as *;
+@use './dropzone' as *;
+@use './formSeo' as *;
+@use './profileHeader' as *;
+@use '../Tables/style' as *;
+@use './imageUploader' as *;
+@use './tags' as *;
+@use './goback' as *;
+@use './message' as *;
+@use "./selectInput" as *;

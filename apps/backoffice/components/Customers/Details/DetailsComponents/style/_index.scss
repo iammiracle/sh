@@ -1,3 +1,3 @@
-@import './header';
-@import './info';
-@import './orderTable';
+@use './header' as *;
+@use './info' as *;
+@use './orderTable' as *;

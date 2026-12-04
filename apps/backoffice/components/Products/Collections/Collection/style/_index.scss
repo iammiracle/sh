@@ -1,10 +1,9 @@
-@import './header';
-@import './generalInfo';
-@import './availability';
-@import './uploadPhotos';
-@import './featured';
-@import './productTable';
-
+@use './header' as *;
+@use './generalInfo' as *;
+@use './availability' as *;
+@use './uploadPhotos' as *;
+@use './featured' as *;
+@use './productTable' as *;
 .collections__edit {
   &__body {
     display: flex;

@@ -1,2 +1,2 @@
-@import './modal';
-@import './shippingTable';
+@use './modal' as *;
+@use './shippingTable' as *;

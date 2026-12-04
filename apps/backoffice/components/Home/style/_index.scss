@@ -1,2 +1,2 @@
-@import '../RecentOrders/style';
-@import '../Chart/style';
+@use '../RecentOrders/style' as *;
+@use '../Chart/style' as *;

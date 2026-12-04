@@ -1,5 +1,6 @@
-@import '../Table/style';
+@use "sass:color";
 
+@use '../Table/style' as *;
 .categories {
   &__header {
     @apply flex  justify-between mb-6 items-center;
@@ -16,7 +17,7 @@
       transition: all 0.3s;
 
       &:hover {
-        background-color: lighten(#0544dd, 5%);
+        background-color: color.adjust(#0544dd, $lightness: 5%);
       }
     }
   }

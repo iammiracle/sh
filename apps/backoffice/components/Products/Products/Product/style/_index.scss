@@ -1,12 +1,10 @@
-@import './header';
-@import './generalInfo';
-@import './organization';
-@import './seo';
-@import './inventory';
-@import './productVariant';
-
-@import "../../Variants/style";
-
+@use './header' as *;
+@use './generalInfo' as *;
+@use './organization' as *;
+@use './seo' as *;
+@use './inventory' as *;
+@use './productVariant' as *;
+@use "../../Variants/style" as *;
 .product__edit {
   &__body {
     display: flex;

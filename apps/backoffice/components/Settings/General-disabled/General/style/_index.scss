@@ -1,10 +1,9 @@
-@import './header';
-@import './storeDetails';
-@import './storeAddress';
-@import './formats';
-@import './currency';
-@import './storeMedia';
-
+@use './header' as *;
+@use './storeDetails' as *;
+@use './storeAddress' as *;
+@use './formats' as *;
+@use './currency' as *;
+@use './storeMedia' as *;
 .settings__general {
   &__wrapper {
     @apply bg-white py-9 px-7;

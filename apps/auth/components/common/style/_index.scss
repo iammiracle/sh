@@ -1,8 +1,8 @@
-@import "./formTitle";
-@import "./authHeader";
-@import "./formInput";
-@import "./privacyCheckbox";
-@import "./submitButton";
-@import "./button";
-@import "./goback";
-@import "./message";
+@use "./formTitle" as *;
+@use "./authHeader" as *;
+@use "./formInput" as *;
+@use "./privacyCheckbox" as *;
+@use "./submitButton" as *;
+@use "./button" as *;
+@use "./goback" as *;
+@use "./message" as *;

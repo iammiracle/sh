@@ -1,10 +1,9 @@
-@import "./authWrapper";
-@import "../Login/style";
-@import "../common/style";
-@import "../Register/style";
-@import "../EmailVerification/style";
-@import "../Business/style";
-
+@use "./authWrapper" as *;
+@use "../Login/style" as *;
+@use "../common/style" as *;
+@use "../Register/style" as *;
+@use "../EmailVerification/style" as *;
+@use "../Business/style" as *;
 // Error Popover classes
 .email-popover-hidden,
 .password-popover-hidden,

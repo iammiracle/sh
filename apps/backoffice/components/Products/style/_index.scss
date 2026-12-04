@@ -1,4 +1,4 @@
-@import '../Products/All/Products/style';
-@import '../Products/Product/style';
-@import '../Categories/style';
-@import '../Collections/style';
+@use '../Products/All/Products/style' as *;
+@use '../Products/Product/style' as *;
+@use '../Categories/style' as *;
+@use '../Collections/style' as *;

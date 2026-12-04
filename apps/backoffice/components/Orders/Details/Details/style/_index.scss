@@ -1,5 +1,5 @@
-@import './header';
-@import './items';
-@import './shipping';
-@import './orderTimeline';
-@import './partners';
+@use './header' as *;
+@use './items' as *;
+@use './shipping' as *;
+@use './orderTimeline' as *;
+@use './partners' as *;

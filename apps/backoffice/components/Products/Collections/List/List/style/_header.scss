@@ -1,3 +1,5 @@
+@use "sass:color";
+
 .collections__list__header {
   @apply flex  justify-between items-center;
 
@@ -17,7 +19,7 @@
     transition: all 0.3s;
 
     &:hover {
-      background-color: lighten(#0544dd, 5%);
+      background-color: color.adjust(#0544dd, $lightness: 5%);
     }
   }
 }
