@@ -297,7 +297,6 @@ the browser bundle; never put a private key there.
 - Guest checkout uses the draft order's unguessable UUID as a bearer capability in the storefront's browser storage. New guest orders also require the customer email, but a server-issued, scoped guest token would be stronger.
 - The API rate-limits and bounds GraphQL queries, but a public deployment should still put a WAF or ingress-level limit in front of it. The catalog query loads all of a tenant's products until server-side pagination is added.
 - Nested catalog resolvers (`collectionproduct`, `ratings`, `qty_on_hand`) issue one query per row, and the code does not use `prefetch_related` yet, so catalog pages slow down as a store grows.
-- `Order.status` has no database index, so filtering a large orders list degrades over time.
 - The onboarding app is a static export, so password reset and email verification carry their token in the URL fragment (`/reset-password#...`, `/verify-email#...`) and render on a static page. The token never reaches a server log.
 - A merchant who owns more than one store is signed in to the first store; there is no store picker.
 - The backoffice and marketing apps still load Google Fonts (the backoffice also Font Awesome) from public CDNs, and the backoffice keeps the 2022 admin template's static assets. Their licences have not been audited; see [docs/licensing.md](docs/licensing.md).

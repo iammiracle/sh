@@ -42,6 +42,7 @@ class Order(models.Model):
         max_length=32,
         default=OrderStatus.DRAFT,
         choices=OrderStatus.choices,
+        db_index=True,
     )
     user = models.ForeignKey(
         "account.User",
