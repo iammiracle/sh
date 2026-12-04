@@ -5,7 +5,7 @@ import Router from 'next/router'
 import type { DataType } from './types'
 
 export const getOperationsColumn = (
-  handleDeleteOrder: (orderID: string | number) => void
+  handleDeleteOrder: (uuid: string) => void
 ): ColumnsType<DataType>[number] => ({
   title: '',
   key: 'operation',
@@ -23,8 +23,7 @@ export const getOperationsColumn = (
                   className="recent__orders__table__dropdown__item"
                   onClick={() =>
                     Router.push(
-                      '/orders/details?id= ' +
-                        encodeURIComponent(record.orderID)
+                      '/order/details?uuid=' + encodeURIComponent(record.uuid)
                     )
                   }
                 >
@@ -69,7 +68,7 @@ export const getOperationsColumn = (
                 </button>
                 <button
                   className="recent__orders__table__dropdown__item"
-                  onClick={() => handleDeleteOrder(record.orderID)}
+                  onClick={() => handleDeleteOrder(record.uuid)}
                 >
                   <AppIcon
                     name="delete"

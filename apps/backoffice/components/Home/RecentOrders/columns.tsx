@@ -7,13 +7,13 @@ export const columns: ColumnsType<DataType> = [
     title: 'Order ID',
     dataIndex: 'orderID',
     width: 110,
-    render: (id: string) => {
+    render: (id: string | number, record) => {
       return (
         <button
           type="button"
           className="font-base text-primary-blue_dark_1 ml-3"
           onClick={() =>
-            Router.push('/orders/details?id= ' + encodeURIComponent(id))
+            Router.push('/order/details?uuid=' + encodeURIComponent(record.uuid))
           }
         >
           #{id}
@@ -41,7 +41,7 @@ export const columns: ColumnsType<DataType> = [
               }}
               onClick={() =>
                 Router.push(
-                  '/orders/details?id= ' + encodeURIComponent(record.orderID)
+                  '/order/details?uuid=' + encodeURIComponent(record.uuid)
                 )
               }
             >
@@ -82,7 +82,7 @@ export const columns: ColumnsType<DataType> = [
     title: 'Price',
     dataIndex: 'price',
     width: 140,
-    render: (price) => {
+    render: (price, record) => {
       return (
         <>
           <span
@@ -91,7 +91,7 @@ export const columns: ColumnsType<DataType> = [
               fontWeight: 500
             }}
           >
-            ₦ {price}
+            {record.currency} {price}
           </span>
         </>
       )

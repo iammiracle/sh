@@ -1,12 +1,12 @@
 export interface DataType {
+  uuid: string
   orderID: number | string
-  image: string
+  currency: string
   fullName: string
   firstName: string
   lastName: string
   purchased: number
   date: string
-  title: string
   price: number
   status: string
 }

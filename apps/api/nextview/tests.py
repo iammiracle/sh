@@ -36,11 +36,33 @@ class StorefrontRouteTests(SimpleTestCase):
         self.assertEqual(_view_func("/favicon.svg"), NextJSProxyView)
 
     def test_backoffice_pages_still_resolve_to_the_next_proxy(self):
+        # Every page under apps/backoffice/pages, prefixed with the app's
+        # basePath (/store). A missing pattern here means a Django 404 instead
+        # of the Next.js page.
         for path in (
             "/store",
             "/store/auth",
             "/store/dashboard",
             "/store/products",
+            "/store/product/create",
+            "/store/product/edit",
+            "/store/customers",
+            "/store/customer/create",
+            "/store/customer/details",
+            "/store/customer/edit",
+            "/store/categories",
+            "/store/category/create",
+            "/store/category/edit",
+            "/store/collections",
+            "/store/collection/create",
+            "/store/collection/edit",
+            "/store/orders",
+            "/store/order/details",
+            "/store/user",
+            "/store/user/details",
+            "/store/settings",
+            "/store/settings/general",
+            "/store/settings/shipping",
         ):
             with self.subTest(path=path):
                 self.assertEqual(resolve(path).func, routeall)

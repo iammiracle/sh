@@ -1,15 +1,38 @@
-import { Key, useState } from 'react'
+import { Key, useMemo, useState } from 'react'
 import { Table } from 'antd'
+import dayjs from 'dayjs'
 import { columns } from './columns'
 import { getOperationsColumn } from './OperationsColumn'
-import { data } from './data'
+import { useDeleteOrder, useFetchOrders } from '@/hooks/orders/sales'
 import type { DataType } from './types'
 
 export type { DataType } from './types'
 
+const RECENT_ORDERS = 5
+
 const OrdersTable = () => {
   const [selectedRowKeys, setSelectedRowKeys] = useState<Key[]>([])
-  const [dataSource, setDataSource] = useState<DataType[]>(data)
+  const { loading, data } = useFetchOrders()
+  const { handleDeleteFunc } = useDeleteOrder()
+
+  const dataSource: DataType[] = useMemo(
+    () =>
+      (data?.allOrders ?? []).slice(0, RECENT_ORDERS).map((order) => ({
+        uuid: order.uuid,
+        orderID: order.number,
+        currency: order.currency,
+        fullName: order.customer
+          ? `${order.customer.firstName} ${order.customer.lastName}`
+          : 'Guest',
+        firstName: order.customer?.firstName ?? '',
+        lastName: order.customer?.lastName ?? '',
+        purchased: order.lines?.length ?? 0,
+        date: order.updatedAt ? dayjs(order.updatedAt).format('DD/MM/YYYY') : '',
+        price: order.totalPrice,
+        status: order.status
+      })),
+    [data]
+  )
 
   const onSelectChange = (newSelectedRowKeys: Key[]) => {
     setSelectedRowKeys(newSelectedRowKeys)
@@ -20,11 +43,8 @@ const OrdersTable = () => {
     onChange: onSelectChange
   }
 
-  const handleDeleteOrder = (orderID: string | number) => {
-    const newData = dataSource.filter(
-      (item: DataType) => item.orderID !== orderID
-    )
-    setDataSource(newData)
+  const handleDeleteOrder = (uuid: string) => {
+    void handleDeleteFunc(uuid)
   }
 
   return (
@@ -32,8 +52,9 @@ const OrdersTable = () => {
       <Table
         rowSelection={rowSelection}
         columns={[...columns, getOperationsColumn(handleDeleteOrder)]}
-        rowKey="orderID"
+        rowKey="uuid"
         dataSource={dataSource}
+        loading={loading}
         pagination={false}
         scroll={{ x: 975 }}
       />
