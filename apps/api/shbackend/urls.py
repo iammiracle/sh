@@ -4,10 +4,11 @@ shbackend URL configuration.
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
 from django.views.decorators.csrf import csrf_exempt
 from graphql_jwt.decorators import jwt_cookie
 
+from nextview.views import routeall
 from payment.views import flutterwave_webhook
 from shbackend.graphql import StorefrontGraphQLView
 
@@ -38,3 +39,16 @@ urlpatterns += [
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+
+urlpatterns += [
+    # Anything page-like that matched no pattern goes to Next.js, which renders
+    # its own 404 (header, footer, search) instead of Django's bare page. The
+    # API, admin, media and static prefixes keep Django's behaviour because
+    # they are either matched above or excluded here.
+    re_path(
+        r"^(?!admin(?:/|$)|graphql(?:/|$)|playground(?:/|$)|webhooks(?:/|$)"
+        r"|media(?:/|$)|static(?:/|$)).*$",
+        routeall,
+        name="page-not-found",
+    ),
+]

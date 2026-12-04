@@ -3,7 +3,8 @@ import json
 
 from django.conf import settings
 from django.db import connection
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
+from django.shortcuts import render
 from django_tenants.middleware.main import TenantMainMiddleware
 from graphql_jwt.exceptions import PermissionDenied
 from graphql_jwt.utils import jwt_decode
@@ -117,6 +118,14 @@ class TenantMiddleware(TenantMainMiddleware):
         if not tenant.is_active:
             raise self.TENANT_NOT_FOUND_EXCEPTION("Tenant is inactive")
         return tenant
+
+    def process_request(self, request):
+        try:
+            return super().process_request(request)
+        except Http404:
+            # Unknown or inactive hostname. Django-tenants raises Http404; a
+            # branded page is friendlier and also replaces the DEBUG page.
+            return render(request, "errors/store_not_found.html", status=404)
 
 
 class AuthCheckIat:

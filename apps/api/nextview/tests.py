@@ -71,3 +71,13 @@ class StorefrontRouteTests(SimpleTestCase):
         for path in ("/forgot-password", "/reset-password"):
             with self.subTest(path=path):
                 self.assertEqual(resolve(path).func, routeall)
+
+    def test_unknown_pages_are_proxied_to_next(self):
+        # The catch-all lets Next.js render its own 404 (with site chrome)
+        # instead of Django's bare or debug page.
+        for path in ("/store/orders/2", "/some/unknown/page", "/products/x/y"):
+            with self.subTest(path=path):
+                self.assertEqual(resolve(path).func, routeall)
+
+    def test_api_paths_are_not_proxied(self):
+        self.assertIsNot(resolve("/graphql/").func, routeall)
