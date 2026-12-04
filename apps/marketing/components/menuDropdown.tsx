@@ -1,5 +1,6 @@
 import React, { Fragment } from "react";
 import { Menu, Transition } from "@headlessui/react";
+import AppIcon from "./appIcon";
 
 const MenuDropdown = ({ MenuName, menuDropdownItems }: any) => {
   const [hover, setHover] = React.useState(false);
@@ -48,10 +49,9 @@ const MenuDropdown = ({ MenuName, menuDropdownItems }: any) => {
                       >
                         <div className="grid grid-cols-5 gap-6">
                           <div className="col-span-1 flex  items-center justify-center ">
-                            <img
-                              alt="SellHustle"
-                              className="h-12 w-auto"
-                              src={menuDrop.img}
+                            <AppIcon
+                              name={menuDrop.icon}
+                              className="h-10 w-10 text-blue-700"
                             />
                           </div>
                           <div className="col-span-4 flex flex-col gap-1">
@@ -86,11 +86,9 @@ const MenuDropdown = ({ MenuName, menuDropdownItems }: any) => {
             >
               <div className="grid grid-cols-5 gap-2">
                 <div className="w-max flex items-center rounded-lg justify-center ">
-                  <img
-                    src={menuDrop.img}
-                    alt={menuDrop.title}
-                    height="50"
-                    width="50"
+                  <AppIcon
+                    name={menuDrop.icon}
+                    className="h-10 w-10 text-blue-700"
                   />
                 </div>
                 <div className="col-span-4 flex flex-col gap-1">

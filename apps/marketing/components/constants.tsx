@@ -19,19 +19,19 @@ export const navigation = [
     description: "See our resources and articles",
     dropdown: [
       {
-        img: "/icons/menuIcon.svg",
+        icon: "store" as const,
         title: "Store",
         link: "#store",
         description: "Start selling online.",
       },
       {
-        img: "/icons/menuIcon.svg",
+        icon: "payment" as const,
         title: "Payment Link",
         link: "#payment",
         description: " Accept payment without writing code.",
       },
       {
-        img: "/icons/menuIcon.svg",
+        icon: "invoice" as const,
         title: "Invoices",
         link: "#invoices",
         description: "Create professional invoices.",
@@ -124,14 +124,14 @@ export type THeroItem = {
 export const footerSupport = [
   {
     title: "Help Center",
-    icon: "support",
+    icon: "support" as const,
     description:
       "Find answers in a flash with your dedicated resource for articles and videos from our Support team.",
     actionText: "Get Help",
   },
   {
     title: "Our Community",
-    icon: "citizen",
+    icon: "community" as const,
     description:
       "Connect with a community of brands, partners, and fellow merchants who understand SellHustle.",
     actionText: "Connect",

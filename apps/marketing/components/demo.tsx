@@ -2,13 +2,15 @@ import { ArrowRightIcon } from "@heroicons/react/24/outline";
 import type { NextPage } from "next";
 import React from "react";
 import { Container } from "./container";
+import AppIcon from "./appIcon";
+import type { IconName } from "./appIcon";
 
 import { motion } from "framer-motion";
 
-const marketingPattern = [
+const marketingPattern: { title: string; icon: IconName; description: string }[] = [
   {
     title: "Social media commerce",
-    icon: "social-network",
+    icon: "socialNetwork",
     description:
       "Our social media tools helps you promote your business and sell your products on your social media accounts.",
   },
@@ -62,11 +64,7 @@ const Demo: NextPage = () => {
             className="relative flex hover:-translate-y-1 ease-in duration-300 card-drop-shadow flex-col md:col-span-1 rounded-md p-6 lg:p-9"
           >
             <div className="mb-4 md:mb-5 rounded-full bg-white flex justify-center items-center w-12 h-12">
-              <img
-                alt="SellHustle"
-                className="h-5 w-auto sm:h-12 "
-                src={`/icons/${item.icon}.png`}
-              />
+              <AppIcon name={item.icon} className="h-6 w-6 text-blue-700" />
             </div>{" "}
             <h2 className="text-lg font-bold text-gray-900 lg:max-w-xl sm:text-xl lg:text-2xl mb-4 capitalize">
               <span className="md:block xl:inline">{item.title}</span>

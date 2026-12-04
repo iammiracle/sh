@@ -14,16 +14,22 @@ import "@splidejs/react-splide/css";
 import { Container } from "../components/container";
 import Accordion from "../components/panels";
 import CountryDropdown from "../components/countryDropdown";
+import AppIcon from "../components/appIcon";
+import type { IconName } from "../components/appIcon";
 
-const pricing = [
+const pricing: {
+  icon: IconName;
+  title: string;
+  description: string;
+}[] = [
   {
-    icon: "online-shop",
+    icon: "onlineStore",
     title: "Online Store",
     description:
       "Build your online store with our comprehensive easy to use platform",
   },
   {
-    icon: "channel",
+    icon: "channels",
     title: "Sales channels",
     description:
       "Promote and sell your products on multiple sales channels all from within sellhustle",
@@ -35,7 +41,7 @@ const pricing = [
       "Sellhustle provides easy to understand analytics. So you can make solid business decisions.",
   },
   {
-    icon: "customer-service",
+    icon: "customerService",
     title: "24/7 support ",
     description:
       "SellHustle provides support to every businesses, and it is for every plan",
@@ -176,11 +182,7 @@ const Pricing: NextPage = () => {
                   className="col-span-1 relative flex flex-col rounded-md pt-6 px-2"
                 >
                   <div className="mb-4 md:mb-5 rounded-full bg-white flex justify-center items-center w-12 h-12 mx-auto">
-                    <img
-                      alt="SellHustle"
-                      className="h-10 w-auto sm:h-12"
-                      src={`/icons/${item.icon}.png`}
-                    />
+                    <AppIcon name={item.icon} className="h-6 w-6 text-blue-700" />
                   </div>
                   <h2 className="text-lg font-bold text-gray-900 lg:max-w-xl sm:text-xl lg:text-2xl mb-4 capitalize mx-auto">
                     <span className="md:block xl:inline">{item.title}</span>

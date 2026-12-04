@@ -1,8 +1,8 @@
 # Asset licensing
 
-**Status: storefront, auth and backoffice are cleared. Marketing still ships
-2022 template media; the owner has accepted that risk for now. Replace it
-before any commercial use.**
+**Status: storefront, auth, backoffice and marketing icons are cleared.
+Marketing still ships five 2022 template photos and mockups; the owner has
+accepted that risk for now. Replace them before any commercial use.**
 
 This is an engineering inventory, not legal advice. Where a licence cannot be
 established from the repository, that is stated.
@@ -14,7 +14,7 @@ established from the repository, that is stated.
 | `apps/storefront` | **Cleared** | original implementation, no theme assets |
 | `apps/auth` | **Cleared** | own logo and favicon only |
 | `apps/backoffice` | **Cleared** | template PNG icons replaced with Ant Design Icons (MIT) |
-| `apps/marketing` | **Accepted risk** | 17 template images/icons remain (see below) |
+| `apps/marketing` | **Icons cleared, 5 images accepted risk** | template photos/mockups remain (see below) |
 
 All four apps were imported from the 2022 Bitbucket import (`b9f5d6e`); that is
 the provenance of every file listed as template-derived below.
@@ -70,24 +70,25 @@ icon.
 
 ## Marketing
 
-Same 2022 provenance, still in use, **not cleared**. Seven unused files were
-deleted (`icons/youtube.svg`, `images/{one,two,three,four}.jpg`,
-`live-sales-1.jpg`, `live-sales-3.png`). The remaining 17:
+Same 2022 provenance. All template icons and unused media are gone:
 
-| File | Used by | Note |
-|---|---|---|
-| `icons/analytics.png`, `channel.png`, `customer-service.png`, `online-shop.png`, `seo.png`, `social-network.png`, `verified.png` | feature lists (`demo.tsx`, `pricing.tsx`) | template icon set |
-| `icons/citizen.png`, `support.png` | `constants.tsx` footer cards | template icon set |
-| `icons/menuIcon.svg` | `constants.tsx` | template icon |
-| `about-bg.jpg` | `styles/globals.css` | demo photo |
-| `images/wwd1.jpeg`, `images/wwd2.jpeg` | `whatwedo.tsx` | demo photos |
-| `demo-dashboard.jpg`, `demo-img.png` | `demo.tsx` | template mockups |
-| `logo.png`, `favicon.ico` | layout | project branding |
+- Deleted as unused: `icons/youtube.svg`, `images/{one,two,three,four}.jpg`,
+  `live-sales-1.jpg`, `live-sales-3.png`.
+- The nine feature icons and `menuIcon.svg` were replaced with Heroicons
+  (MIT, `@heroicons/react`) through `components/appIcon.tsx`, the same approach
+  as the backoffice.
 
-The icons can move to Ant Design Icons the same way as the backoffice. The
-photos and mockups need original replacements, since they cannot be substituted
-with icons. Until then this is a knowingly accepted risk, not a cleared file
-set.
+Five template images remain, **not cleared**:
+
+| File | Used by |
+|---|---|
+| `about-bg.jpg` | `styles/globals.css` |
+| `images/wwd1.jpeg`, `images/wwd2.jpeg` | `whatwedo.tsx` |
+| `demo-dashboard.jpg`, `demo-img.png` | `demo.tsx` |
+
+These are photographs and dashboard mockups, so they cannot be substituted
+with icons. Replace them with original media before any commercial use;
+`logo.png` and `favicon.ico` are the project's own branding.
 
 ## Third-party resources loaded at runtime
 
@@ -121,7 +122,7 @@ grep -rn 'static-assets/icons' apps/backoffice \
 # marketing references
 grep -rnE '/icons/|/images/|about-bg|demo-dashboard|demo-img' apps/marketing \
   --include=*.tsx --include=*.css --exclude-dir=.next --exclude-dir=out
-find apps/marketing/public -type f | wc -l                # 17 today
+find apps/marketing/public -type f | wc -l                # 7 today
 ```
 
 If the storefront grep returns files, or the backoffice icon grep does, stop

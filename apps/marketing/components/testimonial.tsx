@@ -3,6 +3,7 @@ import type { NextPage } from "next";
 import React from "react";
 import { footerSupport } from "./constants";
 import { Container } from "./container";
+import AppIcon from "./appIcon";
 
 import { motion } from "framer-motion";
 
@@ -46,11 +47,7 @@ const Testimonial: NextPage = () => {
               className="relative flex flex-col cursor-default rounded-md border-2 hover:border-gray-300 transition-all ease-in duration-300 border-white border-transparent bg-white text-slate-700 px-4 py-5"
             >
               <div className="rounded-full bg-white flex justify-center items-center w-12 h-12 mb-5">
-                <img
-                  alt="SellHustle"
-                  className="h-8 w-auto sm:h-12"
-                  src={`/icons/${item.icon}.png`}
-                />
+                <AppIcon name={item.icon} className="h-6 w-6 text-blue-700" />
               </div>
 
               <h3 className="font-bold">{item.title}</h3>
