@@ -1,8 +1,9 @@
-import Image from 'next/image'
 import Router from 'next/router'
+import AppIcon from '@/components/Common/AppIcon'
+import type { IconName } from '@/components/Common/AppIcon'
 
 type SettingsNavigationProps = {
-  icon: string
+  icon: IconName
   title: string
   text: string
   route: string
@@ -10,49 +11,49 @@ type SettingsNavigationProps = {
 
 const SettingsNavigation: SettingsNavigationProps[] = [
   {
-    icon: '/store/static-assets/icons/settings-md.png',
+    icon: 'settings',
     title: 'General Settings',
     text: 'View you update your store details',
     route: '/settings/general'
   },
   {
-    icon: '/store/static-assets/icons/payment.png',
+    icon: 'payment',
     title: 'Payment Providers',
     text: 'Enable and manage your store’s payment providers',
     route: ''
   },
   {
-    icon: '/store/static-assets/icons/cart.png',
+    icon: 'cart',
     title: 'Checkout',
     text: 'Customize your online checkout process',
     route: ''
   },
   {
-    icon: '/store/static-assets/icons/bell-md.png',
+    icon: 'bell',
     title: 'Notifications',
     text: 'Manage notifications sent to you and your customers',
     route: ''
   },
   {
-    icon: '/store/static-assets/icons/sales.png',
+    icon: 'sales',
     title: 'Sales Channels',
     text: 'Manage the channels you use to sell your products and services',
     route: ''
   },
   {
-    icon: '/store/static-assets/icons/sales.png',
+    icon: 'sales',
     title: 'Languages',
     text: 'Manage the languages your customers can view on your store',
     route: ''
   },
   {
-    icon: '/store/static-assets/icons/shipping.png',
+    icon: 'truck',
     title: 'Shipping',
     text: 'Manage how you ship orders to customers',
     route: '/settings/shipping'
   },
   {
-    icon: '/store/static-assets/icons/bill.png',
+    icon: 'bill',
     title: 'Billing',
     text: 'Manage the languages your customers can view on your store',
     route: ''
@@ -99,13 +100,7 @@ const SettingsHome = () => {
                   <span>coming soon</span>
                 </span>
                 <div className="settings__home__icon z-0">
-                  <Image
-                    src={icon}
-                    alt={title}
-                    height={24}
-                    width={24}
-                    style={{ objectFit: 'contain' }}
-                  />
+                  <AppIcon name={icon} alt={title} width={24} height={24} />
                 </div>
                 <div>
                   <h4

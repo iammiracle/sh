@@ -1,6 +1,7 @@
 import { ChangeEvent, useContext } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import { DownOutlined } from '@ant-design/icons'
 import { Dropdown } from 'antd'
 import { MainLayoutContext } from '../../Layout/Main'
@@ -30,10 +31,7 @@ const ProfileHeader = ({
     <header className="profile__header bg-white py-3 px-8">
       <div className="profile__header__mobile flex items-center lg:hidden">
         <button onClick={() => setShowSidebar(true)}>
-          <i
-            className="fa fa-bars text-md text-secondary"
-            aria-hidden="true"
-          ></i>
+          <AppIcon name="menu" className="text-md text-secondary" />
         </button>
         <div className="profile__header__logo">
           <Link href="/" className="flex items-center ml-5 md:ml-8 text-primary-blue_dark_4">
@@ -50,8 +48,8 @@ const ProfileHeader = ({
       </div>
       <div className="profile__header__search">
         <label htmlFor="search">
-          <Image
-            src="/store/static-assets/icons/light/search.png"
+          <AppIcon
+            name="search"
             alt="Search"
             height={13}
             width={13}
@@ -69,8 +67,8 @@ const ProfileHeader = ({
         {/* <div className="flex items-center">
           <div className="profile__header__message">
             <button>
-              <Image
-                src="/store/static-assets/icons/light/message.png"
+              <AppIcon
+                name="message"
                 alt="Message"
                 height={20}
                 width={20}
@@ -80,8 +78,8 @@ const ProfileHeader = ({
           </div>
           <div className="profile__header__bell">
             <button>
-              <Image
-                src="/store/static-assets/icons/light/bell.png"
+              <AppIcon
+                name="bell"
                 alt="Notification"
                 height={20}
                 width={20}

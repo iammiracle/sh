@@ -3,7 +3,7 @@ import React from 'react'
 import { closeCollectionProductModal } from '@/redux/collections/collections.reducer'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks/hooks'
 import { Modal } from 'antd'
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import FeaturedContainer from './Containers'
 
 const FeaturedModal = () => {
@@ -22,8 +22,8 @@ const FeaturedModal = () => {
         }}
         closeIcon={
           <button className="relative top-4 right-1">
-            <Image
-              src="/store/static-assets/icons/close.png"
+            <AppIcon
+              name="close"
               alt="Close"
               height={14}
               width={14}

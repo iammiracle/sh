@@ -3,6 +3,7 @@ import Router from 'next/router'
 import { useMemo } from 'react'
 import { Dropdown } from 'antd'
 import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import TableRender from '@/components/Common/Tables/TableRender'
 
 export interface DataType {
@@ -121,8 +122,8 @@ const CategoriesTable = ({
                                 )
                               }
                             >
-                              <Image
-                                src="/store/static-assets/icons/edit.png"
+                              <AppIcon
+                                name="edit"
                                 alt="Edit Row"
                                 height={16}
                                 width={16}
@@ -134,8 +135,8 @@ const CategoriesTable = ({
                               className="cm__table__dropdown__item"
                               onClick={() => handleDelete(record.uuid)}
                             >
-                              <Image
-                                src="/store/static-assets/icons/remove.png"
+                              <AppIcon
+                                name="delete"
                                 alt="Delete Row"
                                 height={16}
                                 width={16}
@@ -150,7 +151,7 @@ const CategoriesTable = ({
                     >
                       <div className="mb-1 relative text-right pr-5">
                         <button className="text-secondary ">
-                          <i className="fa fa-ellipsis-h" aria-hidden="true" />
+                          <AppIcon name="more" />
                         </button>
                       </div>
                     </Dropdown>

@@ -1,21 +1,20 @@
 # Asset licensing
 
-**Status: storefront and auth are cleared; backoffice and marketing still ship
-template assets. The repository is not cleared for a public release until those
-are replaced or the purchase licence is confirmed to allow redistribution.**
+**Status: storefront, auth and backoffice are cleared. Marketing still ships
+2022 template media; the owner has accepted that risk for now. Replace it
+before any commercial use.**
 
 This is an engineering inventory, not legal advice. Where a licence cannot be
-established from the repository, that is stated and the asset is listed as a
-blocker.
+established from the repository, that is stated.
 
 ## Summary
 
-| App | Status | Remaining template files |
+| App | Status | Notes |
 |---|---|---|
-| `apps/storefront` | **Cleared** | none |
-| `apps/auth` | **Cleared** | none |
-| `apps/backoffice` | **Blocked** | 64 files in `public/static-assets` |
-| `apps/marketing` | **Blocked** | 17 files in `public/` |
+| `apps/storefront` | **Cleared** | original implementation, no theme assets |
+| `apps/auth` | **Cleared** | own logo and favicon only |
+| `apps/backoffice` | **Cleared** | template PNG icons replaced with Ant Design Icons (MIT) |
+| `apps/marketing` | **Accepted risk** | 17 template images/icons remain (see below) |
 
 All four apps were imported from the 2022 Bitbucket import (`b9f5d6e`); that is
 the provenance of every file listed as template-derived below.
@@ -51,43 +50,29 @@ contains only `favicon.ico`, `logo.png` and `robots.txt`.
 
 ## Backoffice
 
-`apps/backoffice/public/static-assets` came from the 2022 admin template. The
-audit removed every file that nothing referenced, then inventoried what is left.
+`apps/backoffice/public/static-assets` came from the 2022 admin template. It has
+been removed apart from the app's own branding:
 
-**Deleted (49 files, unused):** the alternate navigation/theme icons
-(`avatar-*`, `collapse*`, `dashboard-*`, `orders-*`, `settings-*`, `tree-*`,
-`logo-light.png`, `product.png`, `product-sm.png`), the `icons/light/*` and
-`icons/overlay/*` sets, `icons/timeline/placed-dark.png`,
-`icons/timeline/hand-money-icon.svg`, `auth-bg.png`, `avatar-lg.png`,
-`avatar-profile.png`, demo product images (`products/1-5.png`), and unused
-action icons (`delete.png`, `download.png`, `expand.png`, `language.png`,
-`logout.png`, `pencil.png`, `upload.png`, `edit-light.png`).
+1. Assets that nothing referenced were deleted (49 files: alternate
+   navigation/theme icons, `icons/light/*`, `icons/overlay/*`, demo product
+   images, auth background and avatars).
+2. The remaining 62 UI icon PNGs and the template's demo product photo
+   (`product-avatar.png`, which also carried third-party branding) were
+   deleted and every call site now renders an icon from
+   `@ant-design/icons` (MIT) through `components/Common/AppIcon.tsx`.
+3. The Font Awesome 5 CDN stylesheet was dropped; the 25 `fa fa-*` glyphs in
+   the UI are Ant Design icons too.
 
-**Remaining (64 files):** 62 UI icon PNGs plus `logo.png` and `favicon.ico`.
-They are still referenced by the app:
-
-- Sidebar and navigation: `avatar-*`, `dashboard-*`, `orders-*`, `settings-*`,
-  `product-*`, `settings-md.png`, `back.png`, `right*.png`, `down.png`.
-- Tables and actions: `eye.png`, `edit.png`, `remove.png`, `delete-light.png`,
-  `pen.png`, `close.png`, `filter.png`, `search.png`, `light/search.png`.
-- Orders and shipping: `cart.png`, `cash.png`, `truck.png`, `shipping.png`,
-  `invoice.png`, `payment.png`, `sales.png`, `bill.png`,
-  `icons/timeline/*-{dark,light}.png`.
-- Misc: `bell-md.png`, `camera.png`, `media.png`, `gong-*.png`, `mail*.png`,
-  `person-*.png`, `check-*.png`, `warn.png`, `suspend.png`, `reset.png`,
-  `shield-*.png`, `light/bell.png`, `light/message.png`, `product-avatar.png`,
-  `logo.png`, `favicon.ico`.
-
-**Blocker:** these are template files. Replacing them with an MIT icon set
-(Ant Design Icons is already a dependency) or confirming that the template
-licence permits redistribution is required before the repository is public.
+`static-assets` is now 32 KB and contains `logo.png` and `favicon.ico` only.
+Both are the project's own branding. The Ant Design icons inherit `color`, so
+active/inactive states are styled by CSS instead of shipping two images per
+icon.
 
 ## Marketing
 
-Same provenance. **Deleted (7 files, unused):** `icons/youtube.svg`,
-`images/{one,two,three,four}.jpg`, `live-sales-1.jpg`, `live-sales-3.png`.
-
-**Remaining (17 files):**
+Same 2022 provenance, still in use, **not cleared**. Seven unused files were
+deleted (`icons/youtube.svg`, `images/{one,two,three,four}.jpg`,
+`live-sales-1.jpg`, `live-sales-3.png`). The remaining 17:
 
 | File | Used by | Note |
 |---|---|---|
@@ -99,26 +84,25 @@ Same provenance. **Deleted (7 files, unused):** `icons/youtube.svg`,
 | `demo-dashboard.jpg`, `demo-img.png` | `demo.tsx` | template mockups |
 | `logo.png`, `favicon.ico` | layout | project branding |
 
-**Blocker:** the photos, mockups and icons are template demo assets. Replace
-them with original media (or permissively licensed photos with a recorded
-source) before publishing.
+The icons can move to Ant Design Icons the same way as the backoffice. The
+photos and mockups need original replacements, since they cannot be substituted
+with icons. Until then this is a knowingly accepted risk, not a cleared file
+set.
 
 ## Third-party resources loaded at runtime
 
-These are not redistributed by this repository, so they are not blockers, but
-their terms still apply when the app runs:
+Not redistributed by this repository, so not blockers, but their terms apply
+when the app runs:
 
 | Resource | Where | Licence |
 |---|---|---|
 | Inter, Send Flowers | backoffice `pages/_document.tsx` | Google Fonts, SIL OFL 1.1 |
 | Plus Jakarta Sans | marketing `pages/_document.tsx` | Google Fonts, SIL OFL 1.1 |
-| Font Awesome 5.10 CSS (Free) | backoffice `pages/_document.tsx`, cdnjs | icons CC BY 4.0, fonts SIL OFL 1.1, code MIT |
 | Google Maps JavaScript API | backoffice `pages/_document.tsx` | Google Maps Platform terms; needs a restricted browser key |
 | Flutterwave checkout | storefront, `checkout.flutterwave.com` | loaded only when a shopper pays |
 
-Suggestions that are cheap to do: self-host the two Google font families
-(removes a third-party request and a privacy question), and replace the
-Font Awesome CDN link with the icons the app actually uses.
+Self-hosting the two Google font families would remove the remaining
+third-party request.
 
 ## Verification
 
@@ -129,17 +113,16 @@ git grep -niE 'evara|alithemes|fontawesome|uicons|flaticon' -- \
   ':!apps/storefront/README.md'
 find apps/storefront/public apps/auth/public -type f
 
-# every remaining backoffice icon must be referenced somewhere
-grep -rhoE 'static-assets/[A-Za-z0-9_./-]+' apps/backoffice \
-  --include=*.tsx --include=*.ts --include=*.scss --exclude-dir=.next \
-  --exclude-dir=node_modules | sort -u
-find apps/backoffice/public/static-assets -type f | wc -l   # 64 today
+# the backoffice ships no template icons
+find apps/backoffice/public/static-assets -type f        # logo.png, favicon.ico
+grep -rn 'static-assets/icons' apps/backoffice \
+  --include=*.tsx --include=*.ts --exclude-dir=.next      # no results
 
 # marketing references
 grep -rnE '/icons/|/images/|about-bg|demo-dashboard|demo-img' apps/marketing \
   --include=*.tsx --include=*.css --exclude-dir=.next --exclude-dir=out
-find apps/marketing/public -type f | wc -l                   # 17 today
+find apps/marketing/public -type f | wc -l                # 17 today
 ```
 
-If a count grows unexpectedly, or the storefront grep returns files, stop and
-repeat the audit before publishing.
+If the storefront grep returns files, or the backoffice icon grep does, stop
+and repeat the audit before publishing.

@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 
 interface TimelineStepContentProps {
   title: string
@@ -20,30 +20,30 @@ const TimelineStepContent = ({
       </div>
       <div className="ml-3 pt-1">
         {passed ? (
-          <Image
-            src="/store/static-assets/icons/check-light.png"
+          <AppIcon
+            name="check"
             alt={checkAlt}
             height={16}
             width={16}
-            style={{ objectFit: 'contain' }}
+            className="text-primary-cyan-500"
           />
         ) : onActivate ? (
           <div className="hover:cursor-pointer" onClick={onActivate}>
-            <Image
-              src="/store/static-assets/icons/check-dark.png"
+            <AppIcon
+              name="check"
               alt={checkAlt}
               height={16}
               width={16}
-              style={{ objectFit: 'contain' }}
+              className="text-primary-grey_light"
             />
           </div>
         ) : (
-          <Image
-            src="/store/static-assets/icons/check-dark.png"
+          <AppIcon
+            name="check"
             alt={checkAlt}
             height={16}
             width={16}
-            style={{ objectFit: 'contain' }}
+            className="text-primary-grey_light"
           />
         )}
       </div>

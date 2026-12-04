@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react'
 import { Table } from 'antd'
 import type { ColumnsType } from 'antd/lib/table'
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import Router from 'next/router'
 import { useAppSelector } from '@/redux/hooks/hooks'
 
@@ -100,8 +100,8 @@ const ProductTable = () => {
                     className="hover:opacity-80 h-full flex items-center"
                     onClick={() => console.log(record.id)}
                   >
-                    <Image
-                      src="/store/static-assets/icons/delete-light.png"
+                    <AppIcon
+                      name="delete"
                       alt="Delete"
                       height={16}
                       width={16}

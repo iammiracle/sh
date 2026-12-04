@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Table } from 'antd'
 import type { ColumnsType } from 'antd/lib/table'
 import Link from 'next/link'
+import AppIcon from '@/components/Common/AppIcon'
 
 const columns: ColumnsType<SubCategory> = [
   {
@@ -63,7 +64,7 @@ const SubCategoriesTable = ({ subcategories }: SubCategoriesTableProps) => {
       <header className="edit__subcategory__header mb-4 px-7">
         <h3 className="edit__subcategory__heading">Subcategories</h3>
         <button className="font-xs text-primary-blue_dark_2 text-right">
-          <i className="fa fa-plus mr-2" aria-hidden="true" />
+          <AppIcon name="plus" className="mr-2" />
           <span>Create Subcategory</span>
         </button>
       </header>

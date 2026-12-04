@@ -1,6 +1,6 @@
 import type { FC } from 'react'
 import { Modal, Tabs } from 'antd'
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import PreferencesContainer from '../../Containers/PreferencesContainer'
 import PersonalForm from './PersonalForm'
 
@@ -22,8 +22,8 @@ const PersonalModal: FC<{
         onCancel={handleClose}
         closeIcon={
           <button className="relative top-4 right-1">
-            <Image
-              src="/store/static-assets/icons/close.png"
+            <AppIcon
+              name="close"
               alt="Close"
               height={14}
               width={14}

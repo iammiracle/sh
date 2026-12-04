@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Table } from 'antd'
 import type { ColumnsType } from 'antd/lib/table'
+import AppIcon from '@/components/Common/AppIcon'
 
 interface ProductProps {
   id: string
@@ -63,7 +64,7 @@ const ProductTable = ({ products }: ProductTableProps) => {
       <header className="edit__product__header mb-4 px-7">
         <h3 className="edit__product__heading">Products</h3>
         <button className="font-xs text-primary-blue_dark_2 text-right ">
-          <i className="fa fa-plus mr-2" aria-hidden="true" />
+          <AppIcon name="plus" className="mr-2" />
           <span>Create Product</span>
         </button>
       </header>

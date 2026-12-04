@@ -1,5 +1,6 @@
 import Router from 'next/router'
 import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import Table, { ColumnsType } from 'antd/lib/table'
 import { useMemo } from 'react'
 import { Dropdown } from 'antd'
@@ -134,8 +135,8 @@ const TableProducts = ({ products, handleDelete }: TableProductsProps) => {
                               href={'/product/edit?uuid=' + record.uuid}
                             >
                               <button className="cm__table__dropdown__item">
-                                <Image
-                                  src="/store/static-assets/icons/edit.png"
+                                <AppIcon
+                                  name="edit"
                                   alt="Edit Row"
                                   height={16}
                                   width={16}
@@ -148,8 +149,8 @@ const TableProducts = ({ products, handleDelete }: TableProductsProps) => {
                               className="cm__table__dropdown__item"
                               onClick={() => handleDelete(record.uuid)}
                             >
-                              <Image
-                                src="/store/static-assets/icons/remove.png"
+                              <AppIcon
+                                name="delete"
                                 alt="Delete Row"
                                 height={16}
                                 width={16}
@@ -165,10 +166,7 @@ const TableProducts = ({ products, handleDelete }: TableProductsProps) => {
                       <div className="flex relative items-center">
                         <div className="mb-1 relative  -right-[35px]">
                           <button className="text-secondary ">
-                            <i
-                              className="fa fa-ellipsis-h"
-                              aria-hidden="true"
-                            />
+                            <AppIcon name="more" />
                           </button>
                         </div>
                       </div>

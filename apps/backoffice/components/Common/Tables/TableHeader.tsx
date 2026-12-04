@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Dropdown } from 'antd'
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 
 interface Props {
   headerTitle: string
@@ -25,10 +25,7 @@ const TableHeader = ({
         <div className="cm__table__header__search" data-show={showSearchInput}>
           <div className="flex flex-1">
             <button className="mr-1" onClick={() => setShowSearchInput(false)}>
-              <i
-                className="fa fa-arrow-left text-primary-blue_dark_1"
-                aria-hidden="true"
-              />
+              <AppIcon name="left" className="text-primary-blue_dark_1" />
             </button>
             <input
               type="text"
@@ -38,8 +35,8 @@ const TableHeader = ({
             />
           </div>
           <button>
-            <Image
-              src="/store/static-assets/icons/search.png"
+            <AppIcon
+              name="search"
               alt="Search Trigger"
               height={13}
               width={13}
@@ -64,8 +61,8 @@ const TableHeader = ({
                 }
               }}
             >
-              <Image
-                src="/store/static-assets/icons/search.png"
+              <AppIcon
+                name="search"
                 alt="Search Trigger"
                 height={13}
                 width={13}
@@ -124,8 +121,8 @@ const TableHeader = ({
               trigger={['click']}
             >
               <button>
-                <Image
-                  src="/store/static-assets/icons/filter.png"
+                <AppIcon
+                  name="filter"
                   alt="Filter Trigger"
                   height={28}
                   width={28}
@@ -169,8 +166,8 @@ const TableHeader = ({
               trigger={['click']}
             >
               <button className="ml-5 mt-2">
-                <Image
-                  src="/store/static-assets/icons/setting.png"
+                <AppIcon
+                  name="settings"
                   alt="Sort Trigger"
                   height={16}
                   width={16}

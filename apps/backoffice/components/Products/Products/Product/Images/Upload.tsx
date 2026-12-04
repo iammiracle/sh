@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { LoadingOutlined } from '@ant-design/icons'
 import { Upload } from 'antd'
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import { useAppDispatch } from '@/redux/hooks/hooks'
 import { ActionCreatorWithPayload } from '@reduxjs/toolkit'
 import Message from '@/components/Common/Message'
@@ -65,9 +65,9 @@ const ImageUpload = ({ addImage, small, variantId }: ImageUploadProps) => {
       {loading ? (
         <LoadingOutlined />
       ) : (
-        <Image
+        <AppIcon
           alt="Upload"
-          src="/store/static-assets/icons/media.png"
+          name="media"
           height={25}
           width={25}
           style={{ objectFit: 'contain' }}

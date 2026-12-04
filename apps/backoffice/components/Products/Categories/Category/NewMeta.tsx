@@ -1,4 +1,5 @@
 import CustomCollapse from '@/components/Common/CustomCollapse'
+import AppIcon from '@/components/Common/AppIcon'
 
 const NewMeta = () => {
   return (
@@ -16,7 +17,7 @@ const NewMeta = () => {
 
         <div className="mt-7">
           <button className="font-xs text-primary-blue_dark_2 text-right mb-1">
-            <i className="fa fa-plus mr-2" aria-hidden="true" />
+            <AppIcon name="plus" className="mr-2" />
             <span>Add Field</span>
           </button>
         </div>

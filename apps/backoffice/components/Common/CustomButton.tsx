@@ -1,4 +1,5 @@
 import { FC } from 'react'
+import AppIcon from '@/components/Common/AppIcon'
 
 type CustomButtonProps = {
   title: string
@@ -20,7 +21,7 @@ const CustomButton: FC<CustomButtonProps> = ({
       {title}
       {showIcon && (
         <div className="custom__button__add text-white">
-          <i className="fa fa-plus" aria-hidden="true" />
+          <AppIcon name="plus" />
         </div>
       )}
     </button>

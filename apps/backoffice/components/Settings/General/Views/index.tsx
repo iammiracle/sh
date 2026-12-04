@@ -7,6 +7,7 @@ import StoreAddressContainer from '../Containers/StoreAddressContainer'
 import BankDetailsContainer from '../Containers/BankDetailsContainer'
 import StandardsContainer from '../Containers/StandardsContainer'
 import SiteSettingsContainer from '../Containers/SiteSettingsContainer'
+import AppIcon from '@/components/Common/AppIcon'
 
 type ContextProps = {
   tab: SETTINGSTAB
@@ -56,7 +57,7 @@ const GeneralSettings = () => {
               {tab === SETTINGSTAB.SOCIALS && <SocialsContainer />}
               <div className="user__details__mobile">
                 <button onClick={() => setShowSidebar(true)}>
-                  <i className="fa fa-bars" aria-hidden="true"></i>
+                  <AppIcon name="menu" />
                 </button>
               </div>
             </div>

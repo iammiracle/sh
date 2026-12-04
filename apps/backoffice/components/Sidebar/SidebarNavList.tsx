@@ -1,15 +1,10 @@
 import type { CSSProperties } from 'react'
-import Image from 'next/image'
 import Link from 'next/link'
-
-interface NavItem {
-  icon: string
-  title: string
-  route: string
-}
+import AppIcon from '@/components/Common/AppIcon'
+import type { NavLink } from './navigation'
 
 interface SidebarNavListProps {
-  items: NavItem[]
+  items: NavLink[]
   pathname: string
   iconSize: number
   iconStyle?: CSSProperties
@@ -37,11 +32,11 @@ const SidebarNavList = ({
             key={title}
           >
             <Link href={route} className="sidebar__navigation__link">
-              <Image
-                src={icon + `${isActive ? 'dark.png' : 'light.png'}`}
+              <AppIcon
+                name={icon}
                 alt={title}
-                height={iconSize}
                 width={iconSize}
+                height={iconSize}
                 style={iconStyle}
               />
               <span className="inline-block ml-4">{title}</span>

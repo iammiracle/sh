@@ -1,5 +1,5 @@
 import React, { useContext } from 'react'
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import { UserDetailsContext, UserTab } from './UserDetails'
 import { Dropdown } from 'antd'
 
@@ -34,8 +34,8 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                 <>
                   <div className="user__sidebar__dropdown" key="dropdown">
                     <button className="user__sidebar__dropdown__item">
-                      <Image
-                        src="/store/static-assets/icons/camera.png"
+                      <AppIcon
+                        name="camera"
                         alt="Change Photo"
                         height={16}
                         width={16}
@@ -44,8 +44,8 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                       <span className="ml-2">Change Photo</span>
                     </button>
                     <button className="user__sidebar__dropdown__item">
-                      <Image
-                        src="/store/static-assets/icons/edit.png"
+                      <AppIcon
+                        name="edit"
                         alt="Update Profile"
                         height={16}
                         width={16}
@@ -58,8 +58,8 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
               }
             >
               <button>
-                <Image
-                  src="/store/static-assets/icons/pen.png"
+                <AppIcon
+                  name="edit"
                   alt="Edit User"
                   height={14}
                   width={14}
@@ -83,16 +83,16 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
               }}
             >
               {tab === UserTab.PERSONAL && (
-                <Image
-                  src="/store/static-assets/icons/person-dark.png"
+                <AppIcon
+                  name="user"
                   alt="Edit User"
                   height={16}
                   width={16}
                 />
               )}
               {tab !== UserTab.PERSONAL && (
-                <Image
-                  src="/store/static-assets/icons/person-light.png"
+                <AppIcon
+                  name="user"
                   alt="Edit User"
                   height={16}
                   width={16}
@@ -103,8 +103,8 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
             <div className="absolute right-4">
               {tab === UserTab.PERSONAL && (
                 <div className="relative top-1 -right-1">
-                  <Image
-                    src="/store/static-assets/icons/right-dark.png"
+                  <AppIcon
+                    name="right"
                     alt="Collapse"
                     height={18}
                     width={18}
@@ -113,8 +113,8 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                 </div>
               )}
               {tab !== UserTab.PERSONAL && (
-                <Image
-                  src="/store/static-assets/icons/right.png"
+                <AppIcon
+                  name="right"
                   alt="Collapse"
                   height={12}
                   width={12}
@@ -138,16 +138,16 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
               }}
             >
               {tab === UserTab.NOTIFICATION && (
-                <Image
-                  src="/store/static-assets/icons/gong-dark.png"
+                <AppIcon
+                  name="bell"
                   alt="Notifications"
                   height={16}
                   width={16}
                 />
               )}
               {tab !== UserTab.NOTIFICATION && (
-                <Image
-                  src="/store/static-assets/icons/gong-light.png"
+                <AppIcon
+                  name="bell"
                   alt="Notifications"
                   height={16}
                   width={16}
@@ -158,8 +158,8 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
             <div className="absolute right-4">
               {tab === UserTab.NOTIFICATION && (
                 <div className="relative top-1 -right-1">
-                  <Image
-                    src="/store/static-assets/icons/right-dark.png"
+                  <AppIcon
+                    name="right"
                     alt="Collapse"
                     height={18}
                     width={18}
@@ -168,8 +168,8 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                 </div>
               )}
               {tab !== UserTab.NOTIFICATION && (
-                <Image
-                  src="/store/static-assets/icons/right.png"
+                <AppIcon
+                  name="right"
                   alt="Collapse"
                   height={12}
                   width={12}
@@ -191,16 +191,16 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
               }}
             >
               {tab === UserTab.SECURITY && (
-                <Image
-                  src="/store/static-assets/icons/shield-dark.png"
+                <AppIcon
+                  name="security"
                   alt="Security"
                   height={16}
                   width={16}
                 />
               )}
               {tab !== UserTab.SECURITY && (
-                <Image
-                  src="/store/static-assets/icons/shield-light.png"
+                <AppIcon
+                  name="security"
                   alt="Security"
                   height={16}
                   width={16}
@@ -211,8 +211,8 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
             <div className="absolute right-4">
               {tab === UserTab.SECURITY && (
                 <div className="relative top-1 -right-1">
-                  <Image
-                    src="/store/static-assets/icons/right-dark.png"
+                  <AppIcon
+                    name="right"
                     alt="Collapse"
                     height={18}
                     width={18}
@@ -221,8 +221,8 @@ const Sidebar = ({ lastName, firstName, email }: SidebarProps) => {
                 </div>
               )}
               {tab !== UserTab.SECURITY && (
-                <Image
-                  src="/store/static-assets/icons/right.png"
+                <AppIcon
+                  name="right"
                   alt="Collapse"
                   height={12}
                   width={12}

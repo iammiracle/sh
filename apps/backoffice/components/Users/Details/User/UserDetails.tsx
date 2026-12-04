@@ -4,6 +4,7 @@ import Personal from '../Containers/PersonalContainer'
 
 import SecurityContainer from '../Containers/SecurityContainer'
 import Sidebar from './Sidebar'
+import AppIcon from '@/components/Common/AppIcon'
 
 export enum UserTab {
   PERSONAL = 'PERSONAL',
@@ -59,7 +60,7 @@ const UserDetails = ({ lastName, firstName, email }: UserDetailsProps) => {
               {tab === UserTab.SECURITY && <SecurityContainer />}
               <div className="user__details__mobile">
                 <button onClick={() => setShowSidebar(true)}>
-                  <i className="fa fa-bars" aria-hidden="true"></i>
+                  <AppIcon name="menu" />
                 </button>
               </div>
             </div>

@@ -1,5 +1,5 @@
 import Table, { ColumnsType } from 'antd/lib/table'
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import { useMemo } from 'react'
 import TableRender from '@/components/Common/Tables/TableRender'
 import { IShippingOption } from '@/redux/types/shipping'
@@ -72,8 +72,8 @@ const Shipping = ({ handleDelete, options, handleEdit }: ShippingProps) => {
                         }}
                         className=""
                       >
-                        <Image
-                          src="/store/static-assets/icons/edit.png"
+                        <AppIcon
+                          name="edit"
                           alt="Mail"
                           height={16}
                           width={16}
@@ -82,8 +82,8 @@ const Shipping = ({ handleDelete, options, handleEdit }: ShippingProps) => {
                       </button>
 
                       <button onClick={() => handleDelete(record.uuid)}>
-                        <Image
-                          src="/store/static-assets/icons/remove.png"
+                        <AppIcon
+                          name="delete"
                           alt="Delete"
                           height={16}
                           width={16}
@@ -96,7 +96,7 @@ const Shipping = ({ handleDelete, options, handleEdit }: ShippingProps) => {
                       <div className="cm__table__action__icons cm__table__action__icons__mail"></div>
                       <div className="mb-1 relative  -right-[35px]">
                         <button className="text-secondary ">
-                          <i className="fa fa-ellipsis-h" aria-hidden="true" />
+                          <AppIcon name="more" />
                         </button>
                       </div>
                     </div> */}

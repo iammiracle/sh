@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import { ChangeEvent } from 'react'
 
 type SearchInputProps = {
@@ -13,8 +13,8 @@ const SearchInput = ({
     <div className="common__search__form">
       <form>
         <label htmlFor="search">
-          <Image
-            src="/store/static-assets/icons/light/search.png"
+          <AppIcon
+            name="search"
             alt="Search"
             height={16}
             width={16}

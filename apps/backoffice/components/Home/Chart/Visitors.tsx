@@ -1,6 +1,7 @@
 import { FC, useState } from 'react'
 import dayjs from 'dayjs'
 import ReactApexChart from 'react-apexcharts'
+import AppIcon from '@/components/Common/AppIcon'
 
 export const dateFormatter = (duration: number) =>
   dayjs(new Date()).add(duration, 'd').format()
@@ -86,13 +87,13 @@ const StatCard: FC<StatCardProps> = ({ title, stat, gain, loss }) => {
       </h3>
       {gain && (
         <p className="text-primary-success">
-          <i className="fa fa-arrow-up mr-1" aria-hidden="true" />
+          <AppIcon name="up" className="mr-1" />
           {gain}%
         </p>
       )}
       {loss && (
         <p className="text-primary-danger">
-          <i className="fa fa-arrow-down mr-1" aria-hidden="true" />
+          <AppIcon name="down" className="mr-1" />
           {loss}%
         </p>
       )}

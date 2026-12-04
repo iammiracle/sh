@@ -1,5 +1,5 @@
 import { Modal } from 'antd'
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 
 import TextInput from '@/components/Common/TextInput'
 import { useAppDispatch, useAppSelector } from '@/redux/hooks/hooks'
@@ -192,8 +192,8 @@ const PersonalModal = () => {
         onCancel={handleClose}
         closeIcon={
           <button className="relative top-4 right-1">
-            <Image
-              src="/store/static-assets/icons/close.png"
+            <AppIcon
+              name="close"
               alt="Close"
               height={14}
               width={14}

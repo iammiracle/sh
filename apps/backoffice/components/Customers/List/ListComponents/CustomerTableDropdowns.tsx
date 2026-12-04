@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import { Dropdown } from 'antd'
 import { Key } from 'react'
 
@@ -24,8 +24,8 @@ export const CustomersSelectAllDropdown = ({
         <>
           <div className="cm__table__dropdown" key="dropdown">
             <button className="cm__table__dropdown__item">
-              <Image
-                src="/store/static-assets/icons/mail-dark.png"
+              <AppIcon
+                name="mail"
                 alt="Send Email"
                 height={16}
                 width={16}
@@ -45,8 +45,8 @@ export const CustomersSelectAllDropdown = ({
                 }
               }}
             >
-              <Image
-                src="/store/static-assets/icons/remove.png"
+              <AppIcon
+                name="delete"
                 alt="Remove"
                 height={16}
                 width={16}
@@ -62,7 +62,7 @@ export const CustomersSelectAllDropdown = ({
       <div className="flex relative items-center">
         <div className="mb-1 relative  -right-[35px]">
           <button className="text-secondary ">
-            <i className="fa fa-ellipsis-h" aria-hidden="true" />
+            <AppIcon name="more" />
           </button>
         </div>
       </div>
@@ -90,8 +90,8 @@ export const CustomerRowActions = ({
                 className="cm__table__dropdown__item"
                 onClick={() => handleDelete(record.uuid)}
               >
-                <Image
-                  src="/store/static-assets/icons/remove.png"
+                <AppIcon
+                  name="delete"
                   alt="Delete"
                   height={16}
                   width={16}
@@ -100,8 +100,8 @@ export const CustomerRowActions = ({
                 <span className="ml-2">Remove Selected</span>
               </button>
               <button className="cm__table__dropdown__item">
-                <Image
-                  src="/store/static-assets/icons/mail-dark.png"
+                <AppIcon
+                  name="mail"
                   alt="Mail"
                   height={16}
                   width={16}
@@ -117,8 +117,8 @@ export const CustomerRowActions = ({
         <div className="flex relative items-center">
           <div className="cm__table__action__icons cm__table__action__icons__mail">
             <div className="mr-5">
-              <Image
-                src="/store/static-assets/icons/mail.png"
+              <AppIcon
+                name="mail"
                 alt="Mail"
                 height={16}
                 width={16}
@@ -128,7 +128,7 @@ export const CustomerRowActions = ({
           </div>
           <div className="mb-1 relative  -right-[35px]">
             <button className="text-secondary ">
-              <i className="fa fa-ellipsis-h" aria-hidden="true" />
+              <AppIcon name="more" />
             </button>
           </div>
         </div>

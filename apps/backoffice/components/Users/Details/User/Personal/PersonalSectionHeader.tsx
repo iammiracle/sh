@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 
 interface PersonalSectionHeaderProps {
   title: string
@@ -24,8 +24,8 @@ const PersonalSectionHeader = ({
       </h6>
       <div className="user__personal__icon">
         <button onClick={onEdit}>
-          <Image
-            src="/store/static-assets/icons/pen.png"
+          <AppIcon
+            name="edit"
             alt="Edit User"
             height={14}
             width={14}

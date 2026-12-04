@@ -1,5 +1,6 @@
 import { useContext } from 'react'
 import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import { GeneralSettingsContext } from './index'
 import { useAppSelector } from '@/redux/hooks/hooks'
 import { tabs } from './sidebarTabs'
@@ -59,8 +60,8 @@ const Sidebar = () => {
               <div className="absolute right-4">
                 {tab === listTab.tab && (
                   <div className="relative top-1 -right-1">
-                    <Image
-                      src="/store/static-assets/icons/right-dark.png"
+                    <AppIcon
+                      name="right"
                       alt="Collapse"
                       height={18}
                       width={18}
@@ -69,8 +70,8 @@ const Sidebar = () => {
                   </div>
                 )}
                 {tab !== listTab.tab && (
-                  <Image
-                    src="/store/static-assets/icons/right.png"
+                  <AppIcon
+                    name="right"
                     alt="Collapse"
                     height={12}
                     width={12}

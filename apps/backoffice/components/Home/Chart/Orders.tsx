@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import ReactApexChart from 'react-apexcharts'
+import AppIcon from '@/components/Common/AppIcon'
 
 const options = {
   height: '100%',
@@ -68,7 +69,7 @@ const ChartHeader = () => {
         <div className="flex justify-between">
           <h6 className="font-xs flex flex-col text-right">
             <span className="text-primary-success mb-2">
-              <i className="fa fa-arrow-up mr-1" aria-hidden="true" />
+              <AppIcon name="up" className="mr-1" />
               35%
             </span>
             <span>vs last week</span>

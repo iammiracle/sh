@@ -1,6 +1,6 @@
 import { Dropdown } from 'antd'
 import type { ColumnsType } from 'antd/lib/table'
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import Router from 'next/router'
 import type { DataType, SalesOrderProps } from './types'
 
@@ -31,8 +31,8 @@ export const getSalesOperationsColumn = ({
                     )
                   }
                 >
-                  <Image
-                    src="/store/static-assets/icons/eye.png"
+                  <AppIcon
+                    name="eye"
                     alt="Order Details"
                     height={16}
                     width={16}
@@ -46,8 +46,8 @@ export const getSalesOperationsColumn = ({
                   }}
                   className="cm__table__dropdown__item"
                 >
-                  <Image
-                    src="/store/static-assets/icons/truck.png"
+                  <AppIcon
+                    name="truck"
                     alt="Delivered"
                     height={16}
                     width={16}
@@ -61,8 +61,8 @@ export const getSalesOperationsColumn = ({
                   }}
                   className="cm__table__dropdown__item"
                 >
-                  <Image
-                    src="/store/static-assets/icons/cash.png"
+                  <AppIcon
+                    name="cash"
                     alt="Paid"
                     height={16}
                     width={16}
@@ -71,8 +71,8 @@ export const getSalesOperationsColumn = ({
                   <span className="ml-2">Mark as Shipped</span>
                 </button>
                 <button className="cm__table__dropdown__item">
-                  <Image
-                    src="/store/static-assets/icons/invoice.png"
+                  <AppIcon
+                    name="invoice"
                     alt="Send Invoice"
                     height={16}
                     width={16}
@@ -84,8 +84,8 @@ export const getSalesOperationsColumn = ({
                   className="cm__table__dropdown__item"
                   onClick={() => handleDelete(record.uuid)}
                 >
-                  <Image
-                    src="/store/static-assets/icons/remove.png"
+                  <AppIcon
+                    name="delete"
                     alt="Deleted"
                     height={16}
                     width={16}
@@ -101,8 +101,8 @@ export const getSalesOperationsColumn = ({
           <div className="flex relative items-center">
             <div className="cm__table__action__icons cm__table__action__icons__view">
               <div className="mr-5">
-                <Image
-                  src="/store/static-assets/icons/truck.png"
+                <AppIcon
+                  name="truck"
                   alt="Truck"
                   height={16}
                   width={16}
@@ -110,8 +110,8 @@ export const getSalesOperationsColumn = ({
                 />
               </div>
               <div>
-                <Image
-                  src="/store/static-assets/icons/eye.png"
+                <AppIcon
+                  name="eye"
                   alt="View"
                   height={16}
                   width={16}
@@ -121,7 +121,7 @@ export const getSalesOperationsColumn = ({
             </div>
             <div className="mb-1 relative  -right-[35px]">
               <button className="text-secondary ">
-                <i className="fa fa-ellipsis-h" aria-hidden="true" />
+                <AppIcon name="more" />
               </button>
             </div>
           </div>

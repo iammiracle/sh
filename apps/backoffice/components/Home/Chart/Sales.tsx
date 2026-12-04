@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import dayjs from 'dayjs'
 import ReactApexChart from 'react-apexcharts'
+import AppIcon from '@/components/Common/AppIcon'
 
 export const dateFormatter = (duration: number) =>
   dayjs(new Date()).add(duration, 'd').format('MM/DD')
@@ -79,7 +80,7 @@ const ChartHeader = () => {
         </h2>
         <h6 className="font-xs text-white flex flex-col text-right mt-3 xs:-mt-3">
           <span className="text-primary-success mb-2">
-            <i className="fa fa-arrow-up mr-1" aria-hidden="true" />
+            <AppIcon name="up" className="mr-1" />
             35%
           </span>
           <span>vs last week</span>

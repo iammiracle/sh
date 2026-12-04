@@ -1,7 +1,7 @@
 import type { Dispatch, Key } from 'react'
 import type { ColumnsType } from 'antd/lib/table'
 import { Dropdown } from 'antd'
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import Router from 'next/router'
 import type { DataType } from './types'
 
@@ -25,8 +25,8 @@ export const getOperationsColumn = ({
         <>
           <div className="cm__table__dropdown" key="dropdown">
             <button className="cm__table__dropdown__item">
-              <Image
-                src="/store/static-assets/icons/mail-dark.png"
+              <AppIcon
+                name="mail"
                 alt="Send Email"
                 height={16}
                 width={16}
@@ -35,8 +35,8 @@ export const getOperationsColumn = ({
               <span className="ml-2">Send Email</span>
             </button>
             <button className="cm__table__dropdown__item">
-              <Image
-                src="/store/static-assets/icons/suspend.png"
+              <AppIcon
+                name="suspend"
                 alt="Suspend"
                 height={13}
                 width={13}
@@ -57,8 +57,8 @@ export const getOperationsColumn = ({
                 }
               }}
             >
-              <Image
-                src="/store/static-assets/icons/remove.png"
+              <AppIcon
+                name="delete"
                 alt="Remove"
                 height={16}
                 width={16}
@@ -74,7 +74,7 @@ export const getOperationsColumn = ({
       <div className="flex relative items-center">
         <div className="mb-1 relative  -right-[35px]">
           <button className="text-secondary ">
-            <i className="fa fa-ellipsis-h" aria-hidden="true" />
+            <AppIcon name="more" />
           </button>
         </div>
       </div>
@@ -100,8 +100,8 @@ export const getOperationsColumn = ({
                     )
                   }
                 >
-                  <Image
-                    src="/store/static-assets/icons/eye.png"
+                  <AppIcon
+                    name="eye"
                     alt="View"
                     height={16}
                     width={16}
@@ -110,8 +110,8 @@ export const getOperationsColumn = ({
                   <span className="ml-2">View Details</span>
                 </button>
                 <button className="cm__table__dropdown__item">
-                  <Image
-                    src="/store/static-assets/icons/reset.png"
+                  <AppIcon
+                    name="reload"
                     alt="Reset"
                     height={16}
                     width={16}
@@ -120,8 +120,8 @@ export const getOperationsColumn = ({
                   <span className="ml-2">Reset Password</span>
                 </button>
                 <button className="cm__table__dropdown__item">
-                  <Image
-                    src="/store/static-assets/icons/suspend.png"
+                  <AppIcon
+                    name="suspend"
                     alt="Suspend"
                     height={13}
                     width={13}
@@ -137,8 +137,8 @@ export const getOperationsColumn = ({
           <div className="flex relative items-center">
             <div className="cm__table__action__icons cm__table__action__icons__view">
               <div className="mr-5">
-                <Image
-                  src="/store/static-assets/icons/mail.png"
+                <AppIcon
+                  name="mail"
                   alt="Mail"
                   height={16}
                   width={16}
@@ -146,8 +146,8 @@ export const getOperationsColumn = ({
                 />
               </div>
               <div>
-                <Image
-                  src="/store/static-assets/icons/suspend.png"
+                <AppIcon
+                  name="suspend"
                   alt="Suspend"
                   height={13}
                   width={13}
@@ -157,7 +157,7 @@ export const getOperationsColumn = ({
             </div>
             <div className="mb-1 relative  -right-[35px]">
               <button className="text-secondary ">
-                <i className="fa fa-ellipsis-h" aria-hidden="true" />
+                <AppIcon name="more" />
               </button>
             </div>
           </div>

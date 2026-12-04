@@ -1,5 +1,6 @@
 import type { Key, ReactNode } from 'react'
 import type { MenuProps } from 'antd'
+import type { IconName } from '@/components/Common/AppIcon'
 
 export type MenuItem = Required<MenuProps>['items'][number]
 
@@ -19,40 +20,36 @@ export function getItem(
   } as MenuItem
 }
 
-export const DashboardNavigation = [
+export interface NavLink {
+  icon: IconName
+  title: string
+  route: string
+}
+
+export const DashboardNavigation: NavLink[] = [
   {
-    icon: '/store/static-assets/icons/dashboard-',
+    icon: 'dashboard',
     title: 'Dashboard',
     route: '/dashboard'
   }
 ]
 
-export const MenuNavigation = [
+export const MenuNavigation: NavLink[] = [
   {
-    icon: '/store/static-assets/icons/avatar-',
+    icon: 'customers',
     title: 'Customers',
     route: '/customers'
   },
   {
-    icon: '/store/static-assets/icons/orders-',
+    icon: 'orders',
     title: 'Orders',
     route: '/orders'
   }
 ]
 
-// Temp: redirect /user route to /user/details
-// export const BusinessNavigation = [
-//   {
-//     icon: '/store/static-assets/icons/user-',
-//     title: 'Users',
-//     route: '/user',
-//     subRoute: '/user'
-//   }
-// ]
-
-export const SettingsNavigation = [
+export const SettingsNavigation: NavLink[] = [
   {
-    icon: '/store/static-assets/icons/settings-',
+    icon: 'settings',
     title: 'Settings',
     route: '/settings'
   }

@@ -3,6 +3,7 @@ import type { ColumnsType } from 'antd/lib/table'
 import Image from 'next/image'
 
 import { useMemo } from 'react'
+import AppIcon from '@/components/Common/AppIcon'
 
 interface DataType {
   id: string
@@ -21,12 +22,18 @@ const columns: ColumnsType<DataType> = [
         <>
           <div className="details__item__table__info ">
             <div className="details__item__table__image">
-              <Image
-                src={record.image || '/store/static-assets/product-avatar.png'}
-                alt={record.name}
-                height={70}
-                width={70}
-              />
+              {record.image ? (
+                <Image
+                  src={record.image}
+                  alt={record.name}
+                  height={70}
+                  width={70}
+                />
+              ) : (
+                <div className="flex h-[70px] w-[70px] items-center justify-center rounded bg-primary-grey/10 text-primary-grey_light">
+                  <AppIcon name="media" alt={record.name} width={28} height={28} />
+                </div>
+              )}
             </div>
             <div className="ml-3 flex items-center">
               <button

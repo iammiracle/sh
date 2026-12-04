@@ -1,10 +1,23 @@
-import Image from 'next/image'
 import { Timeline } from 'antd'
+import AppIcon from '@/components/Common/AppIcon'
+import type { IconName } from '@/components/Common/AppIcon'
 import TimelineStepContent from './TimelineStep'
 import { Status, type OrderTimeLineProps } from './OrderTimeline.status'
 
 export { Status } from './OrderTimeline.status'
 export type { OrderStatus } from './OrderTimeline.status'
+
+const TimelineDot = ({ icon, reached }: { icon: IconName; reached: boolean }) => (
+  <div
+    className={`flex items-center justify-center min-h-[50px] min-w-[50px] rounded-md ${
+      reached
+        ? 'bg-primary-blue_light_2 text-primary-cyan-500'
+        : 'bg-primary-grey/25 text-primary-grey_light/50'
+    }`}
+  >
+    <AppIcon name={icon} width={32} height={32} />
+  </div>
+)
 
 const OrderTimeline = ({
   orderStatus,
@@ -20,17 +33,10 @@ const OrderTimeline = ({
       <Timeline>
         <Timeline.Item
           dot={
-            <>
-              {status >= Status.DRAFT && (
-                <Image
-                  src="/store/static-assets/icons/timeline/placed-light.png"
-                  alt="Order Placed"
-                  height={50}
-                  width={50}
-                  style={{ objectFit: 'contain' }}
-                />
-              )}
-            </>
+            <TimelineDot
+              icon="timelinePlaced"
+              reached={status >= Status.DRAFT}
+            />
           }
         >
           <TimelineStepContent
@@ -41,39 +47,7 @@ const OrderTimeline = ({
         </Timeline.Item>
         <br />
         <Timeline.Item
-          dot={
-            <>
-              {status > Status.DRAFT ? (
-                <div className="flex items-center justify-center bg-primary-blue_light_2 min-h-[50px] min-w-[50px] rounded-md">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    fill="currentColor"
-                    className="bi bi-cash text-primary-cyan-500 opacity-30 min-h-[32px] min-w-[32px] "
-                    viewBox="0 0 16 16"
-                  >
-                    <path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
-                    <path d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V4zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2H3z" />
-                  </svg>
-                </div>
-              ) : (
-                <div className="flex items-center justify-center bg-primary-grey/25  min-h-[50px] min-w-[50px] rounded-md">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    fill="currentColor"
-                    className="bi bi-cash text-primary-grey_light/50 min-h-[32px] min-w-[32px] "
-                    viewBox="0 0 16 16"
-                  >
-                    <path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />
-                    <path d="M0 4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1V4zm3 0a2 2 0 0 1-2 2v4a2 2 0 0 1 2 2h10a2 2 0 0 1 2-2V6a2 2 0 0 1-2-2H3z" />
-                  </svg>
-                </div>
-              )}
-            </>
-          }
+          dot={<TimelineDot icon="cash" reached={status > Status.DRAFT} />}
         >
           <TimelineStepContent
             title="Order Confirmed"
@@ -84,25 +58,10 @@ const OrderTimeline = ({
         <br />
         <Timeline.Item
           dot={
-            <>
-              {status > Status.CONFIRMED ? (
-                <Image
-                  src="/store/static-assets/icons/timeline/packed-light.png"
-                  alt="Order Packed"
-                  height={50}
-                  width={50}
-                  style={{ objectFit: 'contain' }}
-                />
-              ) : (
-                <Image
-                  src="/store/static-assets/icons/timeline/packed-dark.png"
-                  alt="Order Packed"
-                  height={50}
-                  width={50}
-                  style={{ objectFit: 'contain' }}
-                />
-              )}
-            </>
+            <TimelineDot
+              icon="timelinePacked"
+              reached={status > Status.CONFIRMED}
+            />
           }
         >
           <TimelineStepContent
@@ -120,25 +79,10 @@ const OrderTimeline = ({
         <br />
         <Timeline.Item
           dot={
-            <>
-              {status > Status.PACKED ? (
-                <Image
-                  src="/store/static-assets/icons/timeline/shipped-light.png"
-                  alt="Order Shipped"
-                  height={50}
-                  width={50}
-                  style={{ objectFit: 'contain' }}
-                />
-              ) : (
-                <Image
-                  src="/store/static-assets/icons/timeline/shipped-dark.png"
-                  alt="Order Shipped"
-                  height={50}
-                  width={50}
-                  style={{ objectFit: 'contain' }}
-                />
-              )}
-            </>
+            <TimelineDot
+              icon="timelineShipped"
+              reached={status > Status.PACKED}
+            />
           }
         >
           <TimelineStepContent
@@ -156,25 +100,10 @@ const OrderTimeline = ({
         <br />
         <Timeline.Item
           dot={
-            <>
-              {status > Status.SHIPPED ? (
-                <Image
-                  src="/store/static-assets/icons/timeline/delivered-light.png"
-                  alt="Order Delivered"
-                  height={50}
-                  width={50}
-                  style={{ objectFit: 'contain' }}
-                />
-              ) : (
-                <Image
-                  src="/store/static-assets/icons/timeline/delivered-dark.png"
-                  alt="Order Delivered"
-                  height={50}
-                  width={50}
-                  style={{ objectFit: 'contain' }}
-                />
-              )}
-            </>
+            <TimelineDot
+              icon="timelineDelivered"
+              reached={status > Status.SHIPPED}
+            />
           }
         >
           <TimelineStepContent

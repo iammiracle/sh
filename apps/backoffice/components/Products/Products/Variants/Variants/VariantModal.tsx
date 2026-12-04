@@ -1,7 +1,7 @@
 import { useAppDispatch, useAppSelector } from '@/redux/hooks/hooks'
 import { closeProductVariantModal } from '@/redux/products/products.reducer'
 import { Drawer } from 'antd'
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import React, { useEffect, useState } from 'react'
 import VariantsFormContainer from '../Containers/VariantsFormContainer'
 
@@ -28,8 +28,8 @@ const VariantModal = () => {
         onClose={handleClose}
         closeIcon={
           <button className="relative top-4 right-1">
-            <Image
-              src="/store/static-assets/icons/close.png"
+            <AppIcon
+              name="close"
               alt="Close"
               height={14}
               width={14}

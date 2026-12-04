@@ -3,7 +3,7 @@ import TextInput from '@/components/Common/TextInput'
 import Checkbox from 'antd/lib/checkbox/Checkbox'
 import Modal from 'antd/lib/modal/Modal'
 import React from 'react'
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import { ILocalShippingOption } from '@/redux/types/shipping'
 
 interface Props {
@@ -28,8 +28,8 @@ const ShippingModal = ({
       centered={true}
       closeIcon={
         <button className="relative top-4 right-1">
-          <Image
-            src="/store/static-assets/icons/close.png"
+          <AppIcon
+            name="close"
             alt="Close"
             height={14}
             width={14}

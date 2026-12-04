@@ -1,5 +1,5 @@
 import type { ColumnsType } from 'antd/lib/table'
-import Image from 'next/image'
+import AppIcon from '@/components/Common/AppIcon'
 import Router from 'next/router'
 import type { DataType } from './types'
 import { getOperationsColumn, type OperationsColumnDeps } from './OperationsColumn'
@@ -68,8 +68,8 @@ export const getUserColumns = (
       return (
         <div className="text-secondary font-base flex items-center">
           {verified && (
-            <Image
-              src="/store/static-assets/icons/check-success.png"
+            <AppIcon
+              name="checkCircle"
               alt="PhoneNumber Verified"
               height={13}
               width={13}
@@ -77,8 +77,8 @@ export const getUserColumns = (
             />
           )}
           {!verified && (
-            <Image
-              src="/store/static-assets/icons/warn.png"
+            <AppIcon
+              name="warning"
               alt="PhoneNumber Not Verified"
               height={13}
               width={13}

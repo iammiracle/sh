@@ -11,6 +11,7 @@ import {
 } from './navigation'
 import SidebarNavList from './SidebarNavList'
 import ProductsMenu from './ProductsMenu'
+import AppIcon from '@/components/Common/AppIcon'
 
 const Sidebar = () => {
   const { business, sitesettings } = useAppSelector((state) => state.business)
@@ -50,7 +51,7 @@ const Sidebar = () => {
               className="sidebar__toggle__close__button"
               onClick={() => setShowSidebar(false)}
             >
-              <i className="fa fa-arrow-left" aria-hidden="true"></i>
+              <AppIcon name="left" />
             </button>
           </div>
         </div>
@@ -78,41 +79,6 @@ const Sidebar = () => {
 
           {/* Divider */}
           <hr className="my-4 md:min-w-full block" />
-
-          {/* Business Navigation */}
-          <h6 className="sidebar__navigation__title">Business</h6>
-          {/* Temporarily comment out user route */}
-          {/* <ul className="sidebar__navigation__ul">
-            {BusinessNavigation.map(({ route, title, icon }) => (
-              <li
-                className={`sidebar__navigation__list ${
-                  router.pathname.includes(route)
-                    ? 'sidebar__navigation__list__active'
-                    : ''
-                }
-                  `}
-                key={title}
-              >
-                <Link href={route} className="sidebar__navigation__link">
-                  <Image
-                    src={
-                      icon +
-                      `${
-                        router.pathname.includes(route)
-                          ? 'dark.png'
-                          : 'light.png'
-                      }`
-                    }
-                    alt={title}
-                    height={20}
-                    width={20}
-                    style={{ objectFit: 'contain' }}
-                  />
-                  <span className="inline-block ml-4">{title}</span>
-                </Link>
-              </li>
-            ))}
-          </ul> */}
 
           {/* Settings Navigation */}
           <SidebarNavList
