@@ -81,8 +81,10 @@ jobs:
       # Run from apps/api so ruff resolves the pyproject.toml there and
       # classifies account/common/shbackend as first-party imports. Passing
       # --config from the repo root breaks that detection (false I001 errors).
+      # Pinned: ruff 0.17 moved E402 to the first line of a multi-line import
+      # and broke a noqa that older releases accepted.
       - name: lint (ruff)
-        run: uvx ruff check .
+        run: uvx ruff@0.17.6 check .
 
       - name: system check
         run: uv run python manage.py check
