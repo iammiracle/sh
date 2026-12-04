@@ -1,14 +1,36 @@
+"""Image uploads: ImageKit when configured, local storage otherwise.
+
+ImageKit is optional. Without ``IMAGEKIT_PRIVATE_KEY`` uploads are written to
+Django's default storage under ``MEDIA_ROOT/uploads/<folder>/`` and served from
+``MEDIA_URL``; the returned "file id" is prefixed with ``local:`` so deletes can
+tell the two backends apart. The API therefore works with no third-party
+account, which is what the local Compose stack and a home-server deployment
+want.
+"""
 from pathlib import Path
 from typing import Any
 
 from django.conf import settings
 from django.core.files import File as DjangoFile
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from imagekitio import ImageKit
 
-# imagekitio v5: only the private key is needed for server-side calls. Note that
-# v5's `base_url` is the *API* host (default https://api.imagekit.io), not the
-# delivery URL endpoint (IMAGEKIT_URL_ENDPOINT), so it must not be set to that.
-imagekit = ImageKit(private_key=settings.IMAGEKIT_PRIVATE_KEY)
+LOCAL_FILE_PREFIX = "local:"
+
+_client: ImageKit | None = None
+
+
+def imagekit_configured() -> bool:
+    return bool(settings.IMAGEKIT_PRIVATE_KEY)
+
+
+def _imagekit() -> ImageKit:
+    """Build the client lazily so a missing key cannot break startup."""
+    global _client
+    if _client is None:
+        _client = ImageKit(private_key=settings.IMAGEKIT_PRIVATE_KEY)
+    return _client
 
 
 def _as_upload_payload(file_data: Any) -> Any:
@@ -29,15 +51,40 @@ def _as_upload_payload(file_data: Any) -> Any:
     return file_data
 
 
+def _payload_bytes(payload: Any) -> bytes:
+    if isinstance(payload, bytes):
+        return payload
+    if isinstance(payload, Path):
+        return payload.read_bytes()
+    payload.seek(0)
+    return payload.read()
+
+
+def _upload_local(file_name: str, folder: str, payload: Any) -> tuple[str, str]:
+    directory = folder.strip("/")
+    # Keep only the basename: a crafted name must not escape MEDIA_ROOT.
+    path = default_storage.save(
+        f"uploads/{directory}/{Path(file_name).name}",
+        ContentFile(_payload_bytes(payload)),
+    )
+    return f"{LOCAL_FILE_PREFIX}{path}", default_storage.url(path)
+
+
 def upload_image(file_name, folder, file_data):
     """
-    Upload a file to ImageKit and return (file_id, url).
+    Upload a file and return (file_id, url).
 
     file_data may be an uploaded file / file-like object, bytes, or a filesystem
-    path. Raises imagekitio.APIError if the upload fails.
+    path. Raises imagekitio.APIError when ImageKit is configured but the upload
+    fails; configuration errors are never silently downgraded.
     """
-    response = imagekit.files.upload(
-        file=_as_upload_payload(file_data),
+    payload = _as_upload_payload(file_data)
+
+    if not imagekit_configured():
+        return _upload_local(file_name, folder, payload)
+
+    response = _imagekit().files.upload(
+        file=payload,
         file_name=file_name,
         folder=f"/{folder}/",
         tags=["sample-tag"],
@@ -48,6 +95,9 @@ def upload_image(file_name, folder, file_data):
 
 
 def delete_file(file_id):
-    if file_id is None:
+    if not file_id:
         return
-    return imagekit.files.delete(file_id)
+    if file_id.startswith(LOCAL_FILE_PREFIX):
+        default_storage.delete(file_id[len(LOCAL_FILE_PREFIX) :])
+        return
+    return _imagekit().files.delete(file_id)

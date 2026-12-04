@@ -102,6 +102,10 @@ docker compose up -d
 docker compose ps                     # migrate shows "Exited (0)"; the others are running
 ```
 
+ImageKit is optional: leave `IMAGEKIT_PRIVATE_KEY` empty and uploads are
+written to the `sh-media-data` volume (`/app/media`) and served from `/media/`.
+Set the key to put uploads on the ImageKit CDN instead.
+
 `docker compose up` starts these services:
 
 | Service | What it does |

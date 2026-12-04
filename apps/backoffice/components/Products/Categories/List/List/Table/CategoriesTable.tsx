@@ -5,6 +5,7 @@ import { Dropdown } from 'antd'
 import Image from 'next/image'
 import AppIcon from '@/components/Common/AppIcon'
 import TableRender from '@/components/Common/Tables/TableRender'
+import { imagekitTransform } from '@/utils/imagekit'
 
 export interface DataType {
   uuid: string
@@ -48,7 +49,7 @@ const CategoriesTable = ({
                         }}
                       >
                         <Image
-                          src={record.image + '/tr:w-60,h-60'}
+                          src={imagekitTransform(record.image, 'tr:w-60,h-60')}
                           alt={record.name}
                           height={50}
                           width={50}

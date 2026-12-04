@@ -24,6 +24,10 @@ x-api-base: &api-base
     CELERY_BROKER_URL: redis://redis:6379/0
     NEXTJS_URL: http://storefront:3000
     NEXTJS_BACKOFFICE_URL: http://backoffice:3000
+  # Uploads written to local storage (ImageKit not configured) must survive
+  # container recreation; the worker shares the volume so deletes reach them.
+  volumes:
+    - media-data:/app/media
   logging: *default-logging
   security_opt:
     - no-new-privileges:true
@@ -199,3 +203,5 @@ networks:
 volumes:
   postgres-data:
     name: sh-pg-data
+  media-data:
+    name: sh-media-data

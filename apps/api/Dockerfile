@@ -63,6 +63,10 @@ RUN --mount=type=bind,source=.env.example,target=/app/.env \
     python manage.py collectstatic --noinput \
     && chown -R app:app /app/staticfiles
 
+# Local image uploads (used when ImageKit is not configured) land in
+# MEDIA_ROOT. Create it with the right owner so a mounted volume is writable.
+RUN mkdir -p /app/media && chown app:app /app/media
+
 
 USER app
 

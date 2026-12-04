@@ -11,6 +11,7 @@ import {
 } from './navigation'
 import SidebarNavList from './SidebarNavList'
 import ProductsMenu from './ProductsMenu'
+import { imagekitTransform } from '@/utils/imagekit'
 import AppIcon from '@/components/Common/AppIcon'
 
 const Sidebar = () => {
@@ -33,7 +34,7 @@ const Sidebar = () => {
                 src={
                   (sitesettings.logo &&
                     sitesettings.logo.url.length !== 0 &&
-                    sitesettings.logo.url + '/tr:w-40,h-40') ||
+                    imagekitTransform(sitesettings.logo.url, 'tr:w-40,h-40')) ||
                   '/store/static-assets/logo.png'
                 }
                 alt="Sell Hustle Logo"
