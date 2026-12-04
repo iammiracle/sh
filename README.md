@@ -202,6 +202,10 @@ If you already have a `sh-pg-data` volume from before the migration squash,
 (`docker compose down -v`) for local development, or restore the database into
 a new volume. This destroys local data; do not run it against a real deployment.
 
+Migrations are append-only. Editing a file that has already been applied
+desynchronises `django_migrations` from the code, and the next deployment fails
+with the same `InconsistentMigrationHistory` error; add a new migration instead.
+
 Inside a container, `localhost` is the container itself, so containers reach each other by service name (`http://storefront:3000`). Stop `pnpm dev:marketing` and `pnpm dev:auth` first, or they compete for ports 3000 and 3001.
 
 ### System dependencies
