@@ -95,19 +95,19 @@ const GeneralInfo = () => {
             </label>
             <InputNumber
               style={{ height: '47px' }}
-              value={(stockQuantity as number) || 1}
+              value={stockQuantity ?? 0}
+              min={0}
               formatter={(value) =>
                 `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
               }
-              onChange={(e: unknown) => {
-                if (e) {
-                  dispatch(
-                    updateProductField({
-                      fieldName: 'stockQuantity',
-                      value: e as number
-                    })
-                  )
-                }
+              parser={(value) => (value?.replace(/[^\d.]/g, '') ?? '') as unknown as number}
+              onChange={(value) => {
+                dispatch(
+                  updateProductField({
+                    fieldName: 'stockQuantity',
+                    value: value ?? 0
+                  })
+                )
               }}
             />
           </div>
@@ -116,16 +116,18 @@ const GeneralInfo = () => {
               Pricing
             </label>
             <InputNumber
-              value={price?.toString() ?? 0}
+              style={{ height: '47px' }}
+              value={price ?? 0}
+              min={0}
               formatter={(value) =>
                 `₦ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
               }
-              parser={(value) => value!.replace(/\$\s?|(,*)/g, '')}
-              onChange={(e: unknown) => {
+              parser={(value) => (value?.replace(/[^\d.]/g, '') ?? '') as unknown as number}
+              onChange={(value) => {
                 dispatch(
                   updateProductField({
                     fieldName: 'price',
-                    value: e as number
+                    value: value ?? 0
                   })
                 )
               }}
