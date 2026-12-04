@@ -1,6 +1,9 @@
 """Account serializer behaviour that depends on the active schema."""
+from typing import cast
+
 from django.test import TestCase
 from django_tenants.utils import get_public_schema_name, schema_context
+from rest_framework.utils.serializer_helpers import ReturnDict
 
 from account.models import User
 from account.serializers import CreateUserSerializer
@@ -15,6 +18,6 @@ class CreateUserSerializerPublicSchemaTests(TestCase):
             user = User.objects.create_user(
                 email="signup@example.com", password="Password!123"
             )
-            data = CreateUserSerializer(user).data
+            data = cast(ReturnDict, CreateUserSerializer(user).data)
 
         self.assertIsNone(data["customer"])
