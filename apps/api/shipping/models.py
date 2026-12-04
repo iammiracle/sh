@@ -1,5 +1,6 @@
 import uuid as uuid_generator
 
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -16,7 +17,12 @@ class Shipping(models.Model):
         max_length=10, null=True, blank=True
     )
     estimated_delivery_days_to = models.CharField(max_length=10, null=True, blank=True)
-    price = models.FloatField(max_length=10, null=True, blank=True)
+    price = models.DecimalField(
+        max_digits=settings.DEFAULT_MAX_DIGITS,
+        decimal_places=settings.DEFAULT_DECIMAL_PLACES,
+        null=True,
+        blank=True,
+    )
     description = models.TextField(max_length=250, null=True, blank=True)
     shipping_region = models.CharField(max_length=250, null=True, blank=True)
     shipping_type = models.CharField(

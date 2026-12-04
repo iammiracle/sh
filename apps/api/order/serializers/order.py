@@ -150,7 +150,7 @@ class OrderSerializer(serializers.ModelSerializer):
                     )
                 )
 
-            unit_price = Decimal(str(product.price))
+            unit_price = Decimal(product.price)
             if unit_price < 0:
                 raise serializers.ValidationError(
                     f"Product '{product.name}' has an invalid price."

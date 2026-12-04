@@ -28,11 +28,13 @@ class OrderCreationTests(TenantTestCase):
             name="Test product",
             slug="test-product",
             type=ProductType.STORABLE,
-            price=100.0,
+            price=Decimal("100.00"),
             currency_code="NGN",
             stock=10,
         )
-        self.shipping = Shipping.objects.create(name="Lagos delivery", price=500.0)
+        self.shipping = Shipping.objects.create(
+            name="Lagos delivery", price=Decimal("500.00")
+        )
         self.request = SimpleNamespace(
             tenant=SimpleNamespace(store_currency="NGN"),
         )

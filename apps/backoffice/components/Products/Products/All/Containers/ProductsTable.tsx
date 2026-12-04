@@ -26,7 +26,7 @@ const ProductsTableContainer = () => {
       data.allProducts.forEach((prod) => {
         products[prod.uuid] = {
           id: prod.id,
-          price: prod.price || 0,
+          price: Number(prod.price ?? 0),
           sku: prod.sku || 'unknown',
           stock: prod.stock || 0,
           name: prod.name,

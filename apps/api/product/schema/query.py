@@ -1,6 +1,8 @@
 """
 Product queries
 """
+from decimal import Decimal
+
 import graphene
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
@@ -144,6 +146,9 @@ class ProductQuery(graphene.ObjectType):
             raise Exception("price or category are required.")
         price = kwargs.get("price", None)
         category = kwargs.get("category", None)
+        # Prices are stored as Decimal; convert the float argument through str
+        # so 25000.1 does not arrive as its binary expansion.
+        price = Decimal(str(price)) if price is not None else None
         if price and category:
             return Product.objects.filter(price=price, category__uuid=category)
         elif price:

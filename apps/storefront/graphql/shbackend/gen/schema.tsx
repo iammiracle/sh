@@ -503,12 +503,6 @@ export type CustomJsonWebToken = {
   user?: Maybe<UserType>;
 };
 
-export type CustomRefresh = {
-  __typename?: 'CustomRefresh';
-  payload: Scalars['GenericScalar'];
-  refreshExpiresIn: Scalars['Int'];
-};
-
 export type CustomerAccountInput = {
   dateFormat?: InputMaybe<Scalars['String']>;
   email?: InputMaybe<Scalars['String']>;
@@ -885,7 +879,7 @@ export type Mutation = {
   exchangeAuthCode?: Maybe<ExchangeAuthCode>;
   /** Clear both HttpOnly auth cookies. */
   logout?: Maybe<Logout>;
-  refreshToken?: Maybe<CustomRefresh>;
+  refreshToken?: Maybe<Refresh>;
   /** Request reset password */
   requestResetPassword?: Maybe<RequestResetPassword>;
   /** Resend phone verification sms */
@@ -2296,7 +2290,7 @@ export type ProductGraphqlType = {
   media: Array<ProductMediaGraphql>;
   metadata?: Maybe<Scalars['JSONString']>;
   name: Scalars['String'];
-  price?: Maybe<Scalars['Float']>;
+  price?: Maybe<Scalars['Decimal']>;
   productattributeline?: Maybe<ProductAttributeLineType>;
   qtyOnHand?: Maybe<Scalars['Float']>;
   rating?: Maybe<Scalars['Float']>;
@@ -2476,7 +2470,7 @@ export type ProductVariantType = {
   __typename?: 'ProductVariantType';
   attributeLine?: Maybe<ProductAttributeLineType>;
   attributeValues: Array<AttributeValueType>;
-  extraPrice: Scalars['Float'];
+  extraPrice: Scalars['Decimal'];
   id: Scalars['ID'];
   media: Array<ProductMediaGraphql>;
   product: ProductGraphqlType;
@@ -2654,6 +2648,12 @@ export type QuerySearchProductArgs = {
   perPage?: InputMaybe<Scalars['Int']>;
 };
 
+export type Refresh = {
+  __typename?: 'Refresh';
+  payload: Scalars['GenericScalar'];
+  refreshExpiresIn: Scalars['Int'];
+};
+
 export type RequestResetPassword = {
   __typename?: 'RequestResetPassword';
   /** May contain more than one error for same field. */
@@ -2708,8 +2708,7 @@ export type ShippingType = {
   estimatedDeliveryDaysFrom?: Maybe<Scalars['String']>;
   estimatedDeliveryDaysTo?: Maybe<Scalars['String']>;
   name: Scalars['String'];
-  price?: Maybe<Scalars['Float']>;
-  shipping: Array<OrderType>;
+  price?: Maybe<Scalars['Decimal']>;
   shippingRegion?: Maybe<Scalars['String']>;
   shippingType: ShippingShippingShippingTypeChoices;
   showEstimatedDeliveryDays: Scalars['Boolean'];
@@ -3182,12 +3181,12 @@ export enum WeightUnitsEnum {
 export type StoreCoreQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type StoreCoreQuery = { __typename?: 'Query', getStoreInfo?: { __typename?: 'StoreType', uuid: any, name?: string | null, city?: string | null, state?: string | null, phoneNumber?: string | null, businessEmail?: string | null, street?: string | null, postalZipCode?: string | null, storeCurrency?: string | null, imagekitFaviconUrl: string, imagekitLogoUrl: string, homepageBannerImagekitUrl: string, brandColor?: string | null, openingHour?: any | null, closingHour?: any | null, facebookUrl?: string | null, instagramUrl?: string | null, twitterUrl?: string | null, tiktokUrl?: string | null, youtubeUrl?: string | null, whatsappUrl?: string | null, country?: { __typename?: 'Country', name?: string | null } | null } | null, allCategories?: Array<{ __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string, imagekitUrl: string, children: Array<{ __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string, imagekitUrl: string }> }> | null, allShipping?: Array<{ __typename?: 'ShippingType', uuid: any, name: string, description?: string | null, price?: number | null, visibleOnCheckout: boolean }> | null };
+export type StoreCoreQuery = { __typename?: 'Query', getStoreInfo?: { __typename?: 'StoreType', uuid: any, name?: string | null, city?: string | null, state?: string | null, phoneNumber?: string | null, businessEmail?: string | null, street?: string | null, postalZipCode?: string | null, storeCurrency?: string | null, imagekitFaviconUrl: string, imagekitLogoUrl: string, homepageBannerImagekitUrl: string, brandColor?: string | null, openingHour?: any | null, closingHour?: any | null, facebookUrl?: string | null, instagramUrl?: string | null, twitterUrl?: string | null, tiktokUrl?: string | null, youtubeUrl?: string | null, whatsappUrl?: string | null, country?: { __typename?: 'Country', name?: string | null } | null } | null, allCategories?: Array<{ __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string, imagekitUrl: string, children: Array<{ __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string, imagekitUrl: string }> }> | null, allShipping?: Array<{ __typename?: 'ShippingType', uuid: any, name: string, description?: string | null, price?: any | null, visibleOnCheckout: boolean }> | null };
 
 export type StoreCatalogQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type StoreCatalogQuery = { __typename?: 'Query', getStoreInfo?: { __typename?: 'StoreType', uuid: any, name?: string | null, city?: string | null, state?: string | null, phoneNumber?: string | null, businessEmail?: string | null, street?: string | null, postalZipCode?: string | null, storeCurrency?: string | null, imagekitFaviconUrl: string, imagekitLogoUrl: string, homepageBannerImagekitUrl: string, brandColor?: string | null, openingHour?: any | null, closingHour?: any | null, facebookUrl?: string | null, instagramUrl?: string | null, twitterUrl?: string | null, tiktokUrl?: string | null, youtubeUrl?: string | null, whatsappUrl?: string | null, country?: { __typename?: 'Country', name?: string | null } | null } | null, allProducts?: Array<{ __typename?: 'ProductGraphqlType', id: string, uuid: any, name: string, description?: string | null, seoTitle?: string | null, seoDescription?: string | null, slug: string, price?: number | null, qtyOnHand?: number | null, stock: number, rating?: number | null, type: ProductProductTypeChoices, unit?: ProductProductUnitChoices | null, sku?: string | null, chargeTaxes: boolean, category?: { __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string } | null, media: Array<{ __typename?: 'ProductMediaGraphql', imagekitUrl: string }>, tags: Array<{ __typename?: 'TagType', id: string, tag: string }> }> | null, allCategories?: Array<{ __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string, imagekitUrl: string, children: Array<{ __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string, imagekitUrl: string }> }> | null, allCollection?: Array<{ __typename?: 'CollectionType', id: string, uuid: any, name: string, slug: string, description?: string | null, imagekitUrl: string }> | null, allShipping?: Array<{ __typename?: 'ShippingType', uuid: any, name: string, description?: string | null, price?: number | null, visibleOnCheckout: boolean }> | null };
+export type StoreCatalogQuery = { __typename?: 'Query', getStoreInfo?: { __typename?: 'StoreType', uuid: any, name?: string | null, city?: string | null, state?: string | null, phoneNumber?: string | null, businessEmail?: string | null, street?: string | null, postalZipCode?: string | null, storeCurrency?: string | null, imagekitFaviconUrl: string, imagekitLogoUrl: string, homepageBannerImagekitUrl: string, brandColor?: string | null, openingHour?: any | null, closingHour?: any | null, facebookUrl?: string | null, instagramUrl?: string | null, twitterUrl?: string | null, tiktokUrl?: string | null, youtubeUrl?: string | null, whatsappUrl?: string | null, country?: { __typename?: 'Country', name?: string | null } | null } | null, allProducts?: Array<{ __typename?: 'ProductGraphqlType', id: string, uuid: any, name: string, description?: string | null, seoTitle?: string | null, seoDescription?: string | null, slug: string, price?: any | null, qtyOnHand?: number | null, stock: number, rating?: number | null, type: ProductProductTypeChoices, unit?: ProductProductUnitChoices | null, sku?: string | null, chargeTaxes: boolean, category?: { __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string } | null, media: Array<{ __typename?: 'ProductMediaGraphql', imagekitUrl: string }>, tags: Array<{ __typename?: 'TagType', id: string, tag: string }> }> | null, allCategories?: Array<{ __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string, imagekitUrl: string, children: Array<{ __typename?: 'CategoryType', id: string, uuid: any, name: string, slug: string, imagekitUrl: string }> }> | null, allCollection?: Array<{ __typename?: 'CollectionType', id: string, uuid: any, name: string, slug: string, description?: string | null, imagekitUrl: string }> | null, allShipping?: Array<{ __typename?: 'ShippingType', uuid: any, name: string, description?: string | null, price?: any | null, visibleOnCheckout: boolean }> | null };
 
 export type SessionQueryVariables = Exact<{ [key: string]: never; }>;
 
@@ -3219,7 +3218,7 @@ export type CreateOrderMutationVariables = Exact<{
 }>;
 
 
-export type CreateOrderMutation = { __typename?: 'Mutation', createOrder?: { __typename?: 'CreateOrder', ok?: boolean | null, errors?: Array<{ __typename?: 'CustomErrorType', field: string, messages: string } | null> | null, order?: { __typename?: 'OrderType', id: string, uuid: any, number: string, totalPrice: any, lines: Array<{ __typename?: 'OrderLineType', uuid: any, quantity: number, priceSubtotal: any, product?: { __typename?: 'ProductGraphqlType', id: string, uuid: any, name: string, slug: string, price?: number | null, qtyOnHand?: number | null, media: Array<{ __typename?: 'ProductMediaGraphql', imagekitUrl: string }> } | null }> } | null } | null };
+export type CreateOrderMutation = { __typename?: 'Mutation', createOrder?: { __typename?: 'CreateOrder', ok?: boolean | null, errors?: Array<{ __typename?: 'CustomErrorType', field: string, messages: string } | null> | null, order?: { __typename?: 'OrderType', id: string, uuid: any, number: string, totalPrice: any, lines: Array<{ __typename?: 'OrderLineType', uuid: any, quantity: number, priceSubtotal: any, product?: { __typename?: 'ProductGraphqlType', id: string, uuid: any, name: string, slug: string, price?: any | null, qtyOnHand?: number | null, media: Array<{ __typename?: 'ProductMediaGraphql', imagekitUrl: string }> } | null }> } | null } | null };
 
 export type CreateOrderLineMutationVariables = Exact<{
   input: OrderLineInput;
@@ -3249,7 +3248,7 @@ export type UpdateOrderMutationVariables = Exact<{
 }>;
 
 
-export type UpdateOrderMutation = { __typename?: 'Mutation', updateOrder?: { __typename?: 'UpdateOrder', ok?: boolean | null, errors?: Array<{ __typename?: 'CustomErrorType', field: string, messages: string } | null> | null, order?: { __typename?: 'OrderType', id: string, uuid: any, number: string, totalPrice: any, shipping?: { __typename?: 'ShippingType', uuid: any, price?: number | null } | null } | null } | null };
+export type UpdateOrderMutation = { __typename?: 'Mutation', updateOrder?: { __typename?: 'UpdateOrder', ok?: boolean | null, errors?: Array<{ __typename?: 'CustomErrorType', field: string, messages: string } | null> | null, order?: { __typename?: 'OrderType', id: string, uuid: any, number: string, totalPrice: any, shipping?: { __typename?: 'ShippingType', uuid: any, price?: any | null } | null } | null } | null };
 
 export type CreateCustomerMutationVariables = Exact<{
   input: CustomerInput;
@@ -3278,7 +3277,7 @@ export type GuestOrderQueryVariables = Exact<{
 }>;
 
 
-export type GuestOrderQuery = { __typename?: 'Query', getGuestCustomerOrder?: { __typename?: 'OrderType', uuid: any, number: string, status: OrderOrderStatusChoices, totalPrice: any, lines: Array<{ __typename?: 'OrderLineType', uuid: any, quantity: number, priceSubtotal: any, product?: { __typename?: 'ProductGraphqlType', id: string, uuid: any, name: string, slug: string, price?: number | null, media: Array<{ __typename?: 'ProductMediaGraphql', imagekitUrl: string }> } | null }>, customer?: { __typename?: 'CustomerType', uuid: any, email: string, firstName: string, lastName: string, phoneNumber?: string | null } | null, shippingAddress?: { __typename?: 'AddressType', streetAddress: string, city: string, state?: string | null, postalCode: string, country?: { __typename?: 'Country', name?: string | null } | null } | null } | null };
+export type GuestOrderQuery = { __typename?: 'Query', getGuestCustomerOrder?: { __typename?: 'OrderType', uuid: any, number: string, status: OrderOrderStatusChoices, totalPrice: any, lines: Array<{ __typename?: 'OrderLineType', uuid: any, quantity: number, priceSubtotal: any, product?: { __typename?: 'ProductGraphqlType', id: string, uuid: any, name: string, slug: string, price?: any | null, media: Array<{ __typename?: 'ProductMediaGraphql', imagekitUrl: string }> } | null }>, customer?: { __typename?: 'CustomerType', uuid: any, email: string, firstName: string, lastName: string, phoneNumber?: string | null } | null, shippingAddress?: { __typename?: 'AddressType', streetAddress: string, city: string, state?: string | null, postalCode: string, country?: { __typename?: 'Country', name?: string | null } | null } | null } | null };
 
 
 export const StoreCoreDocument = gql`

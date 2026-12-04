@@ -1443,7 +1443,7 @@ type ProductGraphqlType {
   updatedAt: DateTime!
   chargeTaxes: Boolean!
   rating: Float
-  price: Float
+  price: Decimal
   type: ProductProductTypeChoices!
   imageAlt: String!
   unit: ProductProductUnitChoices
@@ -1752,7 +1752,7 @@ type ProductVariantType {
   id: ID!
   product: ProductGraphqlType!
   attributeValues: [AttributeValueType!]!
-  extraPrice: Float!
+  extraPrice: Decimal!
   attributeLine: ProductAttributeLineType
   media: [ProductMediaGraphql!]!
 }
@@ -1833,7 +1833,7 @@ type ShippingType {
   showEstimatedDeliveryDays: Boolean!
   estimatedDeliveryDaysFrom: String
   estimatedDeliveryDaysTo: String
-  price: Float
+  price: Decimal
   description: String
   shippingRegion: String
   shippingType: ShippingShippingShippingTypeChoices!

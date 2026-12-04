@@ -146,7 +146,7 @@ class Order(models.Model):
             Decimal("0.00"),
         )
         if self.shipping_id and self.shipping and self.shipping.price is not None:
-            total_price += Decimal(str(self.shipping.price))
+            total_price += self.shipping.price
         self.total_price = total_price
         self.save(update_fields=["total_price"])
         return total_price

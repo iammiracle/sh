@@ -1,6 +1,9 @@
 """
 Attribute and variant models.
 """
+from decimal import Decimal
+
+from django.conf import settings
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -66,7 +69,12 @@ class ProductVariant(models.Model):
         verbose_name=_("product"),
     )
     attribute_values = models.ManyToManyField(AttributeValue, blank=True)
-    extra_price = models.FloatField(_("price"), default=0.0)
+    extra_price = models.DecimalField(
+        _("price"),
+        max_digits=settings.DEFAULT_MAX_DIGITS,
+        decimal_places=settings.DEFAULT_DECIMAL_PLACES,
+        default=Decimal("0.0"),
+    )
     attribute_line = models.ForeignKey(
         ProductAttributeLine, on_delete=models.CASCADE, null=True, blank=True
     )

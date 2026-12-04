@@ -503,12 +503,6 @@ export type CustomJsonWebToken = {
   user?: Maybe<UserType>;
 };
 
-export type CustomRefresh = {
-  __typename?: 'CustomRefresh';
-  payload: Scalars['GenericScalar'];
-  refreshExpiresIn: Scalars['Int'];
-};
-
 export type CustomerAccountInput = {
   dateFormat?: InputMaybe<Scalars['String']>;
   email?: InputMaybe<Scalars['String']>;
@@ -885,7 +879,7 @@ export type Mutation = {
   exchangeAuthCode?: Maybe<ExchangeAuthCode>;
   /** Clear both HttpOnly auth cookies. */
   logout?: Maybe<Logout>;
-  refreshToken?: Maybe<CustomRefresh>;
+  refreshToken?: Maybe<Refresh>;
   /** Request reset password */
   requestResetPassword?: Maybe<RequestResetPassword>;
   /** Resend phone verification sms */
@@ -2296,7 +2290,7 @@ export type ProductGraphqlType = {
   media: Array<ProductMediaGraphql>;
   metadata?: Maybe<Scalars['JSONString']>;
   name: Scalars['String'];
-  price?: Maybe<Scalars['Float']>;
+  price?: Maybe<Scalars['Decimal']>;
   productattributeline?: Maybe<ProductAttributeLineType>;
   qtyOnHand?: Maybe<Scalars['Float']>;
   rating?: Maybe<Scalars['Float']>;
@@ -2476,7 +2470,7 @@ export type ProductVariantType = {
   __typename?: 'ProductVariantType';
   attributeLine?: Maybe<ProductAttributeLineType>;
   attributeValues: Array<AttributeValueType>;
-  extraPrice: Scalars['Float'];
+  extraPrice: Scalars['Decimal'];
   id: Scalars['ID'];
   media: Array<ProductMediaGraphql>;
   product: ProductGraphqlType;
@@ -2519,7 +2513,7 @@ export type Query = {
   /** Get store customer accounts */
   getCustomersAccounts?: Maybe<Array<Maybe<UserType>>>;
   getEmailSubscribers?: Maybe<Array<Maybe<EmailSubscribersType>>>;
-  /** Get a draft guest order by its unguessable UUID */
+  /** Get a guest order by its UUID and customer email */
   getGuestCustomerOrder?: Maybe<OrderType>;
   getLanguages?: Maybe<Array<Maybe<OptionType>>>;
   /** Get my addresses */
@@ -2601,6 +2595,7 @@ export type QueryGetCustomerByEmailArgs = {
 
 
 export type QueryGetGuestCustomerOrderArgs = {
+  email?: InputMaybe<Scalars['String']>;
   uuid: Scalars['UUID'];
 };
 
@@ -2651,6 +2646,12 @@ export type QuerySearchProductArgs = {
   name: Scalars['String'];
   page?: InputMaybe<Scalars['Int']>;
   perPage?: InputMaybe<Scalars['Int']>;
+};
+
+export type Refresh = {
+  __typename?: 'Refresh';
+  payload: Scalars['GenericScalar'];
+  refreshExpiresIn: Scalars['Int'];
 };
 
 export type RequestResetPassword = {
@@ -2707,8 +2708,7 @@ export type ShippingType = {
   estimatedDeliveryDaysFrom?: Maybe<Scalars['String']>;
   estimatedDeliveryDaysTo?: Maybe<Scalars['String']>;
   name: Scalars['String'];
-  price?: Maybe<Scalars['Float']>;
-  shipping: Array<OrderType>;
+  price?: Maybe<Scalars['Decimal']>;
   shippingRegion?: Maybe<Scalars['String']>;
   shippingType: ShippingShippingShippingTypeChoices;
   showEstimatedDeliveryDays: Scalars['Boolean'];
@@ -3330,7 +3330,7 @@ export type CreatecollectionproductMutationVariables = Exact<{
 }>;
 
 
-export type CreatecollectionproductMutation = { __typename?: 'Mutation', createCollectionProduct?: { __typename?: 'CreateCollectionProduct', ok?: boolean | null, errors?: Array<{ __typename?: 'CustomErrorType', field: string, messages: string } | null> | null, collectionProduct?: { __typename?: 'CollectionProductType', id: string, uuid: any, collection: { __typename?: 'CollectionType', id: string, name: string }, product: { __typename?: 'ProductGraphqlType', name: string, uuid: any, price?: number | null, id: string } } | null } | null };
+export type CreatecollectionproductMutation = { __typename?: 'Mutation', createCollectionProduct?: { __typename?: 'CreateCollectionProduct', ok?: boolean | null, errors?: Array<{ __typename?: 'CustomErrorType', field: string, messages: string } | null> | null, collectionProduct?: { __typename?: 'CollectionProductType', id: string, uuid: any, collection: { __typename?: 'CollectionType', id: string, name: string }, product: { __typename?: 'ProductGraphqlType', name: string, uuid: any, price?: any | null, id: string } } | null } | null };
 
 export type DeletecollectionproductMutationVariables = Exact<{
   uuid: Scalars['UUID'];
@@ -3389,7 +3389,7 @@ export type GetproductvariantsQueryVariables = Exact<{
 }>;
 
 
-export type GetproductvariantsQuery = { __typename?: 'Query', getProduct?: { __typename?: 'ProductGraphqlType', id: string, uuid: any, variants: Array<{ __typename?: 'ProductVariantType', id: string, extraPrice: number, attributeValues: Array<{ __typename?: 'AttributeValueType', value: string }>, media: Array<{ __typename?: 'ProductMediaGraphql', image?: string | null }> }> } | null };
+export type GetproductvariantsQuery = { __typename?: 'Query', getProduct?: { __typename?: 'ProductGraphqlType', id: string, uuid: any, variants: Array<{ __typename?: 'ProductVariantType', id: string, extraPrice: any, attributeValues: Array<{ __typename?: 'AttributeValueType', value: string }>, media: Array<{ __typename?: 'ProductMediaGraphql', image?: string | null }> }> } | null };
 
 export type UpdateproductattributelineMutationVariables = Exact<{
   uuid: Scalars['UUID'];
@@ -3568,7 +3568,7 @@ export type CreateproductMutation = { __typename?: 'Mutation', createProduct?: {
 export type GetallproductsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetallproductsQuery = { __typename?: 'Query', allProducts?: Array<{ __typename?: 'ProductGraphqlType', id: string, name: string, uuid: any, price?: number | null, image?: string | null, sku?: string | null, stock: number, category?: { __typename?: 'CategoryType', name: string } | null }> | null };
+export type GetallproductsQuery = { __typename?: 'Query', allProducts?: Array<{ __typename?: 'ProductGraphqlType', id: string, name: string, uuid: any, price?: any | null, image?: string | null, sku?: string | null, stock: number, category?: { __typename?: 'CategoryType', name: string } | null }> | null };
 
 export type DeleteproductMutationVariables = Exact<{
   uuid: Scalars['UUID'];
@@ -3590,7 +3590,7 @@ export type GetproductbyuuidQueryVariables = Exact<{
 }>;
 
 
-export type GetproductbyuuidQuery = { __typename?: 'Query', getProduct?: { __typename?: 'ProductGraphqlType', id: string, uuid: any, seoTitle?: string | null, seoDescription?: string | null, name: string, description?: string | null, slug: string, price?: number | null, type: ProductProductTypeChoices, sku?: string | null, stock: number, image?: string | null, collectionproduct: Array<{ __typename?: 'CollectionProductType', id: string, uuid: any, collection: { __typename?: 'CollectionType', id: string, name: string } }>, category?: { __typename?: 'CategoryType', id: string, name: string } | null, tags: Array<{ __typename?: 'TagType', id: string, tag: string }>, media: Array<{ __typename?: 'ProductMediaGraphql', uuid: any, imagekitUrl: string }>, productattributeline?: { __typename?: 'ProductAttributeLineType', id: string, attributeValues: Array<{ __typename?: 'AttributeValueType', id: string, value: string, attribute: { __typename?: 'AttributeType', id: string, name: string } }> } | null } | null, allAttributes?: Array<{ __typename?: 'AttributeType', id: string, name: string, values: Array<{ __typename?: 'AttributeValueType', id: string, value: string }> }> | null };
+export type GetproductbyuuidQuery = { __typename?: 'Query', getProduct?: { __typename?: 'ProductGraphqlType', id: string, uuid: any, seoTitle?: string | null, seoDescription?: string | null, name: string, description?: string | null, slug: string, price?: any | null, type: ProductProductTypeChoices, sku?: string | null, stock: number, image?: string | null, collectionproduct: Array<{ __typename?: 'CollectionProductType', id: string, uuid: any, collection: { __typename?: 'CollectionType', id: string, name: string } }>, category?: { __typename?: 'CategoryType', id: string, name: string } | null, tags: Array<{ __typename?: 'TagType', id: string, tag: string }>, media: Array<{ __typename?: 'ProductMediaGraphql', uuid: any, imagekitUrl: string }>, productattributeline?: { __typename?: 'ProductAttributeLineType', id: string, attributeValues: Array<{ __typename?: 'AttributeValueType', id: string, value: string, attribute: { __typename?: 'AttributeType', id: string, name: string } }> } | null } | null, allAttributes?: Array<{ __typename?: 'AttributeType', id: string, name: string, values: Array<{ __typename?: 'AttributeValueType', id: string, value: string }> }> | null };
 
 export type CreateproductattributelineMutationVariables = Exact<{
   input: ProductAttributeLineInput;
@@ -3640,7 +3640,7 @@ export type UpdateshippingoptionMutationVariables = Exact<{
 }>;
 
 
-export type UpdateshippingoptionMutation = { __typename?: 'Mutation', updateShipping?: { __typename?: 'UpdateShipping', ok?: boolean | null, errors?: Array<{ __typename?: 'CustomErrorType', messages: string } | null> | null, shipping?: { __typename?: 'ShippingType', name: string, uuid: any, visibleOnCheckout: boolean, price?: number | null, description?: string | null, shippingType: ShippingShippingShippingTypeChoices } | null } | null };
+export type UpdateshippingoptionMutation = { __typename?: 'Mutation', updateShipping?: { __typename?: 'UpdateShipping', ok?: boolean | null, errors?: Array<{ __typename?: 'CustomErrorType', messages: string } | null> | null, shipping?: { __typename?: 'ShippingType', name: string, uuid: any, visibleOnCheckout: boolean, price?: any | null, description?: string | null, shippingType: ShippingShippingShippingTypeChoices } | null } | null };
 
 export type DeleteshippingoptionMutationVariables = Exact<{
   uuid: Scalars['UUID'];
@@ -3652,7 +3652,7 @@ export type DeleteshippingoptionMutation = { __typename?: 'Mutation', deleteShip
 export type GetshippingoptionsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type GetshippingoptionsQuery = { __typename?: 'Query', allShipping?: Array<{ __typename?: 'ShippingType', name: string, uuid: any, description?: string | null, price?: number | null, shippingType: ShippingShippingShippingTypeChoices, visibleOnCheckout: boolean }> | null };
+export type GetshippingoptionsQuery = { __typename?: 'Query', allShipping?: Array<{ __typename?: 'ShippingType', name: string, uuid: any, description?: string | null, price?: any | null, shippingType: ShippingShippingShippingTypeChoices, visibleOnCheckout: boolean }> | null };
 
 export type UpdatepasswordMutationVariables = Exact<{
   currentPassword: Scalars['String'];

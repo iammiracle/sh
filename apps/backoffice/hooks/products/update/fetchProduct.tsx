@@ -70,7 +70,7 @@ export const useFetchProductByUUID = () => {
             pageTitle: getProduct?.seoTitle || '',
             category: getProduct.category || { id: '', name: '' },
             productType: getProduct.type,
-            price: getProduct.price || 0,
+            price: Number(getProduct.price ?? 0),
             tags: getProduct.tags,
             collections:
               getProduct.collectionproduct.map((cProd) => ({

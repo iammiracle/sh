@@ -32,7 +32,7 @@ const VariantsFormContainer = () => {
    */
   const variants =
     data?.getProduct?.variants?.map((varr) => ({
-      extraPrice: varr.extraPrice,
+      extraPrice: Number(varr.extraPrice ?? 0),
       id: varr.id,
       image: '',
       name:

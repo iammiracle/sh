@@ -47,7 +47,13 @@ class Product(ModelWithMetadata, SEO):
     updated_at = models.DateTimeField(_("updated_at"), auto_now=True, db_index=True)
     charge_taxes = models.BooleanField(_("charge_taxes"), default=True)
     rating = models.FloatField(_("rating"), null=True, blank=True)
-    price = models.FloatField(_("price"), null=True, blank=True)
+    price = models.DecimalField(
+        _("price"),
+        max_digits=settings.DEFAULT_MAX_DIGITS,
+        decimal_places=settings.DEFAULT_DECIMAL_PLACES,
+        null=True,
+        blank=True,
+    )
     type = models.CharField(choices=ProductType.choices, max_length=250)
     image = VersatileImageField(
         _("image"), upload_to="product-images", blank=True, null=True
