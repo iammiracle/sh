@@ -36,9 +36,13 @@
   }
 
   &__bg {
-    @apply hidden lg:block self-start lg:w-[55%];
-    height: 100%;
-    justify-self: center;
+    @apply hidden lg:flex lg:w-[55%];
+    // Fill the viewport: the panel used to get its height from the template
+    // slider image, which the licence audit removed.
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     background: linear-gradient(160deg, #021342 0%, #123a7a 55%, #2b5fb3 100%);
     color: #ffffff;
 
@@ -57,5 +61,6 @@
 
   &__slider {
     position: relative;
+    width: 100%;
   }
 }

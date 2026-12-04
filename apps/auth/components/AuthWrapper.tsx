@@ -30,14 +30,12 @@ const AuthWrapper = ({ children }: Props) => {
         </footer>
       </div>
       <div className="auth__wrapper__bg">
-        <div className="auth__wrapper__slider text-center mt-32 px-10">
-          <div className="-mt-3">
-            <h4>SellHustle</h4>
-            <p className="mt-2 w-full max-w-[430px] mx-auto">
-              Create your store, list your products and get paid in the currency
-              your customers use.
-            </p>
-          </div>
+        <div className="auth__wrapper__slider text-center px-10">
+          <h4>SellHustle</h4>
+          <p className="mt-2 w-full max-w-[430px] mx-auto">
+            Create your store, list your products and get paid in the currency
+            your customers use.
+          </p>
         </div>
       </div>
     </div>
