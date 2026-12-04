@@ -1,45 +1,48 @@
 .auth__wrapper {
-  @apply min-h-screen flex relative h-full items-center;
+  @apply flex relative;
+  // The page is exactly one viewport tall; the form column scrolls on its own
+  // when the window is too short, which keeps the gradient panel fixed.
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   background-color: #f5f6fa;
 
   &__content {
-    @apply min-h-full w-full lg:w-[45%] select-none;
+    @apply w-full lg:w-[45%] select-none flex flex-col overflow-y-auto;
   }
 
   &__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     width: 100%;
-    height: 100%;
     max-width: 490px;
     margin-left: auto;
     margin-right: auto;
-    padding: 50px 1.25rem;
+    padding: 16px 1.25rem 12px;
   }
 
   &__footer {
     width: 100%;
-    height: 100%;
     max-width: 420px;
-    margin-top: 120px;
     margin-left: auto;
     margin-right: auto;
-    padding: 1.25rem;
-    padding-bottom: 1.5rem;
+    padding: 0.5rem 1.25rem 0.75rem;
 
     &__nav {
       @apply flex items-center justify-between flex-wrap;
     }
 
     ul li {
-      margin-bottom: 10px;
+      margin-bottom: 0;
       min-width: 100px;
     }
   }
 
   &__bg {
     @apply hidden lg:flex lg:w-[55%];
-    // Fill the viewport: the panel used to get its height from the template
-    // slider image, which the licence audit removed.
-    min-height: 100vh;
+    height: 100%;
     flex-direction: column;
     align-items: center;
     justify-content: center;

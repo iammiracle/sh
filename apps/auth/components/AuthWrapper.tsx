@@ -21,7 +21,7 @@ const AuthWrapper = ({ children }: Props) => {
               <a href={`${marketingUrl}/pricing`}>Pricing</a>
             </li>
           </ul>
-          <p className="mt-6 font-xs">
+          <p className="mt-2 font-xs">
             &copy;
             <span className="ml-1">
               {new Date().getFullYear()} SellHustle. All Rights Reserved.

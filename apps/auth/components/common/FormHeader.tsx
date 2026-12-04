@@ -7,7 +7,7 @@ type Props = {
 
 const FormHeader: FC<Props> = ({ heading, text }) => {
   return (
-    <div className="form__header mb-10">
+    <div className="form__header mb-6">
       <h1
         className="text-3xl font-semibold"
         style={{

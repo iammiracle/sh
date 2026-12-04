@@ -86,7 +86,7 @@ const Login = ({ handleSubmit, loading }: LoginProps) => {
             />
           </div>
         </Popover>
-        <div className="mt-7" />
+        <div className="mt-5" />
 
         {/* Password */}
         <Popover
@@ -138,9 +138,9 @@ const Login = ({ handleSubmit, loading }: LoginProps) => {
             Reset here?
           </Link>
         </p>
-        <div className="mt-7" />
+        <div className="mt-5" />
         <SubmitButton title="Login" disabled={loading} />
-        <div className="mt-7" />
+        <div className="mt-5" />
         <h4 className="login__overline text-secondary">
           <span className="font-xs">or</span>
         </h4>

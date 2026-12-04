@@ -6,7 +6,7 @@ const homeUrl = process.env.NEXT_PUBLIC_MARKETING_URL || "/"
 
 const AuthHeader = () => {
   return (
-    <header className="auth__header flex items-center mb-16">
+    <header className="auth__header flex items-center mb-8">
       <Link href={homeUrl}>
         <Image
           src="/logo.png"
