@@ -54,6 +54,14 @@ class ImageKitUploadTests(SimpleTestCase):
             client.return_value.files.upload.call_args.kwargs["file"], b"raw-bytes"
         )
 
+    @patch("common.imagekit._imagekit")
+    def test_incomplete_sdk_response_raises(self, client):
+        client.return_value.files.upload.return_value.file_id = None
+        client.return_value.files.upload.return_value.url = None
+
+        with self.assertRaises(RuntimeError):
+            upload_image("a.png", "folder", b"raw-bytes")
+
 
 class LocalStorageUploadTests(SimpleTestCase):
     """Without a private key, uploads must still work end to end."""

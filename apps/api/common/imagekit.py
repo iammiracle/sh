@@ -70,7 +70,7 @@ def _upload_local(file_name: str, folder: str, payload: Any) -> tuple[str, str]:
     return f"{LOCAL_FILE_PREFIX}{path}", default_storage.url(path)
 
 
-def upload_image(file_name, folder, file_data):
+def upload_image(file_name, folder, file_data) -> tuple[str, str]:
     """
     Upload a file and return (file_id, url).
 
@@ -91,13 +91,17 @@ def upload_image(file_name, folder, file_data):
         is_private_file=False,
         use_unique_file_name=False,
     )
+    # The SDK models both fields as Optional even though a successful upload
+    # returns them; refuse to hand callers empty values.
+    if not response.file_id or not response.url:
+        raise RuntimeError("ImageKit upload returned no file id and url")
     return response.file_id, response.url
 
 
-def delete_file(file_id):
+def delete_file(file_id) -> None:
     if not file_id:
         return
     if file_id.startswith(LOCAL_FILE_PREFIX):
         default_storage.delete(file_id[len(LOCAL_FILE_PREFIX) :])
         return
-    return _imagekit().files.delete(file_id)
+    _imagekit().files.delete(file_id)
